@@ -3,11 +3,189 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>การบ้านของฉัน</title>
+  <title>HALAL MEAL FOOD</title>
   <link rel="stylesheet" href="style.css">
 </head>
-<body>
-  <h1>การบ้านของฉัน</h1>
+<body id="home">
+
+  <nav class="navbar">
+    <a class="logo" href="#home">
+      <svg class="logo-icon" viewBox="0 0 44 44" aria-hidden="true">
+        <circle cx="22" cy="22" r="21" fill="#1B4332"></circle>
+        <path d="M22 9 C29.5 13.5 31 22 22 34 C13 22 14.5 13.5 22 9 Z" fill="#FAF7EF"></path>
+      </svg>
+      <span class="logo-text">HALAL MEAL FOOD</span>
+    </a>
+    <div class="nav-right">
+      <ul class="nav-menu">
+        <li><a href="#home" data-i18n="navHome">หน้าแรก</a></li>
+        <li><a href="#menu" data-i18n="navMenu">เมนูอาหาร</a></li>
+        <li><a href="#plan" data-i18n="navPlan">วางแผนมื้ออาหาร</a></li>
+        <li><a href="#map" data-i18n="navMap">แผนที่ร้านอาหาร</a></li>
+      </ul>
+      <button id="lang-toggle" class="lang-toggle" type="button">EN</button>
+    </div>
+  </nav>
+
+  <header class="hero">
+    <div class="hero-text">
+      <p class="hero-badge" data-i18n="heroBadge">ร้านอาหารฮาลาลเพื่อสุขภาพ</p>
+      <h1>HALAL MEAL FOOD</h1>
+      <p class="hero-welcome" data-i18n="heroWelcome">ยินดีต้อนรับเข้าสู่ร้านของเรา</p>
+      <p class="hero-desc" data-i18n="heroDesc">เราคัดสรรวัตถุดิบฮาลาลคุณภาพดี ปรุงแบบพิถีพิถันเพื่อสุขภาพ ให้ทุกมื้อของคุณอร่อย สะอาด และมีคุณค่าทางโภชนาการ</p>
+    </div>
+    <div class="hero-img">
+      <img src="https://images.unsplash.com/photo-1512621776951-a57141f2eefd?q=80&w=1200&auto=format&fit=crop" alt="อาหารเพื่อสุขภาพ">
+    </div>
+  </header>
+
+  <main>
+
+    <section class="menu-section" id="menu">
+      <h2 data-i18n="menuTitle">เมนูอาหาร</h2>
+      <p class="section-sub" data-i18n="menuSub">เมนูรักสุขภาพยอดนิยม 6 รายการ และค้นหาเมนูอื่น ๆ ได้จากช่องค้นหา</p>
+
+      <div class="search-box">
+        <svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.5"></circle>
+          <line x1="15.5" y1="15.5" x2="21" y2="21" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"></line>
+        </svg>
+        <input id="search-input" type="search" data-i18n-placeholder="searchPh" placeholder="ค้นหาเมนู เช่น สลัด ซุป โยเกิร์ต" autocomplete="off">
+      </div>
+
+      <div class="category-chips" id="category-chips">
+        <button type="button" class="chip cat-chip active" data-cat="all" data-i18n="catAll">ทั้งหมด</button>
+        <button type="button" class="chip cat-chip" data-cat="main" data-i18n="catMain">อาหารจานหลัก</button>
+        <button type="button" class="chip cat-chip" data-cat="rice-noodle" data-i18n="catRiceNoodle">ข้าวและก๋วยเตี๋ยว</button>
+        <button type="button" class="chip cat-chip" data-cat="salad" data-i18n="catSalad">สลัดและยำ</button>
+        <button type="button" class="chip cat-chip" data-cat="soup" data-i18n="catSoup">ซุปและต้ม</button>
+        <button type="button" class="chip cat-chip" data-cat="snack" data-i18n="catSnack">อาหารเช้าและของว่าง</button>
+        <button type="button" class="chip cat-chip" data-cat="drink" data-i18n="catDrink">เครื่องดื่ม</button>
+      </div>
+
+      <div id="menu-grid"></div>
+
+      <p id="no-result" data-i18n="noResult" hidden>ไม่พบเมนูที่ค้นหา ลองพิมพ์ชื่ออาหารเป็นภาษาไทยหรืออังกฤษดูอีกครั้งครับ</p>
+    </section>
+
+    <section class="plan-section" id="plan">
+      <h2 data-i18n="planTitle">วางแผนมื้ออาหารของคุณ</h2>
+      <p class="section-sub" data-i18n="planSub">เลือกวันจากปฏิทิน เพิ่มเมนูในแต่ละมื้อ ดูแคลอรี น้ำตาล ไขมัน และค่าวัตถุดิบ แล้วบันทึกแผนได้เลย</p>
+
+      <div class="plan-grid">
+
+        <div class="calendar-card">
+          <div class="calendar-head">
+            <button id="prev-month" class="cal-nav" type="button" aria-label="เดือนก่อนหน้า">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5 L8 12 L15 19" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+            </button>
+            <h3 id="calendar-title"></h3>
+            <button id="next-month" class="cal-nav" type="button" aria-label="เดือนถัดไป">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5 L16 12 L9 19" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+            </button>
+          </div>
+          <div class="calendar-week" id="calendar-week"></div>
+          <div class="calendar-days" id="calendar-days"></div>
+        </div>
+
+        <div class="plan-card">
+          <p class="selected-date" id="selected-date"></p>
+
+          <form id="meal-form" class="meal-form">
+            <label>
+              <span data-i18n="mealTypeLabel">มื้ออาหาร</span>
+              <select id="meal-time">
+                <option value="breakfast" data-i18n="breakfast">มื้อเช้า</option>
+                <option value="lunch" data-i18n="lunch">มื้อกลางวัน</option>
+                <option value="dinner" data-i18n="dinner">มื้อเย็น</option>
+                <option value="snack" data-i18n="snack">ของว่าง</option>
+              </select>
+            </label>
+            <label>
+              <span data-i18n="dishLabel">เมนูอาหาร</span>
+              <input id="meal-dish" type="text" list="dish-list" data-i18n-placeholder="dishPh" placeholder="พิมพ์เมนูที่ต้องการ หรือเลือกจากรายการแนะนำ" autocomplete="off" required>
+              <datalist id="dish-list"></datalist>
+            </label>
+            <button type="submit" data-i18n="addBtn">เพิ่มในแผน</button>
+          </form>
+
+          <div class="summary">
+            <div class="summary-box"><span id="total-cal">0</span><p data-i18n="sumCal">kcal รวม</p></div>
+            <div class="summary-box"><span id="total-sugar">0</span><p data-i18n="sumSugar">กรัมน้ำตาล</p></div>
+            <div class="summary-box"><span id="total-fat">0</span><p data-i18n="sumFat">กรัมไขมัน</p></div>
+            <div class="summary-box"><span id="total-cost">0</span><p data-i18n="sumCost">ค่าวัตถุดิบ (฿)</p></div>
+          </div>
+
+          <div id="meal-list"></div>
+          <p id="empty-msg" data-i18n="planEmpty">ยังไม่มีเมนูในแผนของวันนี้</p>
+
+      <button id="save-plan" class="save-btn" type="button" data-i18n="saveBtn">บันทึกแผนมื้ออาหาร</button>
+      <p id="save-toast" class="save-toast" hidden></p>
+        </div>
+
+      </div>
+    </section>
+
+    <section class="map-section" id="map">
+      <h2 data-i18n="mapTitle">แผนที่ค้นหาร้านอาหาร</h2>
+      <p class="section-sub" data-i18n="mapSub">ค้นหาได้ทุกร้านอาหารทั่วประเทศ เลือกประเภทร้านและพื้นที่ที่ต้องการได้เอง</p>
+
+      <div class="map-search-card">
+        <form id="restaurant-form" class="restaurant-form">
+          <label>
+            <span data-i18n="typeLabel">ประเภทร้านอาหาร</span>
+            <input id="rest-type" type="text" data-i18n-placeholder="typePh" placeholder="เช่น ร้านอาหารฮาลาล ร้านอาหารเพื่อสุขภาพ" autocomplete="off">
+          </label>
+          <label>
+            <span data-i18n="areaLabel">พื้นที่ / จังหวัด</span>
+            <input id="rest-area" type="text" data-i18n-placeholder="areaPh" placeholder="เว้นว่างได้ = ค้นทั่วประเทศ หรือระบุ เช่น เชียงใหม่" autocomplete="off">
+          </label>
+          <button type="submit" data-i18n="searchBtn">ค้นหาร้าน</button>
+        </form>
+
+        <div class="map-chip-row">
+          <button type="button" class="chip" data-type-th="ร้านอาหารฮาลาล" data-type-en="halal restaurant" data-i18n="typeHalal">ฮาลาล</button>
+          <button type="button" class="chip" data-type-th="ร้านอาหารเพื่อสุขภาพ" data-type-en="healthy food restaurant" data-i18n="typeHealthy">เพื่อสุขภาพ</button>
+          <button type="button" class="chip" data-type-th="ร้านอาหาร" data-type-en="restaurant" data-i18n="typeAll">ทุกร้านอาหาร</button>
+          <button type="button" class="chip" data-type-th="ร้านอาหารมังสวิรัติ" data-type-en="vegetarian restaurant" data-i18n="typeVeg">มังสวิรัติ</button>
+          <button type="button" class="chip" data-type-th="คาเฟ่" data-type-en="cafe" data-i18n="typeCafe">คาเฟ่</button>
+        </div>
+
+        <div class="map-chip-row">
+          <button type="button" class="chip" data-area-th="กรุงเทพฯ" data-area-en="Bangkok" data-i18n="cityBkk">กรุงเทพฯ</button>
+          <button type="button" class="chip" data-area-th="เชียงใหม่" data-area-en="Chiang Mai" data-i18n="cityCmx">เชียงใหม่</button>
+          <button type="button" class="chip" data-area-th="ขอนแก่น" data-area-en="Khon Kaen" data-i18n="cityKk">ขอนแก่น</button>
+          <button type="button" class="chip" data-area-th="หาดใหญ่" data-area-en="Hat Yai" data-i18n="cityHy">หาดใหญ่</button>
+          <button type="button" class="chip" data-area-th="ภูเก็ต" data-area-en="Phuket" data-i18n="cityPkt">ภูเก็ต</button>
+        </div>
+      </div>
+
+      <div class="restaurant-map-box">
+        <iframe id="restaurant-map" src="https://maps.google.com/maps?q=%E0%B8%A3%E0%B9%89%E0%B8%B2%E0%B8%99%E0%B8%AD%E0%B8%B2%E0%B8%AB%E0%B8%B2%E0%B8%A3%E0%B8%AE%E0%B8%B2%E0%B8%A5%E0%B8%B2%E0%B8%A5%20%E0%B9%83%E0%B8%99%20%E0%B8%9B%E0%B8%A3%E0%B8%B0%E0%B9%80%E0%B8%97%E0%B8%A8%E0%B9%84%E0%B8%97%E0%B8%A2&z=6&output=embed" title="แผนที่ค้นหาร้านอาหาร" loading="lazy"></iframe>
+      </div>
+    </section>
+
+  </main>
+
+  <footer>
+    <p class="footer-name">HALAL MEAL FOOD</p>
+    <p data-i18n="footerTag">อาหารฮาลาลเพื่อสุขภาพ • วางแผนมื้ออาหารได้ทุกวัน</p>
+  </footer>
+
+  <div class="modal-backdrop" id="recipe-modal" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true">
+      <img id="modal-img" src="" alt="">
+      <div class="modal-body">
+        <h3 id="modal-name"></h3>
+        <p id="modal-en"></p>
+        <h4 data-i18n="ingTitle">วัตถุดิบ</h4>
+        <ul id="modal-ingredients"></ul>
+        <h4 data-i18n="stepsTitle">วิธีทำ</h4>
+        <ol id="modal-steps"></ol>
+      </div>
+      <button id="modal-close" data-i18n="closeBtn">ปิด</button>
+    </div>
+  </div>
 
   <script src="script.js"></script>
 </body>
