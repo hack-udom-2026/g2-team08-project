@@ -29,6 +29,7 @@
     <nav class="desktop-nav" aria-label="เมนูหลัก">
       <a href="#/" data-nav="home">หน้าแรก</a>
       <a href="#/explore" data-nav="explore">ค้นหาร้าน</a>
+      <a href="#/near" data-nav="near">ใกล้ฉัน</a>
       <a href="#/map" data-nav="map">แผนที่</a>
       <a href="#/categories" data-nav="categories">หมวดหมู่</a>
       <a href="#/fun" data-nav="fun">กิจกรรมพิเศษ</a>
@@ -38,6 +39,7 @@
       <a href="#/admin" data-nav="admin" id="nav-admin" hidden>ผู้ดูแลระบบ</a>
     </nav>
     <div class="header-actions">
+      <button type="button" class="lang-toggle" id="lang-toggle" data-raw aria-label="เปลี่ยนภาษา">EN</button>
       <a class="btn btn-outline btn-sm" id="btn-login" href="#/login">เข้าสู่ระบบ</a>
       <a class="btn btn-primary btn-sm" id="btn-register" href="#/register">สมัครสมาชิก</a>
       <div class="user-menu" id="user-menu" hidden>
@@ -47,7 +49,7 @@
         </a>
         <a href="#/profile" class="user-chip" id="user-chip">
           <span class="avatar avatar-sm" id="user-avatar">?</span>
-          <span id="user-name">โปรไฟล์</span>
+          <span id="user-name" data-raw>โปรไฟล์</span>
         </a>
       </div>
     </div>
@@ -63,8 +65,10 @@
     </button>
   </div>
   <nav class="drawer-nav">
+    <button type="button" class="lang-toggle drawer-lang" id="lang-toggle-drawer" data-raw aria-label="เปลี่ยนภาษา">English</button>
     <a href="#/" data-nav="home">หน้าแรก</a>
     <a href="#/explore" data-nav="explore">ค้นหาร้านอาหาร</a>
+    <a href="#/near" data-nav="near">ค้นหาร้านใกล้ฉัน</a>
     <a href="#/map" data-nav="map">แผนที่ร้านอาหาร</a>
     <a href="#/categories" data-nav="categories">หมวดหมู่อาหาร</a>
     <a href="#/fun" data-nav="fun">กิจกรรมพิเศษ</a>
@@ -89,6 +93,7 @@
 <main id="main-content">
   <section class="page" id="page-home" hidden></section>
   <section class="page" id="page-explore" hidden></section>
+  <section class="page" id="page-near" hidden></section>
   <section class="page" id="page-map" hidden></section>
   <section class="page" id="page-categories" hidden></section>
   <section class="page" id="page-category" hidden></section>
@@ -136,7 +141,7 @@
       <a href="#/login">เข้าสู่ระบบ</a>
     </div>
   </div>
-  <div class="footer-bottom">© <span id="footer-year"></span> HALAL MEAL FOOD • ข้อมูลร้านอาหารต้องผ่านการตรวจสอบก่อนเผยแพร่</div>
+  <div class="footer-bottom">© <span id="footer-year"></span> HALAL MEAL FOOD • ข้อมูลร้านอาหารบางส่วนจาก OpenStreetMap contributors (ODbL) และ Google Places • ข้อมูลร้านอาหารต้องผ่านการตรวจสอบก่อนเผยแพร่</div>
 </footer>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>

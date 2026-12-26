@@ -3,8 +3,9 @@
   --primary: #16A36A;
   --primary-dark: #0F7A4E;
   --light-green: #E8F5E9;
+  --cream: #FBF7EC;
   --white: #FFFFFF;
-  --soft-gray: #F5F7F5;
+  --soft-gray: #F7F5EE;
   --text: #1F2937;
   --muted: #6B7280;
   --border: #DCE7DF;
@@ -689,6 +690,11 @@ main {
   transform: translateY(-2px);
 }
 
+.rest-card.highlight {
+  outline: 3px solid var(--primary);
+  outline-offset: 2px;
+}
+
 .rest-cover {
   position: relative;
   aspect-ratio: 16 / 10;
@@ -843,6 +849,45 @@ main {
 .card-link {
   margin-top: auto;
   padding-top: 0.5rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.card-menus {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+  align-items: center;
+  font-size: 0.78rem;
+  color: var(--text);
+}
+
+.card-menus strong {
+  color: var(--dark-green);
+}
+
+.menu-chip {
+  display: inline-block;
+  background: var(--light-green);
+  color: var(--dark-green);
+  border-radius: 999px;
+  padding: 0.14rem 0.55rem;
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.map-user-dot {
+  position: absolute;
+  z-index: 2;
+  width: 18px;
+  height: 18px;
+  margin-left: -9px;
+  margin-top: -9px;
+  border-radius: 50%;
+  background: #2563EB;
+  border: 3px solid #FFFFFF;
+  box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.25);
 }
 
 .filters-card {
@@ -2048,6 +2093,13 @@ legend {
   accent-color: var(--primary);
 }
 
+.feeling-chip.active,
+button.feeling-chip.active {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: var(--white);
+}
+
 .journey-list {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -2696,4 +2748,29 @@ legend {
   .stamp-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+}
+
+.lang-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 42px;
+  height: 34px;
+  padding: 0 0.6rem;
+  border-radius: 999px;
+  border: 1.5px solid var(--primary);
+  background: var(--white);
+  color: var(--dark-green);
+  font-weight: 800;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+
+.lang-toggle:hover {
+  background: var(--light-green);
+}
+
+.drawer-lang {
+  align-self: flex-start;
+  margin: 0.2rem 0 0.5rem;
 }

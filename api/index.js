@@ -44,6 +44,129 @@ const MISSIONS = [
   { key: "favorite_menu", title: "บันทึกเมนูอาหารที่ชื่นชอบ", description: "บันทึกเมนูอาหารในประสบการณ์ของคุณอย่างน้อย 1 เมนู", goal: 1, metric: "menu_journeys", badge: "นักบันทึกเมนู" },
 ];
 
+const PROVINCE_CENTERS = {
+  "กรุงเทพมหานคร": [13.7563, 100.5018],
+  "กระบี่": [8.0863, 98.9063],
+  "กาญจนบุรี": [14.0227, 99.5328],
+  "กาฬสินธุ์": [16.4385, 103.506],
+  "กำแพงเพชร": [16.4828, 99.5227],
+  "ขอนแก่น": [16.4419, 102.836],
+  "จันทบุรี": [12.6113, 102.1035],
+  "ฉะเชิงเทรา": [13.6904, 101.0768],
+  "ชลบุรี": [13.3611, 100.9847],
+  "ชัยนาท": [15.1852, 100.1251],
+  "ชัยภูมิ": [15.8068, 102.0317],
+  "ชุมพร": [10.493, 99.18],
+  "เชียงราย": [19.9105, 99.8406],
+  "เชียงใหม่": [18.7883, 98.9853],
+  "ตรัง": [7.5563, 99.6114],
+  "ตราด": [12.242, 102.5175],
+  "ตาก": [16.8839, 99.1259],
+  "นครนายก": [14.2069, 101.2131],
+  "นครปฐม": [13.8199, 100.0622],
+  "นครพนม": [17.4085, 104.7833],
+  "นครราชสีมา": [14.9799, 102.0977],
+  "นครศรีธรรมราช": [8.4304, 99.9631],
+  "นครสวรรค์": [15.703, 100.1367],
+  "นนทบุรี": [13.8591, 100.5217],
+  "นราธิวาส": [6.4255, 101.8253],
+  "น่าน": [18.7756, 100.771],
+  "บึงกาฬ": [18.3609, 103.6466],
+  "บุรีรัมย์": [14.9951, 103.1028],
+  "ปทุมธานี": [14.0208, 100.525],
+  "ประจวบคีรีขันธ์": [11.8126, 99.7973],
+  "ปราจีนบุรี": [14.0509, 101.372],
+  "ปัตตานี": [6.8692, 101.2501],
+  "พระนครศรีอยุธยา": [14.3532, 100.5689],
+  "พะเยา": [19.1664, 99.9019],
+  "พังงา": [8.4501, 98.5293],
+  "พัทลุง": [7.6167, 100.074],
+  "พิจิตร": [16.4418, 100.3487],
+  "พิษณุโลก": [16.8211, 100.2659],
+  "เพชรบุรี": [13.1119, 99.9443],
+  "เพชรบูรณ์": [16.419, 101.1567],
+  "แพร่": [18.1446, 100.1408],
+  "ภูเก็ต": [7.8804, 98.3923],
+  "มหาสารคาม": [16.1851, 103.3],
+  "มุกดาหาร": [16.542, 104.72],
+  "แม่ฮ่องสอน": [19.302, 97.9654],
+  "ยโสธร": [15.7926, 104.1452],
+  "ยะลา": [6.541, 101.2804],
+  "ระยอง": [12.6814, 101.2816],
+  "ร้อยเอ็ด": [16.0538, 103.652],
+  "ระนอง": [9.9529, 98.6085],
+  "ราชบุรี": [13.5283, 99.8134],
+  "ลพบุรี": [14.7995, 100.6534],
+  "ลำปาง": [18.2888, 99.4935],
+  "ลำพูน": [18.5745, 99.0087],
+  "เลย": [17.486, 101.7223],
+  "ศรีสะเกษ": [15.1186, 104.322],
+  "สกลนคร": [17.1664, 104.1486],
+  "สงขลา": [7.1756, 100.614],
+  "สตูล": [6.6238, 100.0674],
+  "สมุทรปราการ": [13.5991, 100.5967],
+  "สมุทรสงคราม": [13.4098, 100.0023],
+  "สมุทรสาคร": [13.5475, 100.2744],
+  "สระแก้ว": [13.824, 102.0645],
+  "สระบุรี": [14.5289, 100.9108],
+  "สิงห์บุรี": [14.89, 100.3967],
+  "สุโขทัย": [17.0068, 99.8264],
+  "สุพรรณบุรี": [14.4745, 100.1177],
+  "สุราษฎร์ธานี": [9.1382, 99.3215],
+  "สุรินทร์": [14.8829, 103.4936],
+  "หนองคาย": [17.8783, 102.742],
+  "หนองบัวลำภู": [17.2218, 102.426],
+  "อ่างทอง": [14.5896, 100.455],
+  "อำนาจเจริญ": [15.8656, 104.6258],
+  "อุดรธานี": [17.4138, 102.7877],
+  "อุตรดิตถ์": [17.62, 100.0993],
+  "อุทัยธานี": [15.3835, 100.0247],
+  "อุบลราชธานี": [15.2287, 104.8569],
+};
+
+const CURATED_OSM_RESTAURANTS = [  { osm_id: "node/1058873070", name: "Bung Roon Halal Food", province: "สตูล", lat: 6.4873766, lng: 99.3059561, cuisine: "thai", hours: "", phone: "" },
+  { osm_id: "node/1171815833", name: "Muslim Restaurant", province: "ระนอง", lat: 9.9643255, lng: 98.6341031, cuisine: "", hours: "", phone: "" },
+  { osm_id: "node/1862692494", name: "ร้านอาหารอิสลามมารืยา", province: "แม่ฮ่องสอน", lat: 18.1592039, lng: 97.9235649, cuisine: "", hours: "", phone: "" },
+  { osm_id: "node/2141043650", name: "Parichard", province: "เชียงใหม่", lat: 19.9173604, lng: 99.2107501, cuisine: "", hours: "", phone: "" },
+  { osm_id: "node/2142300243", name: "Rimnum Restaurant", province: "เชียงใหม่", lat: 19.9083176, lng: 99.2018876, cuisine: "", hours: "", phone: "" },
+  { osm_id: "node/2407613183", name: "ร้านอาหารอิสลาม", province: "นครศรีธรรมราช", lat: 9.2129536, lng: 99.8615813, cuisine: "", hours: "", phone: "" },
+  { osm_id: "node/2408851431", name: "ร้านอาหาร บังบ่าว", province: "นครศรีธรรมราช", lat: 8.440697, lng: 99.9690809, cuisine: "regional;thai", hours: "15:00-23:30", phone: "" },
+  { osm_id: "node/2412873389", name: "เปาะเล็บเนื้อย่าง", province: "นราธิวาส", lat: 6.4391428, lng: 101.8256021, cuisine: "", hours: "", phone: "" },
+  { osm_id: "node/2421845453", name: "สวนอาหารจันทร์เสี้ยว", province: "กรุงเทพมหานคร", lat: 13.7374494, lng: 100.6668387, cuisine: "", hours: "", phone: "" },
+  { osm_id: "node/2716451601", name: "Rosprasert Muslim Food", province: "เชียงราย", lat: 19.9082099, lng: 99.8294562, cuisine: "thai", hours: "Mo-Su 07:00-20:00", phone: "+6653715296;+66896337660" },
+  { osm_id: "node/2771943619", name: "Turkish Restaurant & Breakfast", province: "ชลบุรี", lat: 12.9310829, lng: 100.886324, cuisine: "turkish;kebab;breakfast;hal", hours: "24/7", phone: "" },
+  { osm_id: "node/3016616688", name: "ครัวโนรี", province: "กรุงเทพมหานคร", lat: 13.8257019, lng: 100.7522987, cuisine: "regional", hours: "", phone: "+66 2 9145000" },
+  { osm_id: "node/3036536065", name: "Ikfeef Shabu", province: "กรุงเทพมหานคร", lat: 13.8024992, lng: 100.511898, cuisine: "", hours: "", phone: "" },
+  { osm_id: "node/3180992658", name: "อาซัน", province: "นราธิวาส", lat: 6.4576232, lng: 101.3425548, cuisine: "regional", hours: "", phone: "" },
+  { osm_id: "node/3303524182", name: "Roti street stall", province: "กรุงเทพมหานคร", lat: 13.7539331, lng: 100.5304155, cuisine: "thai", hours: "Evenings only. Closed Mondays.", phone: "" },
+];
+
+function dishHintCategories(q) {
+  const t = String(q || "").toLowerCase();
+  const set = new Set();
+  const rules = [
+    [/ข้าวมันไก่|ข้าวหมก|ข้าวผัด|ข้าวแกง|ข้าวซอย|ต้มยำ|แกงเขียวหวาน|แกงมัสมั่น|แกงพะแนง|แกงเผ็ด|ผัดไทย|ผัดกะเพรา|ข้าวต้ม|chicken rice|biryani|tom yum|pad thai/, ["thai"]],
+    [/ข้าวซอย|น้ำพริกหนุ่ม|ไส้อั่ว/, ["northern", "thai"]],
+    [/ส้มตำ|ลาบ|น้ำตก|ไส้กรอกอีสาน|ปลาร้า|som tam|laab/, ["isan", "thai"]],
+    [/ข้าวหมก|แกงมัสมั่น|โรตี|มลายู|roti/, ["southern", "thai"]],
+    [/โรตี|ขนม|ของหวาน|เค้ก|ชา|กาแฟ|dessert|coffee|cake/, ["dessert", "cafe", "coffee", "snack"]],
+    [/ซีฟู้ด|อาหารทะเล|กุ้ง|ปู|ปลา|หอย|หมึก|seafood/, ["seafood", "seaside"]],
+    [/ซูชิ|ซาซิมิ|ราเมง|ญี่ปุ่น|sushi|ramen/, ["japanese"]],
+    [/กิมจิ|เกาหลี|บิบิมบับ|kimchi|korean/, ["korean"]],
+    [/ติ่มซำ|บะหมี่|เย็นตาโฟ|จีน|dim sum/, ["chinese"]],
+  ];
+  rules.forEach(([re, cats]) => {
+    if (re.test(t)) cats.forEach((c) => set.add(c));
+  });
+  return [...set];
+}
+
+const DATA_SOURCES = [  ["openstreetmap", "OpenStreetMap", "แผนที่สาธารณะ", "ข้อมูลร้านอาหารที่มีแท็ก diet:halal=yes จาก OpenStreetMap ทั่วประเทศไทย", "ODbL 1.0 (OpenStreetMap contributors)", "https://www.openstreetmap.org"],
+  ["google_places", "Google Places API", "ฐานข้อมูลธุรกิจ/แผนที่ออนไลน์", "ร้านอาหารฮาลาลยอดนิยมรายจังหวัดจาก Google Places สูงสุด 20 ร้านต่อจังหวัด", "Google Maps Platform Terms of Service", "https://places.googleapis.com"],
+  ["owner_submissions", "เจ้าของร้านและผู้ใช้งาน", "แพลตฟอร์ม", "ข้อมูลที่เจ้าของร้านหรือผู้ใช้งานเสนอเพิ่มเข้าสู่ระบบและผ่านการตรวจสอบ", "ข้อมูลที่ส่งโดยเจ้าของร้าน/ผู้ใช้งาน", ""],
+  ["admin_curated", "ผู้ดูแลระบบ", "การจัดการข้อมูล", "ข้อมูลที่ผู้ดูแลระบบเพิ่มหรือปรับปรุงจากแหล่งข้อมูลที่ตรวจสอบแล้ว", "จัดการโดยผู้ดูแลระบบ", ""],
+];
+
 const SCHEMA = [
   "CREATE TABLE IF NOT EXISTS users (id INTEGER PRIMARY KEY AUTOINCREMENT, username TEXT UNIQUE NOT NULL, display_name TEXT NOT NULL DEFAULT '', email TEXT DEFAULT '', password_hash TEXT NOT NULL, salt TEXT NOT NULL, role TEXT NOT NULL DEFAULT 'user', phone TEXT DEFAULT '', avatar TEXT DEFAULT '', bio TEXT DEFAULT '', created_at TEXT DEFAULT (datetime('now')), updated_at TEXT DEFAULT (datetime('now')))",
   "CREATE TABLE IF NOT EXISTS sessions (token TEXT PRIMARY KEY, user_id INTEGER NOT NULL, created_at TEXT DEFAULT (datetime('now')))",
@@ -52,10 +175,11 @@ const SCHEMA = [
   "CREATE TABLE IF NOT EXISTS subdistricts (id INTEGER PRIMARY KEY AUTOINCREMENT, district_id INTEGER NOT NULL, name_th TEXT NOT NULL, UNIQUE(district_id, name_th), FOREIGN KEY (district_id) REFERENCES districts(id))",
   "CREATE TABLE IF NOT EXISTS restaurant_categories (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT UNIQUE NOT NULL, slug TEXT UNIQUE NOT NULL, description TEXT DEFAULT '', sort_order INTEGER DEFAULT 0)",
   "CREATE TABLE IF NOT EXISTS food_categories (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT UNIQUE NOT NULL, slug TEXT UNIQUE NOT NULL, sort_order INTEGER DEFAULT 0)",
-  "CREATE TABLE IF NOT EXISTS restaurants (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL, province TEXT NOT NULL, district TEXT DEFAULT '', subdistrict TEXT DEFAULT '', address TEXT DEFAULT '', lat REAL, lng REAL, types TEXT DEFAULT '[]', hours TEXT DEFAULT '', phone TEXT DEFAULT '', about TEXT DEFAULT '', cover_image TEXT DEFAULT '', price_min REAL DEFAULT 0, price_max REAL DEFAULT 0, open_status TEXT DEFAULT '', source TEXT DEFAULT 'owner', moderation_status TEXT DEFAULT 'pending', approved INTEGER DEFAULT 0, is_demo INTEGER DEFAULT 0, owner_id INTEGER, rejected_reason TEXT DEFAULT '', created_at TEXT DEFAULT (datetime('now')), updated_at TEXT DEFAULT (datetime('now')), FOREIGN KEY (owner_id) REFERENCES users(id))",
+  "CREATE TABLE IF NOT EXISTS restaurants (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL, province TEXT NOT NULL, district TEXT DEFAULT '', subdistrict TEXT DEFAULT '', address TEXT DEFAULT '', lat REAL, lng REAL, types TEXT DEFAULT '[]', hours TEXT DEFAULT '', phone TEXT DEFAULT '', about TEXT DEFAULT '', cover_image TEXT DEFAULT '', price_min REAL DEFAULT 0, price_max REAL DEFAULT 0, open_status TEXT DEFAULT '', source TEXT DEFAULT 'owner', external_id TEXT DEFAULT '', source_url TEXT DEFAULT '', source_rating REAL DEFAULT 0, source_review_count INTEGER DEFAULT 0, photo_ref TEXT DEFAULT '', moderation_status TEXT DEFAULT 'pending', approved INTEGER DEFAULT 0, is_demo INTEGER DEFAULT 0, owner_id INTEGER, rejected_reason TEXT DEFAULT '', created_at TEXT DEFAULT (datetime('now')), updated_at TEXT DEFAULT (datetime('now')), FOREIGN KEY (owner_id) REFERENCES users(id))",
   "CREATE TABLE IF NOT EXISTS restaurant_category_links (restaurant_id INTEGER NOT NULL, category_id INTEGER NOT NULL, PRIMARY KEY (restaurant_id, category_id), FOREIGN KEY (restaurant_id) REFERENCES restaurants(id) ON DELETE CASCADE, FOREIGN KEY (category_id) REFERENCES restaurant_categories(id))",
   "CREATE TABLE IF NOT EXISTS restaurant_images (id INTEGER PRIMARY KEY AUTOINCREMENT, restaurant_id INTEGER NOT NULL, image TEXT NOT NULL, caption TEXT DEFAULT '', created_at TEXT DEFAULT (datetime('now')), FOREIGN KEY (restaurant_id) REFERENCES restaurants(id) ON DELETE CASCADE)",
-  "CREATE TABLE IF NOT EXISTS menus (id INTEGER PRIMARY KEY AUTOINCREMENT, restaurant_id INTEGER NOT NULL, name TEXT NOT NULL, description TEXT DEFAULT '', price REAL DEFAULT 0, image TEXT DEFAULT '', category_id INTEGER, available INTEGER DEFAULT 1, created_at TEXT DEFAULT (datetime('now')), updated_at TEXT DEFAULT (datetime('now')), FOREIGN KEY (restaurant_id) REFERENCES restaurants(id) ON DELETE CASCADE, FOREIGN KEY (category_id) REFERENCES food_categories(id))",
+  "CREATE TABLE IF NOT EXISTS menus (id INTEGER PRIMARY KEY AUTOINCREMENT, restaurant_id INTEGER NOT NULL, name TEXT NOT NULL, description TEXT DEFAULT '', price REAL DEFAULT 0, image TEXT DEFAULT '', category_id INTEGER, available INTEGER DEFAULT 1, source_name TEXT DEFAULT '', source_url TEXT DEFAULT '', created_at TEXT DEFAULT (datetime('now')), updated_at TEXT DEFAULT (datetime('now')), FOREIGN KEY (restaurant_id) REFERENCES restaurants(id) ON DELETE CASCADE, FOREIGN KEY (category_id) REFERENCES food_categories(id))",
+  "CREATE TABLE IF NOT EXISTS data_sources (id INTEGER PRIMARY KEY AUTOINCREMENT, key TEXT UNIQUE NOT NULL, name TEXT NOT NULL, type TEXT DEFAULT '', description TEXT DEFAULT '', license TEXT DEFAULT '', url TEXT DEFAULT '', enabled INTEGER DEFAULT 1, last_synced_at TEXT DEFAULT '', last_status TEXT DEFAULT '', last_count INTEGER DEFAULT 0, created_at TEXT DEFAULT (datetime('now')))",
   "CREATE TABLE IF NOT EXISTS halal_certifications (id INTEGER PRIMARY KEY AUTOINCREMENT, restaurant_id INTEGER UNIQUE NOT NULL, status TEXT NOT NULL DEFAULT 'unverified', issuer TEXT DEFAULT '', cert_no TEXT DEFAULT '', valid_from TEXT DEFAULT '', valid_until TEXT DEFAULT '', document_image TEXT DEFAULT '', verified_at TEXT DEFAULT '', verified_by TEXT DEFAULT '', reject_reason TEXT DEFAULT '', created_at TEXT DEFAULT (datetime('now')), updated_at TEXT DEFAULT (datetime('now')), FOREIGN KEY (restaurant_id) REFERENCES restaurants(id) ON DELETE CASCADE)",
   "CREATE TABLE IF NOT EXISTS reviews (id INTEGER PRIMARY KEY AUTOINCREMENT, restaurant_id INTEGER NOT NULL, user_id INTEGER NOT NULL, display_name TEXT DEFAULT '', rating INTEGER NOT NULL CHECK(rating >= 1 AND rating <= 5), comment TEXT DEFAULT '', created_at TEXT DEFAULT (datetime('now')), updated_at TEXT DEFAULT (datetime('now')), FOREIGN KEY (restaurant_id) REFERENCES restaurants(id) ON DELETE CASCADE, FOREIGN KEY (user_id) REFERENCES users(id))",
   "CREATE TABLE IF NOT EXISTS review_images (id INTEGER PRIMARY KEY AUTOINCREMENT, review_id INTEGER NOT NULL, image TEXT NOT NULL, created_at TEXT DEFAULT (datetime('now')), FOREIGN KEY (review_id) REFERENCES reviews(id) ON DELETE CASCADE)",
@@ -241,11 +365,15 @@ function mapRestaurant(row) {
     hours: row.hours || "",
     phone: row.phone || "",
     about: row.about || "",
-    cover_image: row.cover_image || "",
+    cover_image: row.cover_image || (row.photo_ref ? "/api/place-photo?ref=" + encodeURIComponent(row.photo_ref) : ""),
+    photo_ref: row.photo_ref || "",
+    source_rating: Number(row.source_rating || 0),
+    source_review_count: Number(row.source_review_count || 0),
     price_min: Number(row.price_min || 0),
     price_max: Number(row.price_max || 0),
     open_status: row.open_status || "",
     source: row.source || "",
+    source_url: row.source_url || "",
     moderation_status: row.moderation_status || (row.approved ? "approved" : "pending"),
     approved: !!row.approved,
     owner_id: row.owner_id || null,
@@ -296,6 +424,8 @@ function mapMenu(m) {
     category_id: m.category_id || null,
     category_name: m.category_name || "",
     available: m.available === undefined ? true : !!m.available,
+    source_name: m.source_name || "",
+    source_url: m.source_url || "",
     created_at: m.created_at || "",
   };
 }
@@ -354,6 +484,10 @@ async function notifyUser(userId, title, body) {
   await env.DB.prepare("INSERT INTO notifications (user_id, title, body) VALUES (?,?,?)").bind(userId, title, body || "").run();
 }
 
+async function recordSourceSync(key, status, count) {
+  await env.DB.prepare("UPDATE data_sources SET last_synced_at = datetime('now'), last_status = ?, last_count = ? WHERE key = ?").bind(String(status || "").slice(0, 300), Number(count || 0), key).run();
+}
+
 async function addPassportStamp(userId, province, restaurantId) {
   if (!userId || !province) return;
   await env.DB.prepare("INSERT INTO passport_stamps (user_id, province, restaurant_id, created_at) VALUES (?,?,?,datetime('now')) ON CONFLICT(user_id, province) DO UPDATE SET restaurant_id = excluded.restaurant_id, created_at = datetime('now')").bind(userId, province, restaurantId || null).run();
@@ -407,6 +541,158 @@ async function ownerOfRestaurant(user, restaurantId) {
 
 let dbReady = null;
 
+function regionalCategory(province) {
+  const south = ["กระบี่","ชุมพร","ตรัง","นครศรีธรรมราช","นราธิวาส","ปัตตานี","พังงา","พัทลุง","ภูเก็ต","ยะลา","ระนอง","สงขลา","สตูล","สุราษฎร์ธานี","ประจวบคีรีขันธ์"];
+  const isan = ["กาฬสินธุ์","ขอนแก่น","ชัยภูมิ","นครพนม","นครราชสีมา","บึงกาฬ","บุรีรัมย์","มหาสารคาม","มุกดาหาร","ยโสธร","ร้อยเอ็ด","ศรีสะเกษ","สกลนคร","สุรินทร์","หนองคาย","หนองบัวลำภู","อุดรธานี","อุบลราชธานี","อำนาจเจริญ","เลย"];
+  const north = ["เชียงราย","เชียงใหม่","น่าน","พะเยา","แพร่","แม่ฮ่องสอน","ลำปาง","ลำพูน","อุตรดิตถ์","ตาก","สุโขทัย","พิษณุโลก","พิจิตร","เพชรบูรณ์","กำแพงเพชร"];
+  if (south.includes(province)) return "southern";
+  if (isan.includes(province)) return "isan";
+  if (north.includes(province)) return "northern";
+  return "thai";
+}
+
+function mapCuisineSlugs(tags, province) {
+  const raw = String(tags.cuisine || "").toLowerCase();
+  const tokens = raw.split(/[;,\s]+/).filter(Boolean);
+  const out = new Set();
+  tokens.forEach((t) => {
+    if (t === "thai") out.add("thai");
+    if (t === "regional") out.add(regionalCategory(province));
+    if (t === "seafood" || t === "fish") out.add("seafood");
+    if (t === "coffee" || t === "coffee_shop") out.add("coffee");
+    if (t === "cafe") out.add("cafe");
+    if (t === "dessert" || t === "ice_cream" || t === "cake") out.add("dessert");
+    if (t === "japanese" || t === "sushi" || t === "ramen") out.add("japanese");
+    if (t === "korean") out.add("korean");
+    if (t === "chinese" || t === "dim_sum") out.add("chinese");
+  });
+  if (!out.size && tags.amenity === "cafe") out.add("cafe");
+  if (!out.size && tags.amenity === "fast_food") out.add("snack");
+  return [...out];
+}
+
+function nearestProvince(lat, lng) {
+  let best = "กรุงเทพมหานคร";
+  let bestDist = Infinity;
+  Object.keys(PROVINCE_CENTERS).forEach((name) => {
+    const c = PROVINCE_CENTERS[name];
+    const d = haversineKm(lat, lng, c[0], c[1]);
+    if (d < bestDist) {
+      bestDist = d;
+      best = name;
+    }
+  });
+  return best;
+}
+
+async function seedCuratedRestaurants() {
+  const db = env.DB;
+  const done = await db.prepare("SELECT value FROM app_meta WHERE key = 'curated_osm_v1'").first();
+  if (done) return;
+  const cats = await db.prepare("SELECT id, slug FROM restaurant_categories").all();
+  const catMap = new Map(cats.results.map((c) => [c.slug, c.id]));
+  let seeded = 0;
+  for (const item of CURATED_OSM_RESTAURANTS) {
+    const ext = "osm:" + item.osm_id;
+    const exists = await db.prepare("SELECT id FROM restaurants WHERE source = 'openstreetmap' AND external_id = ?").bind(ext).first();
+    if (exists) continue;
+    const about = "ข้อมูลร้านอาหารจาก OpenStreetMap (แท็ก diet:halal=yes) • ยังไม่ได้รับการตรวจสอบสถานะการรับรองฮาลาลจากผู้ดูแลระบบ • ข้อมูลอาจปรับปรุงได้จากผู้ใช้";
+    const sourceUrl = "https://www.openstreetmap.org/" + item.osm_id;
+    const row = await db.prepare("INSERT INTO restaurants (name, province, district, subdistrict, address, lat, lng, hours, phone, about, source, external_id, source_url, moderation_status, approved) VALUES (?,?,?,?,?,?,?,?,?,?,'openstreetmap',?,?,'approved',1) RETURNING *")
+      .bind(item.name, item.province, "", "", "", item.lat, item.lng, item.hours || "", item.phone || "", about, ext, sourceUrl)
+      .first();
+    const slugs = mapCuisineSlugs({ cuisine: item.cuisine || "", amenity: "restaurant" }, item.province);
+    const ids = slugs.map((s) => catMap.get(s)).filter(Boolean);
+    if (ids.length) await ensureRestaurantCategories(db, row.id, ids);
+    await ensureArea(db, item.province, "", "");
+    await ensureHalalRow(db, row.id);
+    seeded++;
+  }
+  await db.prepare("INSERT INTO app_meta (key, value) VALUES ('curated_osm_v1', '1') ON CONFLICT(key) DO UPDATE SET value = '1'").run();
+  await recordSourceSync("openstreetmap", "นำเข้าข้อมูลตั้งต้นจาก OpenStreetMap เรียบร้อย", seeded);
+}
+
+async function importOsmRestaurants(admin) {
+  const db = env.DB;
+  const query = '[out:json][timeout:25];(nwr["amenity"~"restaurant|fast_food|cafe"]["diet:halal"="yes"](5.5,97.3,20.5,105.7););out center tags 300;';
+  const mirrors = [
+    "https://overpass-api.de/api/interpreter",
+    "https://overpass.kumi.systems/api/interpreter",
+    "https://overpass.private.coffee/api/interpreter",
+  ];
+  let data = null;
+  let lastErr = "";
+  for (const url of mirrors) {
+    try {
+      const resp = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded", Accept: "application/json", "User-Agent": "HalalMealFood/1.0 (Thailand halal restaurant directory)" },
+        body: "data=" + encodeURIComponent(query),
+      });
+      if (!resp.ok) {
+        lastErr = "HTTP " + resp.status;
+        continue;
+      }
+      const json = await resp.json();
+      if (json && Array.isArray(json.elements)) {
+        data = json;
+        break;
+      }
+    } catch (e) {
+      lastErr = e.message || "เชื่อมต่อไม่สำเร็จ";
+    }
+  }
+  if (!data) throw new ApiError(502, "เชื่อมต่อ OpenStreetMap ไม่สำเร็จ" + (lastErr ? " (" + lastErr + ")" : " กรุณาลองใหม่อีกครั้ง"));
+  const cats = await db.prepare("SELECT id, slug FROM restaurant_categories").all();
+  const catMap = new Map(cats.results.map((c) => [c.slug, c.id]));
+  const existingRows = await db.prepare("SELECT external_id FROM restaurants WHERE source = 'openstreetmap' AND external_id != ''").all();
+  const existing = new Set(existingRows.results.map((r) => r.external_id));
+  let inserted = 0;
+  let skipped = 0;
+  let failed = 0;
+  for (const el of data.elements) {
+    const tags = el.tags || {};
+    if (!["restaurant", "fast_food", "cafe"].includes(tags.amenity)) continue;
+    if (tags["diet:halal"] && String(tags["diet:halal"]).toLowerCase() !== "yes") continue;
+    const name = String(tags["name:th"] || tags.name || tags["name:en"] || "").trim();
+    if (!name) continue;
+    const lat = el.lat !== undefined ? Number(el.lat) : el.center ? Number(el.center.lat) : null;
+    const lng = el.lon !== undefined ? Number(el.lon) : el.center ? Number(el.center.lon) : null;
+    if (lat === null || lng === null || Number.isNaN(lat) || Number.isNaN(lng)) continue;
+    const ext = "osm:" + el.type + "/" + el.id;
+    if (existing.has(ext)) {
+      skipped++;
+      continue;
+    }
+    let province = String(tags["addr:province"] || tags["addr:state"] || "").replace(/^จังหวัด/, "").trim();
+    if (!PROVINCES.includes(province)) province = nearestProvince(lat, lng);
+    const district = String(tags["addr:district"] || tags["addr:amphoe"] || tags["addr:county"] || "").trim();
+    const subdistrict = String(tags["addr:subdistrict"] || tags["addr:quarter"] || "").trim();
+    const address = String(tags["addr:full"] || [tags["addr:housenumber"], tags["addr:street"], subdistrict, district, province].filter(Boolean).join(" ")).slice(0, 400);
+    const hours = String(tags.opening_hours || "").slice(0, 100);
+    const phone = String(tags.phone || tags["contact:phone"] || "").slice(0, 40);
+    const about = "ข้อมูลร้านอาหารจาก OpenStreetMap (แท็ก diet:halal=yes) • ยังไม่ได้รับการตรวจสอบสถานะการรับรองฮาลาลจากผู้ดูแลระบบ";
+    const sourceUrl = "https://www.openstreetmap.org/" + el.type + "/" + el.id;
+    try {
+      const row = await db.prepare("INSERT INTO restaurants (name, province, district, subdistrict, address, lat, lng, hours, phone, about, source, external_id, source_url, moderation_status, approved) VALUES (?,?,?,?,?,?,?,?,?,?,'openstreetmap',?,?,'approved',1) RETURNING *")
+        .bind(name.slice(0, 150), province, district.slice(0, 100), subdistrict.slice(0, 100), address, lat, lng, hours, phone, about, ext, sourceUrl)
+        .first();
+      const slugs = mapCuisineSlugs(tags, province);
+      const ids = slugs.map((s) => catMap.get(s)).filter(Boolean);
+      if (ids.length) await ensureRestaurantCategories(db, row.id, ids);
+      await ensureArea(db, province, district, subdistrict);
+      await ensureHalalRow(db, row.id);
+      existing.add(ext);
+      inserted++;
+    } catch (e) {
+      failed++;
+    }
+  }
+  await writeAdminLog(admin.id, "import_osm", "restaurant", null, "นำเข้าข้อมูล OpenStreetMap: เพิ่ม " + inserted + " ข้าม " + skipped + " ผิดพลาด " + failed);
+  await recordSourceSync("openstreetmap", "ซิงก์สำเร็จ: เพิ่ม " + inserted + " ข้าม " + skipped + " ผิดพลาด " + failed, inserted);
+  return { inserted: inserted, skipped: skipped, failed: failed, total_elements: data.elements.length };
+}
+
 async function init() {
   const db = env.DB;
   for (const sql of SCHEMA) {
@@ -422,6 +708,14 @@ async function init() {
   await ensureColumn(db, "restaurants", "price_max", "REAL DEFAULT 0");
   await ensureColumn(db, "restaurants", "open_status", "TEXT DEFAULT ''");
   await ensureColumn(db, "restaurants", "source", "TEXT DEFAULT 'owner'");
+  await ensureColumn(db, "restaurants", "external_id", "TEXT DEFAULT ''");
+  await ensureColumn(db, "restaurants", "source_url", "TEXT DEFAULT ''");
+  await ensureColumn(db, "restaurants", "source_rating", "REAL DEFAULT 0");
+  await ensureColumn(db, "restaurants", "source_review_count", "INTEGER DEFAULT 0");
+  await ensureColumn(db, "restaurants", "photo_ref", "TEXT DEFAULT ''");
+  await ensureColumn(db, "menus", "source_name", "TEXT DEFAULT ''");
+  await ensureColumn(db, "menus", "source_url", "TEXT DEFAULT ''");
+  await db.prepare("CREATE INDEX IF NOT EXISTS idx_restaurants_external ON restaurants(source, external_id)").run();
   await ensureColumn(db, "restaurants", "moderation_status", "TEXT DEFAULT 'pending'");
   await ensureColumn(db, "restaurants", "rejected_reason", "TEXT DEFAULT ''");
   await ensureColumn(db, "restaurants", "updated_at", "TEXT DEFAULT ''");
@@ -453,6 +747,8 @@ async function init() {
     await db.prepare("DELETE FROM restaurant_categories WHERE id IN (" + ph + ")").bind(...removeIds).run();
   }
   await runStatements(db, FOOD_CATEGORIES.map((c, i) => db.prepare("INSERT OR IGNORE INTO food_categories (slug, name, sort_order) VALUES (?,?,?)").bind(c[0], c[1], i)));
+  await runStatements(db, DATA_SOURCES.map((s) => db.prepare("INSERT OR IGNORE INTO data_sources (key, name, type, description, license, url) VALUES (?,?,?,?,?,?)").bind(s[0], s[1], s[2], s[3], s[4], s[5])));
+  await seedCuratedRestaurants();
 
   const migrated = await db.prepare("SELECT value FROM app_meta WHERE key = 'halal_find_v1'").first();
   if (!migrated) {
@@ -580,6 +876,7 @@ app.get(
       provinces: provinces.results,
       stats: { restaurants: restaurantCount ? restaurantCount.c : 0, certified: certified ? certified.c : 0, provinces: 77 },
       map_tiles: "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+      google_places_configured: !!env.GOOGLE_PLACES_API_KEY,
     });
   })
 );
@@ -618,6 +915,7 @@ app.get(
     const halal = String(req.query.halal || "").trim();
     const open = String(req.query.open || "").trim();
     const withCoords = String(req.query.with_coords || "") === "1";
+    const withMenus = String(req.query.with_menus || "") === "1";
     const lat = req.query.lat !== undefined && req.query.lat !== "" ? Number(req.query.lat) : null;
     const lng = req.query.lng !== undefined && req.query.lng !== "" ? Number(req.query.lng) : null;
     const radius = req.query.radius !== undefined && req.query.radius !== "" ? Number(req.query.radius) : null;
@@ -629,8 +927,16 @@ app.get(
     const params = [];
     if (q) {
       const w = "%" + q + "%";
-      sql += " AND (r.name LIKE ? OR r.about LIKE ? OR r.province LIKE ? OR r.district LIKE ? OR r.subdistrict LIKE ? OR r.address LIKE ? OR EXISTS (SELECT 1 FROM menus m WHERE m.restaurant_id = r.id AND m.name LIKE ?) OR EXISTS (SELECT 1 FROM restaurant_category_links l JOIN restaurant_categories rc ON rc.id = l.category_id WHERE l.restaurant_id = r.id AND rc.name LIKE ?))";
-      params.push(w, w, w, w, w, w, w, w);
+      let searchSql = " AND (r.name LIKE ? OR r.about LIKE ? OR r.province LIKE ? OR r.district LIKE ? OR r.subdistrict LIKE ? OR r.address LIKE ? OR EXISTS (SELECT 1 FROM menus m WHERE m.restaurant_id = r.id AND m.name LIKE ?) OR EXISTS (SELECT 1 FROM restaurant_category_links l JOIN restaurant_categories rc ON rc.id = l.category_id WHERE l.restaurant_id = r.id AND rc.name LIKE ?)";
+      const searchParams = [w, w, w, w, w, w, w, w];
+      const hintCats = dishHintCategories(q);
+      if (hintCats.length) {
+        searchSql += " OR EXISTS (SELECT 1 FROM restaurant_category_links l JOIN restaurant_categories rc ON rc.id = l.category_id WHERE l.restaurant_id = r.id AND rc.slug IN (" + hintCats.map(() => "?").join(",") + "))";
+        searchParams.push(...hintCats);
+      }
+      searchSql += ")";
+      sql += searchSql;
+      params.push(...searchParams);
     }
     if (province) {
       sql += " AND r.province = ?";
@@ -652,7 +958,7 @@ app.get(
     if (price === "mid") sql += " AND r.price_min > 0 AND r.price_max > 0 AND r.price_min <= 300 AND r.price_max >= 100";
     if (price === "high") sql += " AND r.price_min > 0 AND r.price_max > 0 AND r.price_max >= 300";
     if (rating > 0) {
-      sql += " AND COALESCE(agg.avg_rating, 0) >= ?";
+      sql += " AND COALESCE(NULLIF(agg.avg_rating, 0), r.source_rating, 0) >= ?";
       params.push(rating);
     }
     if (halal) {
@@ -684,7 +990,9 @@ app.get(
     if (sort === "distance" && hasUserCoords) {
       list.sort((a, b) => (a.distance === null ? Infinity : a.distance) - (b.distance === null ? Infinity : b.distance));
     } else if (sort === "rating") {
-      list.sort((a, b) => b.rating - a.rating || b.review_count - a.review_count);
+      const score = (x) => (x.review_count > 0 ? x.rating : x.source_rating || 0);
+      const scoreCount = (x) => (x.review_count > 0 ? x.review_count : x.source_review_count || 0);
+      list.sort((a, b) => score(b) - score(a) || scoreCount(b) - scoreCount(a));
     } else if (sort === "price_asc") {
       list.sort((a, b) => (a.price_min > 0 ? a.price_min : Infinity) - (b.price_min > 0 ? b.price_min : Infinity));
     } else if (sort === "price_desc") {
@@ -699,6 +1007,20 @@ app.get(
     const total = list.length;
     const start = (page - 1) * limit;
     const items = list.slice(start, start + limit);
+    if (withMenus && items.length) {
+      const ids = items.map((r) => r.id);
+      const menuRows = await env.DB.prepare(
+        "SELECT m.*, fc.name AS category_name FROM menus m LEFT JOIN food_categories fc ON fc.id = m.category_id WHERE m.restaurant_id IN (" + ids.map(() => "?").join(",") + ") ORDER BY m.id"
+      ).bind(...ids).all();
+      const grouped = new Map();
+      menuRows.results.forEach((m) => {
+        if (!grouped.has(m.restaurant_id)) grouped.set(m.restaurant_id, []);
+        grouped.get(m.restaurant_id).push(mapMenu(m));
+      });
+      items.forEach((r) => {
+        r.menus = grouped.get(r.id) || [];
+      });
+    }
     const user = await authUser(req);
     if (user && items.length) {
       const favIds = await fetchFavoriteSet(user.id, items.map((r) => r.id));
@@ -718,7 +1040,7 @@ app.get(
     const category = await env.DB.prepare("SELECT * FROM restaurant_categories WHERE slug = ? OR name = ? OR CAST(id AS TEXT) = ?").bind(slug, slug, slug).first();
     if (!category) throw new ApiError(404, "ไม่พบหมวดหมู่อาหารนี้");
     const rows = await env.DB.prepare(
-      REST_SELECT + " WHERE r.approved = 1 AND EXISTS (SELECT 1 FROM restaurant_category_links l WHERE l.restaurant_id = r.id AND l.category_id = ?) ORDER BY COALESCE(agg.avg_rating, 0) DESC, r.id DESC"
+      REST_SELECT + " WHERE r.approved = 1 AND EXISTS (SELECT 1 FROM restaurant_category_links l WHERE l.restaurant_id = r.id AND l.category_id = ?) ORDER BY COALESCE(NULLIF(agg.avg_rating, 0), r.source_rating, 0) DESC, COALESCE(NULLIF(agg.review_count, 0), r.source_review_count, 0) DESC, r.id DESC"
     ).bind(category.id).all();
     const restaurants = rows.results.map(mapRestaurant);
     let menus = [];
@@ -728,6 +1050,14 @@ app.get(
         "SELECT m.*, fc.name AS category_name, r.name AS restaurant_name, r.province, r.district FROM menus m JOIN restaurants r ON r.id = m.restaurant_id LEFT JOIN food_categories fc ON fc.id = m.category_id WHERE m.restaurant_id IN (" + ids.map(() => "?").join(",") + ") ORDER BY m.id DESC"
       ).bind(...ids).all();
       menus = mRows.results.map((m) => ({ ...mapMenu(m), restaurant_name: m.restaurant_name, province: m.province || "", district: m.district || "" }));
+      const menuMap = new Map();
+      menus.forEach((m) => {
+        if (!menuMap.has(m.restaurant_id)) menuMap.set(m.restaurant_id, []);
+        menuMap.get(m.restaurant_id).push(m);
+      });
+      restaurants.forEach((r) => {
+        r.menus = menuMap.get(r.id) || [];
+      });
     }
     res.json({ category: category, restaurants: restaurants, menus: menus });
   })
@@ -740,7 +1070,7 @@ app.get(
     const name = decodeURIComponent(String(req.params.name || "")).trim();
     const province = await env.DB.prepare("SELECT * FROM provinces WHERE name_th = ?").bind(name).first();
     if (!province) throw new ApiError(404, "ไม่พบจังหวัดนี้");
-    const rows = await env.DB.prepare(REST_SELECT + " WHERE r.approved = 1 AND r.province = ? ORDER BY COALESCE(agg.avg_rating, 0) DESC, r.id DESC").bind(name).all();
+    const rows = await env.DB.prepare(REST_SELECT + " WHERE r.approved = 1 AND r.province = ? ORDER BY COALESCE(NULLIF(agg.avg_rating, 0), r.source_rating, 0) DESC, COALESCE(NULLIF(agg.review_count, 0), r.source_review_count, 0) DESC, r.id DESC").bind(name).all();
     const restaurants = rows.results.map(mapRestaurant);
     const districtRows = await env.DB.prepare("SELECT district, COUNT(*) AS count FROM restaurants WHERE approved = 1 AND province = ? GROUP BY district ORDER BY district").bind(name).all();
     res.json({
@@ -1184,8 +1514,11 @@ app.post(
     }
     const image = cleanImage(req.body.image, 400000, "ภาพเมนู");
     const available = req.body.available === undefined ? 1 : (req.body.available ? 1 : 0);
-    const row = await env.DB.prepare("INSERT INTO menus (restaurant_id, name, description, price, image, category_id, available) VALUES (?,?,?,?,?,?,?) RETURNING *")
-      .bind(id, name, description, Math.round(price * 100) / 100, image, categoryId, available)
+    const defaultSource = user.role === "admin" ? "ผู้ดูแลระบบ" : "เจ้าของร้าน";
+    const sourceName = cleanText(req.body.source_name, 200, false, "แหล่งที่มาของเมนู") || defaultSource;
+    const sourceUrl = cleanText(req.body.source_url, 400, false, "ลิงก์แหล่งที่มาของเมนู");
+    const row = await env.DB.prepare("INSERT INTO menus (restaurant_id, name, description, price, image, category_id, available, source_name, source_url) VALUES (?,?,?,?,?,?,?,?,?) RETURNING *")
+      .bind(id, name, description, Math.round(price * 100) / 100, image, categoryId, available, sourceName, sourceUrl)
       .first();
     res.status(201).json({ menu: mapMenu(row) });
   })
@@ -1212,8 +1545,10 @@ app.put(
     }
     const image = body.image !== undefined ? cleanImage(body.image, 400000, "ภาพเมนู") : menu.image || "";
     const available = body.available !== undefined ? (body.available ? 1 : 0) : menu.available;
-    const row = await env.DB.prepare("UPDATE menus SET name = ?, description = ?, price = ?, image = ?, category_id = ?, available = ?, updated_at = datetime('now') WHERE id = ? RETURNING *")
-      .bind(name, description, Math.round(price * 100) / 100, image, categoryId, available, id)
+    const sourceName = body.source_name !== undefined ? cleanText(body.source_name, 200, false, "แหล่งที่มาของเมนู") : menu.source_name || (user.role === "admin" ? "ผู้ดูแลระบบ" : "เจ้าของร้าน");
+    const sourceUrl = body.source_url !== undefined ? cleanText(body.source_url, 400, false, "ลิงก์แหล่งที่มาของเมนู") : menu.source_url || "";
+    const row = await env.DB.prepare("UPDATE menus SET name = ?, description = ?, price = ?, image = ?, category_id = ?, available = ?, source_name = ?, source_url = ?, updated_at = datetime('now') WHERE id = ? RETURNING *")
+      .bind(name, description, Math.round(price * 100) / 100, image, categoryId, available, sourceName, sourceUrl, id)
       .first();
     res.json({ menu: mapMenu(row) });
   })
@@ -1472,12 +1807,133 @@ app.get(
 );
 
 app.get(
+  "/api/place-photo",
+  h(async (req, res) => {
+    await ready();
+    const key = env.GOOGLE_PLACES_API_KEY;
+    if (!key) throw new ApiError(404, "ไม่ได้ตั้งค่าบริการภาพจาก Google Places");
+    const ref = String(req.query.ref || "");
+    if (!/^places\/[^/]+\/photos\/[^/]+$/.test(ref)) throw new ApiError(400, "รหัสภาพไม่ถูกต้อง");
+    const resp = await fetch("https://places.googleapis.com/v1/" + ref + "/media?maxWidthPx=800&key=" + encodeURIComponent(key));
+    if (!resp.ok) throw new ApiError(404, "ไม่พบภาพนี้");
+    const buf = await resp.arrayBuffer();
+    res.setHeader("Content-Type", resp.headers.get("content-type") || "image/jpeg");
+    res.setHeader("Cache-Control", "public, max-age=86400");
+    res.end(new Uint8Array(buf));
+  })
+);
+
+app.get(
   "/api/missions",
   h(async (req, res) => {
     await ready();
     const user = await requireUser(req);
     const data = await evaluateMissions(user.id);
     res.json(data);
+  })
+);
+
+async function importGooglePlacesProvince(admin, province) {
+  const key = env.GOOGLE_PLACES_API_KEY;
+  if (!key) throw new ApiError(400, "ยังไม่ได้ตั้งค่า GOOGLE_PLACES_API_KEY กรุณาตั้งค่าใน .dev.vars สำหรับรันในเครื่อง หรือ Cloudflare secret สำหรับออนไลน์ก่อน");
+  if (!PROVINCES.includes(province)) throw new ApiError(400, "กรุณาเลือกจังหวัดจากรายการ 77 จังหวัด");
+  const center = PROVINCE_CENTERS[province] || [13.7563, 100.5018];
+  const resp = await fetch("https://places.googleapis.com/v1/places:searchText", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "X-Goog-Api-Key": key,
+      "X-Goog-FieldMask": "places.id,places.displayName,places.location,places.formattedAddress,places.rating,places.userRatingCount,places.nationalPhoneNumber,places.internationalPhoneNumber,places.regularOpeningHours,places.photos",
+    },
+    body: JSON.stringify({
+      textQuery: "halal restaurant ร้านอาหารฮาลาล ใน" + province + " ประเทศไทย",
+      languageCode: "th",
+      regionCode: "TH",
+      maxResultCount: 20,
+      locationBias: { circle: { center: { latitude: center[0], longitude: center[1] }, radius: 50000 } },
+    }),
+  });
+  if (!resp.ok) {
+    let detail = "";
+    try {
+      const err = await resp.json();
+      detail = err && err.error && err.error.message ? ": " + err.error.message : "";
+    } catch {}
+    throw new ApiError(502, "Google Places API ผิดพลาด (" + resp.status + ")" + detail);
+  }
+  const data = await resp.json();
+  const places = Array.isArray(data.places) ? data.places : [];
+  const db = env.DB;
+  let inserted = 0;
+  let updated = 0;
+  for (const p of places) {
+    const name = String((p.displayName && p.displayName.text) || p.displayName || "").trim();
+    const lat = p.location ? Number(p.location.latitude) : NaN;
+    const lng = p.location ? Number(p.location.longitude) : NaN;
+    if (!name || Number.isNaN(lat) || Number.isNaN(lng)) continue;
+    const ext = "gplace:" + p.id;
+    const address = String(p.formattedAddress || "").slice(0, 400);
+    const phone = String(p.nationalPhoneNumber || p.internationalPhoneNumber || "").slice(0, 40);
+    const hours = (p.regularOpeningHours && Array.isArray(p.regularOpeningHours.weekdayDescriptions) ? p.regularOpeningHours.weekdayDescriptions.join("; ") : "").slice(0, 400);
+    const rating = Number(p.rating || 0);
+    const reviewCount = Number(p.userRatingCount || 0);
+    const photoRef = p.photos && p.photos[0] && p.photos[0].name ? String(p.photos[0].name) : "";
+    const about = "ข้อมูลร้านอาหารจาก Google Places (แหล่งข้อมูลสาธารณะ) • ยังไม่ได้รับการตรวจสอบสถานะการรับรองฮาลาลจากผู้ดูแลระบบ";
+    const sourceUrl = "https://www.google.com/maps/place/?q=place_id:" + p.id;
+    const existing = await db.prepare("SELECT id FROM restaurants WHERE source = 'google_places' AND external_id = ?").bind(ext).first();
+    if (existing) {
+      await db.prepare("UPDATE restaurants SET name = ?, province = ?, address = ?, lat = ?, lng = ?, hours = ?, phone = ?, about = ?, photo_ref = ?, source_url = ?, source_rating = ?, source_review_count = ?, moderation_status = 'approved', approved = 1, updated_at = datetime('now') WHERE id = ?")
+        .bind(name.slice(0, 150), province, address, lat, lng, hours, phone, about, photoRef, sourceUrl, rating, reviewCount, existing.id)
+        .run();
+      updated++;
+    } else {
+      const row = await db.prepare("INSERT INTO restaurants (name, province, district, subdistrict, address, lat, lng, hours, phone, about, source, external_id, source_url, source_rating, source_review_count, photo_ref, moderation_status, approved) VALUES (?,?,?,?,?,?,?,?,?,?,'google_places',?,?,?,?,?,'approved',1) RETURNING *")
+        .bind(name.slice(0, 150), province, "", "", address, lat, lng, hours, phone, about, ext, sourceUrl, rating, reviewCount, photoRef)
+        .first();
+      await ensureArea(db, province, "", "");
+      await ensureHalalRow(db, row.id);
+      inserted++;
+    }
+  }
+  await writeAdminLog(admin.id, "import_google_places", "restaurant", null, "จังหวัด " + province + ": เพิ่ม " + inserted + " อัปเดต " + updated);
+  await recordSourceSync("google_places", "ซิงก์จังหวัด " + province + ": เพิ่ม " + inserted + " อัปเดต " + updated, inserted + updated);
+  return { province: province, inserted: inserted, updated: updated, total: places.length };
+}
+
+app.post(
+  "/api/admin/import-google-places",
+  h(async (req, res) => {
+    await ready();
+    const admin = await requireAdmin(req);
+    const province = String((req.body && req.body.province) || "").trim();
+    const result = await importGooglePlacesProvince(admin, province);
+    res.json(result);
+  })
+);
+
+app.get(
+  "/api/admin/sources",
+  h(async (req, res) => {
+    await ready();
+    await requireAdmin(req);
+    const rows = await env.DB.prepare("SELECT * FROM data_sources ORDER BY id").all();
+    const counts = await env.DB.prepare("SELECT source, COUNT(*) AS count FROM restaurants WHERE approved = 1 GROUP BY source").all();
+    const countMap = {};
+    counts.results.forEach((c) => {
+      countMap[c.source] = c.count;
+    });
+    const menuCount = await env.DB.prepare("SELECT COUNT(*) AS c FROM menus").first();
+    res.json({ sources: rows.results, counts: countMap, menu_count: menuCount ? menuCount.c : 0, google_places_configured: !!env.GOOGLE_PLACES_API_KEY });
+  })
+);
+
+app.post(
+  "/api/admin/import-osm",
+  h(async (req, res) => {
+    await ready();
+    const admin = await requireAdmin(req);
+    const result = await importOsmRestaurants(admin);
+    res.json(result);
   })
 );
 
@@ -1539,6 +1995,15 @@ app.get(
     list.forEach((r) => {
       const u = r.owner_id ? umap.get(r.owner_id) : null;
       r.owner = u ? { id: u.id, username: u.username, display_name: u.display_name, email: u.email } : null;
+    });
+    const menuRows = await env.DB.prepare("SELECT m.*, fc.name AS category_name FROM menus m LEFT JOIN food_categories fc ON fc.id = m.category_id ORDER BY m.id DESC").all();
+    const menuMap = new Map();
+    menuRows.results.forEach((m) => {
+      if (!menuMap.has(m.restaurant_id)) menuMap.set(m.restaurant_id, []);
+      menuMap.get(m.restaurant_id).push(mapMenu(m));
+    });
+    list.forEach((r) => {
+      r.menus = menuMap.get(r.id) || [];
     });
     res.json(list);
   })

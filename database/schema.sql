@@ -74,6 +74,11 @@ CREATE TABLE IF NOT EXISTS restaurants (
   price_max REAL DEFAULT 0,
   open_status TEXT DEFAULT '',
   source TEXT DEFAULT 'owner',
+  external_id TEXT DEFAULT '',
+  source_url TEXT DEFAULT '',
+  source_rating REAL DEFAULT 0,
+  source_review_count INTEGER DEFAULT 0,
+  photo_ref TEXT DEFAULT '',
   moderation_status TEXT DEFAULT 'pending',
   approved INTEGER DEFAULT 0,
   is_demo INTEGER DEFAULT 0,
@@ -110,10 +115,27 @@ CREATE TABLE IF NOT EXISTS menus (
   image TEXT DEFAULT '',
   category_id INTEGER,
   available INTEGER DEFAULT 1,
+  source_name TEXT DEFAULT '',
+  source_url TEXT DEFAULT '',
   created_at TEXT DEFAULT (datetime('now')),
   updated_at TEXT DEFAULT (datetime('now')),
   FOREIGN KEY (restaurant_id) REFERENCES restaurants(id) ON DELETE CASCADE,
   FOREIGN KEY (category_id) REFERENCES food_categories(id)
+);
+
+CREATE TABLE IF NOT EXISTS data_sources (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  key TEXT UNIQUE NOT NULL,
+  name TEXT NOT NULL,
+  type TEXT DEFAULT '',
+  description TEXT DEFAULT '',
+  license TEXT DEFAULT '',
+  url TEXT DEFAULT '',
+  enabled INTEGER DEFAULT 1,
+  last_synced_at TEXT DEFAULT '',
+  last_status TEXT DEFAULT '',
+  last_count INTEGER DEFAULT 0,
+  created_at TEXT DEFAULT (datetime('now'))
 );
 
 CREATE TABLE IF NOT EXISTS halal_certifications (
@@ -292,6 +314,7 @@ CREATE INDEX IF NOT EXISTS idx_restaurants_province ON restaurants(province);
 CREATE INDEX IF NOT EXISTS idx_restaurants_approved ON restaurants(approved);
 CREATE INDEX IF NOT EXISTS idx_restaurants_name ON restaurants(name);
 CREATE INDEX IF NOT EXISTS idx_restaurants_owner ON restaurants(owner_id);
+CREATE INDEX IF NOT EXISTS idx_restaurants_external ON restaurants(source, external_id);
 CREATE INDEX IF NOT EXISTS idx_restaurant_categories_slug ON restaurant_categories(slug);
 CREATE INDEX IF NOT EXISTS idx_menus_restaurant ON menus(restaurant_id);
 CREATE INDEX IF NOT EXISTS idx_menus_name ON menus(name);

@@ -6,6 +6,420 @@ let ADMIN_TAB = "overview";
 let NOTIF_UNREAD = 0;
 let toastTimer = null;
 
+let LANG = localStorage.getItem("halal_food_lang") === "en" ? "en" : "th";
+
+const PROVINCE_EN = {
+  "กรุงเทพมหานคร": "Bangkok", "กระบี่": "Krabi", "กาญจนบุรี": "Kanchanaburi", "กาฬสินธุ์": "Kalasin",
+  "กำแพงเพชร": "Kamphaeng Phet", "ขอนแก่น": "Khon Kaen", "จันทบุรี": "Chanthaburi", "ฉะเชิงเทรา": "Chachoengsao",
+  "ชลบุรี": "Chonburi", "ชัยนาท": "Chai Nat", "ชัยภูมิ": "Chaiyaphum", "ชุมพร": "Chumphon",
+  "เชียงราย": "Chiang Rai", "เชียงใหม่": "Chiang Mai", "ตรัง": "Trang", "ตราด": "Trat", "ตาก": "Tak",
+  "นครนายก": "Nakhon Nayok", "นครปฐม": "Nakhon Pathom", "นครพนม": "Nakhon Phanom", "นครราชสีมา": "Nakhon Ratchasima",
+  "นครศรีธรรมราช": "Nakhon Si Thammarat", "นครสวรรค์": "Nakhon Sawan", "นนทบุรี": "Nonthaburi", "นราธิวาส": "Narathiwat",
+  "น่าน": "Nan", "บึงกาฬ": "Bueng Kan", "บุรีรัมย์": "Buri Ram", "ปทุมธานี": "Pathum Thani",
+  "ประจวบคีรีขันธ์": "Prachuap Khiri Khan", "ปราจีนบุรี": "Prachin Buri", "ปัตตานี": "Pattani",
+  "พระนครศรีอยุธยา": "Phra Nakhon Si Ayutthaya", "พะเยา": "Phayao", "พังงา": "Phang Nga", "พัทลุง": "Phatthalung",
+  "พิจิตร": "Phichit", "พิษณุโลก": "Phitsanulok", "เพชรบุรี": "Phetchaburi", "เพชรบูรณ์": "Phetchabun",
+  "แพร่": "Phrae", "ภูเก็ต": "Phuket", "มหาสารคาม": "Maha Sarakham", "มุกดาหาร": "Mukdahan",
+  "แม่ฮ่องสอน": "Mae Hong Son", "ยโสธร": "Yasothon", "ยะลา": "Yala", "ระยอง": "Rayong",
+  "ร้อยเอ็ด": "Roi Et", "ระนอง": "Ranong", "ราชบุรี": "Ratchaburi", "ลพบุรี": "Lop Buri", "ลำปาง": "Lampang",
+  "ลำพูน": "Lamphun", "เลย": "Loei", "ศรีสะเกษ": "Si Sa Ket", "สกลนคร": "Sakon Nakhon", "สงขลา": "Songkhla",
+  "สตูล": "Satun", "สมุทรปราการ": "Samut Prakan", "สมุทรสงคราม": "Samut Songkhram", "สมุทรสาคร": "Samut Sakhon",
+  "สระแก้ว": "Sa Kaeo", "สระบุรี": "Saraburi", "สิงห์บุรี": "Sing Buri", "สุโขทัย": "Sukhothai",
+  "สุพรรณบุรี": "Suphan Buri", "สุราษฎร์ธานี": "Surat Thani", "สุรินทร์": "Surin", "หนองคาย": "Nong Khai",
+  "หนองบัวลำภู": "Nong Bua Lam Phu", "อ่างทอง": "Ang Thong", "อำนาจเจริญ": "Amnat Charoen", "อุดรธานี": "Udon Thani",
+  "อุตรดิตถ์": "Uttaradit", "อุทัยธานี": "Uthai Thani", "อุบลราชธานี": "Ubon Ratchathani"
+};
+
+const CATEGORY_EN = {
+  "อาหารไทย": "Thai Food", "อาหารว่าง": "Snacks", "อาหารใต้": "Southern Thai", "อาหารอีสาน": "Isan Food",
+  "อาหารเหนือ": "Northern Thai", "อาหารเกาหลี": "Korean Food", "อาหารญี่ปุ่น": "Japanese Food", "อาหารจีน": "Chinese Food",
+  "อาหารทะเล": "Seafood", "ร้านกาแฟ": "Coffee Shop", "คาเฟ่": "Cafe", "ของหวาน": "Desserts", "อาหารริมทะเล": "Seaside Food",
+  "เมนูไทยยอดนิยม": "Popular Thai dishes", "ของว่างและอาหารเบา ๆ": "Snacks and light bites",
+  "รสจัดจ้านแบบปักษ์ใต้": "Bold southern flavours", "เมนูอีสานรสแซ่บ": "Spicy Isan dishes",
+  "เมนูเหนือรสกลมกล่อม": "Mellow northern dishes", "เมนูเกาหลี": "Korean dishes", "เมนูญี่ปุ่น": "Japanese dishes",
+  "เมนูจีน": "Chinese dishes", "เมนูจากทะเล": "Seafood dishes", "กาแฟและเครื่องดื่ม": "Coffee and drinks",
+  "คาเฟ่และของหวาน": "Cafes and desserts", "ขนมไทยและขนมหวาน": "Thai sweets and desserts",
+  "อาหารริมทะเลและร้านท้องถิ่น": "Seaside and local eateries", "อาหารจานหลัก": "Main dishes",
+  "ข้าวและก๋วยเตี๋ยว": "Rice & noodles", "ซุปและต้ม": "Soups & curries", "สลัดและยำ": "Salads & spicy salads",
+  "เครื่องดื่ม": "Drinks"
+};
+
+const TH_EN = {
+  "หน้าแรก": "Home", "ค้นหาร้าน": "Find Restaurants", "ค้นหาร้านอาหาร": "Find Restaurants",
+  "ค้นหาร้านอาหารฮาลาล": "Find Halal Restaurants", "ใกล้ฉัน": "Near Me", "ค้นหาร้านใกล้ฉัน": "Near Me",
+  "ค้นหาร้านอาหารใกล้ฉัน": "Near Me", "แผนที่": "Map", "แผนที่ร้านอาหาร": "Restaurant Map",
+  "แผนที่ร้านอาหารฮาลาล": "Halal Restaurant Map", "หมวดหมู่": "Categories", "หมวดหมู่อาหาร": "Food Categories",
+  "กิจกรรมพิเศษ": "Fun & Games", "ร้านโปรด": "Favorites", "เพิ่มร้านอาหาร": "Add Restaurant",
+  "เพิ่มร้านอาหารเข้าสู่ระบบ": "Add a Restaurant", "จัดการร้าน": "Manage Restaurant",
+  "จัดการร้านของฉัน": "My Restaurant", "ผู้ดูแลระบบ": "Administrator", "แดชบอร์ดผู้ดูแลระบบ": "Admin Dashboard",
+  "เข้าสู่ระบบ": "Log In", "สมัครสมาชิก": "Sign Up", "ออกจากระบบ": "Log Out", "โปรไฟล์": "Profile",
+  "โปรไฟล์ผู้ใช้งาน": "User Profile", "การแจ้งเตือน": "Notifications", "เมนูหลัก": "Main Menu",
+  "เปิดเมนู": "Open menu", "ปิดเมนู": "Close menu", "เปลี่ยนภาษา": "Change language",
+  "เกี่ยวกับ HALAL FIND": "About HALAL FIND", "ติดต่อเรา": "Contact Us", "นโยบายความเป็นส่วนตัว": "Privacy Policy",
+  "เงื่อนไขการใช้งาน": "Terms of Use", "เกี่ยวกับ": "About", "ช่วยเหลือ": "Help",
+  "แจ้งข้อมูลร้านอาหาร": "Report Restaurant Info", "แจ้งปัญหาการใช้งาน": "Report an Issue",
+  "แพลตฟอร์มค้นหาและรวบรวมข้อมูลร้านอาหารฮาลาลทั่วประเทศไทย แพลตฟอร์มนี้ไม่ใช่หน่วยงานออกใบรับรองฮาลาล และไม่รับรองร้านอาหารโดยอัตโนมัติ": "A platform for discovering and collecting halal restaurant information across Thailand. This platform is not a halal certification body and does not automatically certify restaurants.",
+  "เปิดให้บริการ": "Open", "ปิดให้บริการ": "Closed", "ยังไม่ระบุประเภทอาหาร": "Cuisine not specified",
+  "ยังไม่มีข้อมูลช่วงราคา": "No price range yet", "ยังไม่มีรีวิว": "No reviews yet",
+  "รอตรวจสอบ": "Pending review", "เผยแพร่แล้ว": "Published", "ถูกปฏิเสธ": "Rejected", "ถูกระงับ": "Suspended",
+  "สมาชิกทั่วไป": "Member", "เจ้าของร้าน": "Restaurant owner", "ไม่ระบุแหล่งข้อมูล": "Source unknown",
+  "ผู้ใช้เสนอเพิ่ม": "User submission", "administrator": "Administrator",
+  "ได้รับการรับรองฮาลาล (Certified)": "Halal Certified", "อยู่ระหว่างการตรวจสอบข้อมูล": "Verification pending",
+  "ใบรับรองหมดอายุ": "Certificate expired", "ยังไม่มีข้อมูลยืนยันสถานะการรองรับฮาลาล": "Halal status unverified",
+  "ยังไม่มีข้อมูลยืนยันสถานะการรับรองฮาลาล": "Halal certification unverified",
+  "ได้รับการรับรอง (Certified)": "Certified", "อยู่ระหว่างการตรวจสอบ": "Under verification", "ยังไม่มีข้อมูลยืนยัน": "Unverified",
+  "Certified": "Certified", "Pending": "Pending",
+  "Discover Halal Food Across Thailand": "Discover Halal Food Across Thailand",
+  "ค้นพบร้านอาหารฮาลาลทั่วประเทศไทย": "Discover Halal Restaurants Across Thailand",
+  "ค้นหาร้านอาหารฮาลาลใกล้คุณ หรือสำรวจร้านอาหารในจังหวัดต่าง ๆ ทั่วประเทศไทยได้ง่าย ๆ ในที่เดียว": "Find halal restaurants near you or explore restaurants in every province across Thailand, all in one place.",
+  "ค้นหาร้านอาหาร เมนูอาหาร หรือจังหวัด…": "Search restaurants, dishes, or provinces…",
+  "ค้นหาร้านอาหาร เมนูอาหาร หรือจังหวัด": "Search restaurants, dishes, or provinces",
+  "ค้นหา": "Search", "สำรวจแผนที่": "Explore Map",
+  "แพลตฟอร์มค้นหาร้านอาหารฮาลาล": "Halal Restaurant Discovery Platform",
+  "ค้นหาด้วยชื่อร้าน เมนู หรือพื้นที่ ครอบคลุม 77 จังหวัด พร้อมแสดงสถานะข้อมูลฮาลาลอย่างโปร่งใส": "Search by restaurant, dish, or area across all 77 provinces with transparent halal status.",
+  "ร้านที่เผยแพร่": "Published restaurants", "ร้าน Certified": "Certified restaurants", "จังหวัดทั่วไทย": "Provinces covered",
+  "หมวดหมู่อาหารยอดนิยม": "Popular Food Categories", "ดูทั้งหมด": "View all",
+  "ร้านอาหารแนะนำ": "Recommended Restaurants", "สำรวจตามจังหวัด": "Explore by Province",
+  "ซ่อนรายชื่อจังหวัด": "Hide province list", "ค้นหาจังหวัด...": "Search provinces...", "ค้นหาจังหวัด": "Search provinces",
+  "เพิ่มเข้าสู่ระบบล่าสุด": "Recently Added", "ยังไม่มีร้านอาหารที่เผยแพร่": "No published restaurants yet",
+  "เมื่อมีร้านอาหารผ่านการตรวจสอบและอนุมัติ จะแสดงรายการแนะนำที่นี่": "Recommended restaurants will appear here once they are verified and approved.",
+  "ยังไม่มีร้านอาหารที่เพิ่มเข้าสู่ระบบ": "No restaurants added yet",
+  "ยังไม่มีข้อมูลร้านอาหารที่เพิ่มเข้าสู่ระบบ": "No restaurant data has been added yet.",
+  "เสนอเพิ่มร้านอาหาร": "Suggest a restaurant", "ฟีเจอร์พิเศษ HALAL MEAL FOOD": "HALAL MEAL FOOD Special Features",
+  "สะสมประสบการณ์อาหาร พาสปอร์ต ภารกิจ และสุ่มร้านอร่อยกับ Halal Buddy": "Collect food journeys, passport stamps, missions, and random picks with Halal Buddy.",
+  "ค้นหาด้วยชื่อร้าน เมนูอาหาร ประเภทอาหาร หรือเลือกพื้นที่จังหวัด อำเภอ ตำบล": "Search by restaurant name, dish, cuisine, or choose a province, district, or subdistrict.",
+  "ค้นหาชื่อร้าน ประเภทอาหาร ชื่อเมนู เช่น ข้าวมันไก่ ข้าวหมกไก่ โรตี ต้มยำ หรือจังหวัด...": "Search restaurant names, cuisines, dishes such as chicken rice, biryani, roti, tom yum, or provinces...",
+  "คำค้นหา": "Search keyword", "จังหวัด": "Province", "อำเภอ/เขต": "District", "ตำบล/แขวง": "Subdistrict",
+  "ประเภทอาหาร": "Food category", "ทุกจังหวัด": "All provinces", "ทุกอำเภอ/เขต": "All districts",
+  "ทุกตำบล/แขวง": "All subdistricts", "ทุกประเภท": "All categories", "ทุกประเภทอาหาร": "All food categories",
+  "ทุกช่วงราคา": "All price ranges", "ต่ำกว่า 100 บาท": "Under ฿100", "100 - 300 บาท": "฿100 - ฿300",
+  "มากกว่า 300 บาท": "Over ฿300", "ช่วงราคา": "Price range", "คะแนนรีวิว": "Rating", "ทุกคะแนน": "All ratings",
+  "4 ดาวขึ้นไป": "4 stars & up", "3 ดาวขึ้นไป": "3 stars & up", "สถานะฮาลาล": "Halal status",
+  "ทุกสถานะ": "All statuses", "สถานะเปิดให้บริการ": "Operating status", "เรียงตาม": "Sort by",
+  "เกี่ยวข้องกับคำค้นหา": "Relevance", "ใกล้ที่สุด": "Nearest", "คะแนนรีวิวสูงสุด": "Highest rated",
+  "เพิ่มล่าสุด": "Newest", "ราคาต่ำไปสูง": "Price: low to high", "ราคาสูงไปต่ำ": "Price: high to low",
+  "รัศมีค้นหา (กม.)": "Search radius (km)", "ไม่กำหนด": "Any", "ใช้ตัวกรอง": "Apply filters",
+  "ล้างตัวกรอง": "Clear filters", "กำลังโหลดหน้าค้นหาร้าน...": "Loading search page...",
+  "กำลังค้นหาร้านอาหาร...": "Searching restaurants...", "กำลังขอตำแหน่งของคุณ...": "Getting your location...",
+  "ไม่พบร้านอาหารที่ตรงกับการค้นหาของคุณ": "No restaurants match your search",
+  "ลองเปลี่ยนคำค้นหาหรือเลือกพื้นที่อื่น": "Try a different keyword or area.",
+  "ใช้ตำแหน่งของคุณในการคำนวณระยะทาง": "Using your location to calculate distances.",
+  "ยังไม่ได้ใช้ตำแหน่งของคุณ เลือกจังหวัดหรือกดค้นหาร้านใกล้ฉัน": "Your location is not being used yet. Choose a province or use Near Me.",
+  "จุดสีน้ำเงินคือตำแหน่งของคุณ และหมุดสีเขียวคือร้านอาหารในผลการค้นหา": "The blue dot is your location and green pins are restaurants in the results.",
+  "กดปุ่มค้นหาร้านใกล้ฉันเพื่อใช้ตำแหน่งของคุณบนแผนที่และคำนวณระยะทาง": "Press Near Me to use your location on the map and calculate distances.",
+  "กดปุ่มค้นหาร้านใกล้ฉันในหน้าค้นหาเพื่อแสดงตำแหน่งของคุณบนแผนที่": "Press Near Me on the search page to show your location on the map.",
+  "จุดสีน้ำเงินคือตำแหน่งของคุณ": "The blue dot is your location.",
+  "จุดสีน้ำเงินคือตำแหน่งของคุณ และหมุดสีเขียวคือร้านอาหารในระยะที่เลือก": "The blue dot is your location and green pins are restaurants within the selected radius.",
+  "แผนที่ผลการค้นหา": "Search Results Map", "แผนที่ผลการค้นหาร้านอาหาร": "Map of restaurant results",
+  "ดูรายละเอียดร้าน": "View details", "ดูบนแผนที่": "View on map", "นำทาง": "Directions",
+  "นำทางด้วย Google Maps": "Open in Google Maps", "นำทางไปยังร้าน": "Get directions",
+  "ยังไม่มีภาพร้าน": "No photo yet", "ยังไม่มีภาพ": "No photo", "ยังไม่มีข้อมูลเมนูอาหาร": "No menu data yet",
+  "ยังไม่มีรายละเอียดร้าน": "No description yet", "ยังไม่มีข้อมูล": "Not available",
+  "ยังไม่มีข้อมูลพิกัด": "Coordinates not available", "มีพิกัดบนแผนที่": "On map",
+  "ร้านนี้ยังไม่มีข้อมูลพิกัด จึงไม่แสดงบนแผนที่": "This restaurant has no coordinates, so it is not shown on the map.",
+  "บันทึกเป็นร้านโปรด": "Save to favorites", "ลบออกจากร้านโปรด": "Remove from favorites",
+  "บันทึกเป็นร้านโปรดแล้ว": "Saved to favorites", "ลบออกจากร้านโปรดแล้ว": "Removed from favorites",
+  "บันทึกร้านโปรด": "Save favorite", "กรุณาเข้าสู่ระบบก่อนบันทึกร้านโปรด": "Please log in to save favorites.",
+  "กำลังโหลดข้อมูล...": "Loading...", "ลองโหลดอีกครั้ง": "Try again", "เกิดข้อผิดพลาด": "Something went wrong",
+  "ต้องเข้าสู่ระบบก่อนใช้งาน": "Please log in first",
+  "เข้าสู่ระบบเพื่อใช้งานส่วนนี้ของคุณ": "Log in to use this feature.",
+  "ค้นหาร้านอาหารฮาลาลใกล้ฉัน": "Halal Restaurants Near Me",
+  "ขออนุญาตใช้ตำแหน่ง GPS เพื่อค้นหาร้านรอบตัว แสดงระยะทาง เรียงจากใกล้สุด และเลือกค้นหาในระยะ 1, 3, 5, 10 หรือ 20 กม.": "Allow GPS access to find restaurants around you, show distances, sort by nearest, and choose a 1, 3, 5, 10 or 20 km radius.",
+  "ค้นหาชื่อร้าน เมนู หรือประเภทอาหารใกล้ฉัน...": "Search restaurants, dishes, or cuisines near me...",
+  "ระยะค้นหา": "Search radius", "ขอตำแหน่งปัจจุบัน / อัปเดตตำแหน่ง": "Get / update current location",
+  "เลือกจังหวัดด้วยตนเอง": "Choose province manually", "กำลังขออนุญาตเข้าถึงตำแหน่ง GPS ของคุณ...": "Requesting GPS access...",
+  "กำลังค้นหาร้านอาหารฮาลาลใกล้คุณ...": "Searching halal restaurants near you...",
+  "กำลังโหลดระบบค้นหาร้านใกล้ฉัน...": "Loading Near Me...", "ยังไม่ได้ตำแหน่งของคุณ": "Location not set yet",
+  "กดปุ่มขอตำแหน่งปัจจุบันเพื่อค้นหาร้านอาหารฮาลาลใกล้คุณ ภายในระยะ 3, 5, 10 หรือ 20 กม.": "Press Get current location to find halal restaurants near you within 1, 3, 5, 10 or 20 km.",
+  "ขอตำแหน่งปัจจุบัน": "Get current location", "ลองขอตำแหน่งอีกครั้ง": "Try location again",
+  "ไม่สามารถใช้ตำแหน่งของคุณได้": "Unable to use your location",
+  "ค้นหาด้วยจังหวัด/อำเภอ": "Search by province/district",
+  "แผนที่ร้านอาหารใกล้คุณ": "Restaurants Near You",
+  "ลองเพิ่มระยะค้นหาเป็น 5, 10 หรือ 20 กม. หรือเลือกจังหวัดด้วยตนเอง": "Try a larger radius such as 5, 10 or 20 km, or choose a province manually.",
+  "แสดงหมุดร้านอาหารตามพิกัดจริงที่ร้านหรือผู้เสนอเพิ่มไว้ หากร้านไม่มีพิกัดจะไม่แสดงบนแผนที่": "Shows restaurant pins at the real coordinates provided. Restaurants without coordinates are not shown on the map.",
+  "ค้นหาชื่อร้านหรือพื้นที่...": "Search restaurant or area...", "ค้นหาบนแผนที่": "Search on map", "รีเซ็ต": "Reset",
+  "ข้อมูลแผนที่จาก OpenStreetMap • ตำแหน่งร้านเป็นพิกัดที่บันทึกไว้ในฐานข้อมูล ไม่ได้สร้างพิกัดขึ้นเอง": "Map data from OpenStreetMap • Restaurant locations are coordinates stored in the database, not made up.",
+  "ไม่พบร้านอาหารที่ตรงเงื่อนไข": "No restaurants match the filters", "กำลังโหลด...": "Loading...",
+  "กำลังโหลดแผนที่...": "Loading map...", "เลือกหมวดหมู่เพื่อค้นหาร้านอาหารที่ตรงกับประเภทที่คุณต้องการ": "Choose a category to find restaurants matching the cuisine you want.",
+  "กำลังโหลดหมวดหมู่...": "Loading categories...", "กำลังโหลดข้อมูลหมวดหมู่...": "Loading category...",
+  "ย้อนกลับ": "Back", "ค้นหาพร้อมตัวกรองพื้นที่": "Search with area filters",
+  "หมวดหมู่ทั้งหมด": "All categories", "ยังไม่มีร้านอาหารในหมวดนี้": "No restaurants in this category yet",
+  "ยังไม่มีข้อมูลเมนูอาหารของร้านในหมวดนี้": "No menu data for restaurants in this category yet",
+  "แสดงเมนูจากร้านอาหารที่อยู่ในหมวดนี้": "Showing dishes from restaurants in this category",
+  "กำลังโหลดรายชื่อร้านอาหารในจังหวัด...": "Loading restaurants in this province...",
+  "กำลังโหลดข้อมูลจังหวัด...": "Loading province...", "ค้นหาในหน้าค้นหาร้าน": "Search page",
+  "ค้นหาชื่อร้าน เมนูอาหาร หรือพื้นที่ในจังหวัด...": "Search restaurants, dishes, or areas in this province...",
+  "ค้นหาร้านในจังหวัด": "Search in province",
+  "ลองเปลี่ยนคำค้นหาหรือตัวกรอง หรือเสนอเพิ่มร้านอาหารในจังหวัดนี้": "Try different keywords or filters, or suggest a restaurant in this province.",
+  "ยังไม่ระบุอำเภอ/เขต": "District not specified", "ไม่ระบุอำเภอ/เขต": "District not specified",
+  "ร้านอาหาร": "Restaurant", "เกี่ยวกับร้าน": "About This Restaurant", "ที่อยู่": "Address", "พื้นที่": "Area",
+  "เบอร์โทร": "Phone", "เวลาเปิด-ปิด": "Opening hours", "สถานะเปิด-ปิด": "Status",
+  "แหล่งข้อมูล": "Data source", "อัปเดตล่าสุด": "Last updated", "เมนูอาหาร": "Menu",
+  "สถานะข้อมูลฮาลาล": "Halal Status", "ตำแหน่งร้าน": "Restaurant Location",
+  "HALAL MEAL FOOD เป็นแพลตฟอร์มค้นหาและรวบรวมข้อมูล ไม่ใช่หน่วยงานออกใบรับรองฮาลาล ข้อมูล Certified ต้องผ่านการตรวจสอบจากผู้ดูแลระบบและมีเอกสารประกอบ ผู้ใช้ควรตรวจสอบกับหน่วยงานผู้ออกใบรับรองเมื่อจำเป็น": "HALAL MEAL FOOD is a discovery and information platform, not a halal certification body. Certified entries are verified by administrators with supporting documents. Users should confirm with the certifying body when needed.",
+  "ยังไม่มีข้อมูลพิกัดของร้านนี้ ระบบจึงไม่แสดงตำแหน่งบนแผนที่": "No coordinates are available for this restaurant, so its location is not shown on the map.",
+  "พร้อมจำหน่าย": "Available", "ไม่พร้อมจำหน่าย": "Unavailable", "ยังไม่ระบุราคา": "Price not specified",
+  "ยังไม่มีคำอธิบายเมนู": "No description", "ยังไม่มีข้อมูลเมนูอาหารของร้านนี้": "No menu data for this restaurant yet",
+  "ยังไม่มีรีวิวสำหรับร้านนี้": "No reviews yet", "ยังไม่มีเอกสารประกอบที่เปิดเผย": "No supporting document published",
+  "ดูเอกสารประกอบ": "View document", "หน่วยงานผู้ออก": "Issuer", "เลขที่ใบรับรอง": "Certificate No.",
+  "วันที่ออก": "Issued date", "วันหมดอายุ": "Expiry date", "ไม่มีข้อมูลวันหมดอายุ": "No expiry date",
+  "ตรวจสอบล่าสุด": "Last verified", "โดย": "by", "หน่วยงานที่แจ้ง": "Reported issuer",
+  "เลขที่แจ้ง": "Reported No.", "ใบรับรองหมดอายุแล้ว": "Certificate expired", "เมื่อวันที่": "on",
+  "ควรตรวจสอบกับร้านหรือหน่วยงานผู้ออกใบรับรองก่อนใช้บริการ": "Please confirm with the restaurant or certifying body before visiting.",
+  "เหตุผลที่เอกสารถูกปฏิเสธ:": "Rejection reason:", "เขียนรีวิวร้านนี้": "Write a Review",
+  "เพื่อเขียนรีวิวและเพิ่มภาพประกอบ": "to write a review and add photos.",
+  "เจ้าของร้านไม่สามารถรีวิวร้านของตนเองได้": "Restaurant owners cannot review their own restaurant.",
+  "คุณเคยรีวิวร้านนี้แล้ว ระบบจำกัดการรีวิวซ้ำภายใน 24 ชั่วโมง": "You already reviewed this restaurant. Repeat reviews are limited to once every 24 hours.",
+  "คะแนน *": "Rating *", "5 ดาว": "5 stars", "4 ดาว": "4 stars", "3 ดาว": "3 stars", "2 ดาว": "2 stars", "1 ดาว": "1 star",
+  "ภาพประกอบ (ไม่บังคับ สูงสุด 3 รูป)": "Photos (optional, up to 3)", "ความคิดเห็น": "Comment",
+  "เล่าประสบการณ์ของคุณกับร้านนี้": "Share your experience at this restaurant", "ส่งรีวิว": "Submit review",
+  "กำลังส่งรีวิว...": "Submitting review...", "ส่งรีวิวเรียบร้อย": "Review submitted", "ลบรีวิว": "Delete review",
+  "รายงานรีวิว": "Report review", "(ไม่มีข้อความ)": "(No comment)", "ผู้ใช้": "User", "แชร์ร้าน": "Share",
+  "แชร์ไม่สำเร็จ กรุณาคัดลอกลิงก์จากแถบที่อยู่": "Sharing failed. Please copy the link from the address bar.",
+  "คัดลอกลิงก์ร้านแล้ว": "Restaurant link copied", "แจ้งข้อมูลไม่ถูกต้อง": "Report incorrect info",
+  "ค้นหาร้านอื่น": "Find other restaurants", "ลบรีวิวนี้?": "Delete this review?", "ลบรีวิวแล้ว": "Review deleted",
+  "กำลังโหลดรายละเอียดร้าน...": "Loading restaurant details...", "ลบออกจากร้านโปรด": "Remove from favorites",
+  "ค้นหาร้านอาหาร": "Find Restaurants",
+  "กดปุ่มหัวใจบนการ์ดร้านอาหารหรือหน้าดูรายละเอียดร้านเพื่อบันทึกไว้ที่นี่": "Tap the heart button on a restaurant card or detail page to save it here.",
+  "เข้าสู่ระบบเพื่อบันทึกและดูรายชื่อร้านอาหารโปรดของคุณ": "Log in to save and view your favorite restaurants.",
+  "กำลังโหลดร้านโปรด...": "Loading favorites...", "ยังไม่มีร้านโปรด": "No favorites yet",
+  "เข้าสู่ระบบเพื่อดูการแจ้งเตือนสถานะร้านและเอกสารของคุณ": "Log in to see notifications about your restaurants and documents.",
+  "เมื่อมีความคืบหน้าเกี่ยวกับร้านอาหารหรือรายงานของคุณ ระบบจะแสดงที่นี่": "Updates about your restaurants or reports will appear here.",
+  "ทำเครื่องหมายว่าอ่านทั้งหมดแล้ว": "Mark all as read", "ทำเครื่องหมายว่าอ่านแล้ว": "Mark as read",
+  "กำลังโหลดการแจ้งเตือน...": "Loading notifications...", "ยังไม่มีการแจ้งเตือน": "No notifications yet",
+  "เข้าสู่ระบบเพื่อแก้ไขโปรไฟล์ เปลี่ยนรหัสผ่าน และจัดการบัญชีของคุณ": "Log in to edit your profile, change your password, and manage your account.",
+  "รหัสผ่านและยืนยันรหัสผ่านไม่ตรงกัน": "Passwords do not match", "สมัครสมาชิกเรียบร้อย": "Registration successful",
+  "เข้าสู่ระบบเรียบร้อย": "Logged in successfully", "ออกจากระบบแล้ว": "Logged out",
+  "ผู้ดูแลระบบจะตรวจสอบข้อมูลและเอกสารก่อนเผยแพร่ คุณสามารถติดตามสถานะและจัดการเมนูได้ที่หน้าจัดการร้านของฉัน": "Administrators will review the information and documents before publishing. You can track status and manage menus on My Restaurant.",
+  "เข้าสู่ระบบก่อนเสนอเพิ่มร้านอาหาร เพื่อให้ผู้ดูแลตรวจสอบและติดตามสถานะได้": "Log in before suggesting a restaurant so administrators can review and track its status.",
+  "ส่งข้อมูลร้านเรียบร้อย รอการตรวจสอบ": "Restaurant submitted and awaiting review.", "กำลังโหลดแบบฟอร์ม...": "Loading form...",
+  "กำลังส่งข้อมูล...": "Submitting...", "ส่งข้อมูลร้านเพื่อรอตรวจสอบ": "Submit restaurant for review",
+  "กรุณากรอกชื่อร้านอาหาร": "Please enter the restaurant name.",
+  "กรุณาเลือกประเภทอาหารอย่างน้อย 1 ประเภท": "Please select at least one food category.",
+  "ร้านของคุณอยู่ในสถานะ Pending Approval": "Your restaurant is pending approval.",
+  "เติมพิกัดจากตำแหน่งปัจจุบันแล้ว": "Coordinates filled from your current location.",
+  "ไม่มีอีเมล": "No email", "บันทึกโปรไฟล์เรียบร้อย": "Profile saved", "เปลี่ยนรหัสผ่านเรียบร้อย": "Password changed",
+  "กรุณากรอกชื่อที่แสดง": "Please enter a display name.",
+  "ไม่ระบุหมวดหมู่": "No category", "รายละเอียดร้านอาหาร": "Restaurant Details",
+  "ร้านอาหารตามจังหวัด": "Restaurants by Province", "ไม่พบหน้า": "Page not found",
+  "ปิด": "Close",
+  "คุณยังสามารถเลือกจังหวัดและอำเภอเพื่อค้นหาร้านด้วยตนเองได้": "You can still choose a province and district to search manually.",
+  "ค้นหาในหน้าค้นหาร้าน": "Search page", "นำเข้าข้อมูลร้านอาหารจริงจาก OpenStreetMap": "Import real restaurants from OpenStreetMap",
+  "กำลังนำเข้าข้อมูลจาก OpenStreetMap...": "Importing data from OpenStreetMap...",
+  "ผู้ดูแลระบบจะตรวจสอบและดำเนินการต่อไป": "Administrators will review and take action.",
+  "ขอบคุณที่ช่วยรักษาคุณภาพของข้อมูล": "Thank you for helping keep the data accurate."
+};
+
+const TH_EN_PATTERNS = [
+  [/^สำรวจทุกจังหวัด \((\d+) จังหวัด\)$/, "Explore all provinces ($1 provinces)"],
+  [/^สำรวจทุกจังหวัด \((\d+) จังหวัด\)$/, "Explore all provinces ($1 provinces)"],
+  [/^(\d+) ร้านในระบบ$/, "$1 restaurants"],
+  [/^ห่าง ([\d.]+) กม\.$/, "$1 km away"],
+  [/^([\d.]+) กม\.$/, "$1 km"],
+  [/^(\d+) เมนู$/, "$1 menu items"],
+  [/^([★☆]+) ([\d.]+) \((\d+) รีวิวจากแหล่งข้อมูล\)$/, "$1 $2 ($3 source reviews)"],
+  [/^([★☆]+) ([\d.]+) \((\d+) รีวิว\)$/, "$1 $2 ($3 reviews)"],
+  [/^รีวิวและคะแนน \((\d+)\)$/, "Reviews & ratings ($1)"],
+  [/^ร้านอาหารฮาลาลในจังหวัด(.+)$/, (m, p) => "Halal Restaurants in " + (PROVINCE_EN[p] || p)],
+  [/^แผนที่ร้านอาหารในจังหวัด(.+)$/, (m, p) => "Restaurant map in " + (PROVINCE_EN[p] || p)],
+  [/^ไม่พบร้านอาหารฮาลาลในจังหวัด(.+)$/, (m, p) => "No halal restaurants found in " + (PROVINCE_EN[p] || p)],
+  [/^แสดงรายชื่อร้านอาหารในแต่ละอำเภอ\/เขตของจังหวัด(.+?) คลิก(.+)$/, (m, p) => "Restaurants by district in " + (PROVINCE_EN[p] || p) + ". Click a restaurant for details, photos, menus, prices, address, phone, and opening hours."],
+  [/^ร้านอาหารในหมวด(.+)$/, (m, c) => "Restaurants in " + (CATEGORY_EN[c] || c)],
+  [/^เมนูอาหารในหมวด(.+)$/, (m, c) => "Dishes in " + (CATEGORY_EN[c] || c)],
+  [/^เมื่อมีร้านอาหารในหมวด (.+?) ได้รับการอนุมัติ จะแสดงรายชื่อและเมนูที่นี่$/, (m, c) => "Restaurants and dishes in " + (CATEGORY_EN[c] || c) + " will appear here once approved."],
+  [/^อำเภอ\/เขต(.+?) \((\d+) ร้าน\)$/, (m, d, n) => "District " + d + " (" + n + " restaurants)"],
+  [/^ยังไม่ระบุอำเภอ\/เขต \((\d+) ร้าน\)$/, "District not specified ($1 restaurants)"],
+  [/^(.+?) \((\d+) ร้าน\)$/, (m, d, n) => (TH_EN[d] || d) + " (" + n + " restaurants)"],
+  [/^พบร้านอาหาร ([\d,]+) ร้าน ภายในระยะ ([\d.]+) กม\. เรียงตามระยะทางจากตำแหน่งของคุณ$/, "Found $1 restaurants within $2 km, sorted by distance from you"],
+  [/^ไม่พบร้านอาหารฮาลาลในระยะ ([\d.]+) กม\.$/, "No halal restaurants found within $1 km"],
+  [/^พบร้านอาหาร ([\d,]+) ร้าน( \(ไม่มีพิกัด (\d+) ร้าน และจะไม่แสดงบนแผนที่\))?( เรียงตามระยะทาง)?$/, (m, n, p1, p3, p4) => "Found " + n + " restaurants" + (p3 ? " (" + p3 + " without coordinates, not shown on map)" : "") + (p4 ? ", sorted by distance" : "")],
+  [/^พบร้านอาหาร ([\d,]+) ร้าน(.*)$/, (m, n, rest) => "Found " + n + " restaurants" + rest.replace(" เรียงตามระยะทาง", " sorted by distance")],
+  [/^อยู่ระหว่างการตรวจสอบข้อมูล$/, "Verification pending"],
+  [/^ร้านอาหาร (.+) \((.+)\)$/ , "$1 ($2)"],
+  [/^([^•]+) • (.+)$/, (m, first, rest) => (PROVINCE_EN[first.trim()] || CATEGORY_EN[first.trim()] || TH_EN[first.trim()] || first) + " • " + rest],
+  [/^ยินดีต้อนรับ (.+)$/, "Welcome, $1"],
+  [/^(.*)ข้อมูลร้านอาหารบางส่วนจาก (.*) และ Google Places • ข้อมูลร้านอาหารต้องผ่านการตรวจสอบก่อนเผยแพร่$/, "$1some restaurant data from $2 and Google Places • Restaurant data is reviewed before publishing"],
+  [/^HALAL MEAL FOOD หน้าแรก$/, "HALAL MEAL FOOD Home"]
+];
+
+const TH_EN_GLOBAL = [
+  [/• ห่าง ([\d.]+) กม\./g, "• $1 km away"],
+  [/(^|• |: )ยังไม่มีข้อมูล(?= •|:|$)/g, "$1Not available"],
+  [/\((\d+) ร้าน\)/g, "($1 restaurants)"],
+  [/พบร้านอาหาร ([\d,]+) ร้าน/g, "Found $1 restaurants"],
+  [/ และเมนู (\d+) รายการ/g, " and $1 menu items"],
+  [/ ในประเภทที่เลือก/g, " in the selected category"],
+  [/ ในอำเภอ\/เขตที่เลือก/g, " in the selected district"],
+  [/ • แสดงระยะทางและตำแหน่งของคุณบนแผนที่/g, " • Showing distance and your location on the map"],
+  [/ เรียงตามระยะทาง/g, " sorted by distance"],
+  [/ \(\d+ รีวิว\)/g, (m) => m.replace("รีวิว", "reviews")],
+  [/ \(\d+ รีวิวจากแหล่งข้อมูล\)/g, (m) => m.replace("รีวิวจากแหล่งข้อมูล", "source reviews")],
+  [/ พบร้านอาหาร (\d+) ร้าน และเมนู (\d+) รายการ/g, "Found $1 restaurants and $2 menu items"],
+  [/• พบร้านอาหาร (\d+) ร้าน และเมนู (\d+) รายการ/g, "• Found $1 restaurants and $2 menu items"]
+];
+
+const TH_EN_PHRASES = [
+  ["พื้นที่: ", "Area: "],
+  ["ที่อยู่: ", "Address: "],
+  ["แหล่งข้อมูล: ", "Source: "],
+  [" • เวลา: ", " • Hours: "],
+  [" • โทร: ", " • Tel: "],
+  ["เวลา: ", "Hours: "],
+  ["โทร: ", "Tel: "],
+  ["เมนู: ", "Menus: "],
+  ["เริ่มต้น ฿", "From ฿"],
+  ["ไม่เกิน ฿", "Up to ฿"],
+  ["ภาพร้าน ", "Photo of "],
+  ["ภาพเมนู ", "Dish photo: "],
+  ["ภาพประกอบรีวิว", "Review photo"],
+  ["ภาพเพิ่มเติมของ ", "More photos of "],
+  ["ตำแหน่งของคุณ", "Your location"],
+  ["ตำแหน่งร้าน ", "Restaurant location "],
+  ["ซูมเข้า", "Zoom in"],
+  ["ซูมออก", "Zoom out"],
+  ["ยังไม่มีข้อมูลช่วงราคา", "No price range yet"]
+].sort((a, b) => b[0].length - a[0].length);
+
+const SKIP_I18N_TAGS = { SCRIPT: 1, STYLE: 1, NOSCRIPT: 1, TEXTAREA: 1, CODE: 1, SVG: 1, CANVAS: 1 };
+
+function translateCore(core) {
+  if (Object.prototype.hasOwnProperty.call(TH_EN, core)) return TH_EN[core];
+  if (Object.prototype.hasOwnProperty.call(CATEGORY_EN, core)) return CATEGORY_EN[core];
+  if (Object.prototype.hasOwnProperty.call(PROVINCE_EN, core)) return PROVINCE_EN[core];
+  let out = core;
+  for (const [re, repl] of TH_EN_PATTERNS) {
+    if (re.test(out)) {
+      out = out.replace(re, repl);
+      break;
+    }
+  }
+  for (const [re, repl] of TH_EN_GLOBAL) out = out.replace(re, repl);
+  for (const [th, en] of TH_EN_PHRASES) {
+    if (out.includes(th)) out = out.split(th).join(en);
+  }
+  if (out.startsWith("Area: ")) {
+    const rest = out.slice(6);
+    const cut = rest.indexOf(" •");
+    const name = cut === -1 ? rest : rest.slice(0, cut);
+    if (PROVINCE_EN[name]) out = "Area: " + PROVINCE_EN[name] + (cut === -1 ? "" : rest.slice(cut));
+  }
+  return out;
+}
+
+function tr(value) {
+  if (LANG !== "en") return value;
+  const m = String(value).match(/^(\s*)([\s\S]*?)(\s*)$/);
+  if (!m || !m[2] || !/[\u0e00-\u0e7f]/.test(m[2])) return value;
+  const next = translateCore(m[2]);
+  return next === m[2] ? value : m[1] + next + m[3];
+}
+
+function isRawNode(node) {
+  const el = node && node.nodeType === 1 ? node : node && node.parentElement;
+  return !!(el && el.closest && el.closest("[data-raw], .no-translate"));
+}
+
+function applyI18n(root) {
+  if (LANG !== "en") return;
+  const scope = root || document.body;
+  if (!scope) return;
+  const walker = document.createTreeWalker(scope, NodeFilter.SHOW_TEXT, {
+    acceptNode(node) {
+      if (!node.nodeValue || !/[\u0e00-\u0e7f]/.test(node.nodeValue)) return NodeFilter.FILTER_REJECT;
+      const parent = node.parentElement;
+      if (!parent || SKIP_I18N_TAGS[parent.tagName] || isRawNode(node)) return NodeFilter.FILTER_REJECT;
+      return NodeFilter.FILTER_ACCEPT;
+    }
+  });
+  const textNodes = [];
+  while (walker.nextNode()) textNodes.push(walker.currentNode);
+  textNodes.forEach((node) => {
+    const next = tr(node.nodeValue);
+    if (next !== node.nodeValue) node.nodeValue = next;
+  });
+  const attrNodes = scope.querySelectorAll("[placeholder], [aria-label], [title], [alt]");
+  attrNodes.forEach((el) => {
+    if (isRawNode(el) || el.closest("svg")) return;
+    ["placeholder", "aria-label", "title", "alt"].forEach((attr) => {
+      if (!el.hasAttribute(attr)) return;
+      const val = el.getAttribute(attr);
+      if (!val || !/[\u0e00-\u0e7f]/.test(val)) return;
+      const next = tr(val);
+      if (next !== val) el.setAttribute(attr, next);
+    });
+  });
+}
+
+let i18nScheduled = false;
+function scheduleI18n() {
+  if (LANG !== "en" || i18nScheduled) return;
+  i18nScheduled = true;
+  Promise.resolve().then(() => {
+    i18nScheduled = false;
+    applyI18n(document.body);
+  });
+}
+
+function startI18nObserver() {
+  if (!window.MutationObserver) return;
+  const hasThai = /[\u0e00-\u0e7f]/;
+  const observer = new MutationObserver((mutations) => {
+    if (LANG !== "en") return;
+    for (const m of mutations) {
+      if (m.type === "characterData") {
+        if (hasThai.test(m.target.nodeValue || "")) {
+          scheduleI18n();
+          return;
+        }
+      } else if (m.type === "attributes") {
+        const val = m.target.getAttribute(m.attributeName) || "";
+        if (hasThai.test(val)) {
+          scheduleI18n();
+          return;
+        }
+      } else {
+        for (const node of m.addedNodes) {
+          if (hasThai.test(node.nodeType === 3 ? node.nodeValue || "" : node.textContent || "")) {
+            scheduleI18n();
+            return;
+          }
+        }
+      }
+    }
+  });
+  observer.observe(document.body, {
+    childList: true,
+    subtree: true,
+    characterData: true,
+    attributes: true,
+    attributeFilter: ["placeholder", "aria-label", "title", "alt"]
+  });
+}
+
+function syncLangUI() {
+  document.documentElement.lang = LANG;
+  document.querySelectorAll(".lang-toggle").forEach((btn) => {
+    if (btn.id === "lang-toggle-drawer") btn.textContent = LANG === "en" ? "ภาษาไทย" : "English";
+    else btn.textContent = LANG === "en" ? "ไทย" : "EN";
+    btn.setAttribute("aria-label", LANG === "en" ? "Switch to Thai" : "เปลี่ยนเป็นภาษาอังกฤษ");
+    btn.title = LANG === "en" ? "Switch to Thai" : "Change language to English";
+  });
+}
+
+function setLang(lang) {
+  LANG = lang === "en" ? "en" : "th";
+  localStorage.setItem("halal_food_lang", LANG);
+  syncLangUI();
+  if (LANG === "th") {
+    location.reload();
+    return;
+  }
+  applyI18n(document.body);
+  scheduleI18n();
+  if (typeof route === "function") route();
+}
+
+
 const ROLE_LABEL = { user: "สมาชิกทั่วไป", owner: "เจ้าของร้าน", admin: "ผู้ดูแลระบบ" };
 const HALAL_LABEL = {
   verified: "ได้รับการรับรองฮาลาล (Certified)",
@@ -63,8 +477,13 @@ function priceText(r) {
 }
 
 function ratingHTML(r) {
-  if (!r.review_count) return '<span class="rest-meta">ยังไม่มีรีวิว</span>';
-  return '<span class="stars" aria-label="คะแนน ' + r.rating + ' จาก 5">' + starsText(r.rating) + '</span> <span>' + r.rating + " (" + r.review_count + " รีวิว)</span>";
+  if (r.review_count > 0) {
+    return '<span class="stars" aria-label="คะแนน ' + r.rating + ' จาก 5">' + starsText(r.rating) + '</span> <span>' + r.rating + " (" + r.review_count + " รีวิว)</span>";
+  }
+  if (Number(r.source_rating || 0) > 0) {
+    return '<span class="stars" aria-label="คะแนนจากแหล่งข้อมูล ' + r.source_rating + ' จาก 5">' + starsText(r.source_rating) + '</span> <span>' + r.source_rating + " (" + Number(r.source_review_count || 0) + " รีวิวจากแหล่งข้อมูล)</span>";
+  }
+  return '<span class="rest-meta">ยังไม่มีรีวิว</span>';
 }
 
 function toast(msg) {
@@ -340,28 +759,47 @@ function getPosition() {
   });
 }
 
+function sourceLabel(source) {
+  if (source === "openstreetmap") return "OpenStreetMap (ODbL)";
+  if (source === "google_places") return "Google Places";
+  if (source === "user") return "ผู้ใช้เสนอเพิ่ม";
+  if (source === "admin") return "ผู้ดูแลระบบ";
+  if (source === "owner") return "เจ้าของร้าน";
+  return source || "ไม่ระบุแหล่งข้อมูล";
+}
+
 function restaurantCardHTML(r) {
   const fav = r.favorite ? " active" : "";
   const img = r.cover_image
-    ? '<img src="' + esc(r.cover_image) + '" alt="ภาพร้าน ' + esc(r.name) + '" loading="lazy">'
+    ? '<img src="' + esc(r.cover_image) + '" alt="ภาพร้าน ' + esc(r.name) + '" loading="lazy" onerror="this.style.display=\'none\'">'
     : "ยังไม่มีภาพร้าน";
   const distance = typeof r.distance === "number" ? '<span class="badge badge-info">ห่าง ' + r.distance + " กม.</span>" : "";
   const open = openBadge(r.open_status);
   const menuBadge = typeof r.menu_count === "number" ? '<span class="badge badge-cat">' + r.menu_count + " เมนู</span>" : "";
+  const menus = Array.isArray(r.menus) ? r.menus : [];
+  const menusHtml = menus.length
+    ? '<div class="card-menus"><strong>เมนู:</strong> ' + menus.slice(0, 4).map((m) => '<span class="menu-chip" data-raw>' + esc(m.name) + (m.price > 0 ? " ฿" + m.price : "") + "</span>").join("") + (menus.length > 4 ? '<span class="menu-chip">+' + (menus.length - 4) + "</span>" : "") + "</div>"
+    : '<p class="rest-meta">ยังไม่มีข้อมูลเมนูอาหาร</p>';
   return (
-    '<article class="rest-card">' +
+    '<article class="rest-card" data-rest-card="' + r.id + '">' +
     '<div class="rest-cover">' + img +
     '<button type="button" class="fav-toggle' + fav + '" data-fav="' + r.id + '" aria-label="' + (r.favorite ? "ลบออกจากร้านโปรด" : "บันทึกเป็นร้านโปรด") + '" aria-pressed="' + (r.favorite ? "true" : "false") + '">' +
     '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.5-9-9c-1.5-3.5 1-7 4.5-7 2 0 3.5 1 4.5 2.5C13 5 14.5 4 16.5 4 20 4 22.5 7.5 21 11c-2 4.5-9 9-9 9z" fill="currentColor"/></svg></button>' +
     "</div>" +
     '<div class="rest-body">' +
     '<div class="badge-row">' + halalBadge(r.halal_status) + categoryBadges(r.categories) + menuBadge + open + distance + "</div>" +
-    '<h3><a href="#/restaurant/' + r.id + '">' + esc(r.name) + "</a></h3>" +
-    '<p class="rest-meta">' + esc(r.province || "") + (r.district ? " • " + esc(r.district) : "") + (r.subdistrict ? " • " + esc(r.subdistrict) : "") + "</p>" +
+    '<h3 data-raw><a href="#/restaurant/' + r.id + '">' + esc(r.name) + "</a></h3>" +
+    '<p class="rest-meta">พื้นที่: ' + esc(r.province || "") + (r.district ? " • " + esc(r.district) : "") + (r.subdistrict ? " • " + esc(r.subdistrict) : "") + "</p>" +
+    (r.address ? '<p class="rest-meta">ที่อยู่: ' + esc(r.address) + "</p>" : "") +
+    (r.hours || r.phone ? '<p class="rest-meta">' + (r.hours ? "เวลา: " + esc(r.hours) : "") + (r.hours && r.phone ? " • " : "") + (r.phone ? 'โทร: <a href="tel:' + esc(r.phone) + '">' + esc(r.phone) + "</a>" : "") + "</p>" : "") +
     '<div class="rating-line">' + ratingHTML(r) + "</div>" +
-    (r.about ? '<p class="rest-desc">' + esc(r.about) + "</p>" : '<p class="rest-meta">ยังไม่มีรายละเอียดร้าน</p>') +
+    (r.about ? '<p class="rest-desc" data-raw>' + esc(r.about) + "</p>" : '<p class="rest-meta">ยังไม่มีรายละเอียดร้าน</p>') +
     '<p class="rest-meta">' + esc(priceText(r)) + "</p>" +
-    '<div class="card-link"><a class="btn btn-outline btn-sm" href="#/restaurant/' + r.id + '">ดูรายละเอียดร้าน</a></div>' +
+    menusHtml +
+    '<p class="rest-meta">แหล่งข้อมูล: ' + esc(sourceLabel(r.source)) + "</p>" +
+    '<div class="card-link"><a class="btn btn-outline btn-sm" href="#/restaurant/' + r.id + '">ดูรายละเอียดร้าน</a> <a class="btn btn-ghost btn-sm" href="#/map?province=' + encodeURIComponent(r.province || "") + '">ดูบนแผนที่</a>' +
+    (typeof r.lat === "number" && typeof r.lng === "number" ? ' <a class="btn btn-primary btn-sm" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=' + r.lat + "," + r.lng + '">นำทาง</a>' : "") +
+    "</div>" +
     "</div></article>"
   );
 }
@@ -804,6 +1242,7 @@ function renderTileMap(container, markers, opts = {}) {
     },
     markers: markers.filter((m) => typeof m.lat === "number" && typeof m.lng === "number"),
     activeId: null,
+    user: opts.user && typeof opts.user.lat === "number" && typeof opts.user.lng === "number" ? opts.user : null,
   };
 
   container.innerHTML =
@@ -849,6 +1288,15 @@ function renderTileMap(container, markers, opts = {}) {
       }
     }
     layer.innerHTML = tiles.join("");
+    const userHtml = state.user
+      ? (() => {
+          const p = project(state.user.lat, state.user.lng);
+          const ux = p.x - left;
+          const uy = p.y - top;
+          if (ux < -20 || ux > w + 20 || uy < -20 || uy > h + 20) return "";
+          return '<div class="map-user-dot" style="left:' + ux + "px;top:" + uy + 'px" title="ตำแหน่งของคุณ" aria-label="ตำแหน่งของคุณ"></div>';
+        })()
+      : "";
     markerLayer.innerHTML = state.markers
       .map((m) => {
         const p = project(m.lat, m.lng);
@@ -860,7 +1308,7 @@ function renderTileMap(container, markers, opts = {}) {
           '<svg viewBox="0 0 26 34" aria-hidden="true"><path d="M13 1C6.9 1 2 5.9 2 12c0 8 11 21 11 21s11-13 11-21c0-6.1-4.9-11-11-11z" fill="#16A36A" stroke="#14532D" stroke-width="2"/><circle cx="13" cy="12" r="4" fill="#FFFFFF"/></svg></button>'
         );
       })
-      .join("");
+      .join("") + userHtml;
   }
 
   function setCenter(lat, lng, zoom) {
@@ -926,7 +1374,7 @@ function renderTileMap(container, markers, opts = {}) {
   });
   ro.observe(container);
   draw();
-  return { setCenter: setCenter, select: selectMarker, redraw: draw, state: state };
+  return { setCenter: setCenter, select: selectMarker, redraw: draw, setUser: (u) => { state.user = u && typeof u.lat === "number" && typeof u.lng === "number" ? u : null; draw(); }, state: state };
 }
 
 async function renderHome() {
@@ -935,8 +1383,8 @@ async function renderHome() {
   try {
     const meta = await ensureMeta(true);
     const [featured, recent] = await Promise.all([
-      api("/api/restaurants?sort=rating&limit=6"),
-      api("/api/restaurants?sort=newest&limit=6"),
+      api("/api/restaurants?sort=rating&limit=6&with_menus=1"),
+      api("/api/restaurants?sort=newest&limit=6&with_menus=1"),
     ]);
     const stats = meta.stats || { restaurants: 0, certified: 0, provinces: 77 };
     const cats = (meta.categories || [])
@@ -968,7 +1416,7 @@ async function renderHome() {
       "<h1>ค้นพบร้านอาหารฮาลาลทั่วประเทศไทย</h1>" +
       '<p class="hero-desc">ค้นหาร้านอาหารฮาลาลใกล้คุณ หรือสำรวจร้านอาหารในจังหวัดต่าง ๆ ทั่วประเทศไทยได้ง่าย ๆ ในที่เดียว</p>' +
       '<form id="hero-search-form" class="hero-search"><input id="hero-search-input" type="search" placeholder="ค้นหาร้านอาหาร เมนูอาหาร หรือจังหวัด…" aria-label="ค้นหาร้านอาหาร เมนูอาหาร หรือจังหวัด" autocomplete="off"><button class="btn btn-primary" type="submit">ค้นหา</button></form>' +
-      '<div class="hero-actions"><a class="btn btn-primary" href="#/explore">ค้นหาร้านอาหาร</a><button type="button" class="btn btn-outline" id="hero-nearby">ค้นหาร้านใกล้ฉัน</button><a class="btn btn-outline" href="#/map">สำรวจแผนที่</a></div>' +
+      '<div class="hero-actions"><a class="btn btn-primary" href="#/explore">ค้นหาร้านอาหาร</a><a class="btn btn-outline" href="#/near">ค้นหาร้านใกล้ฉัน</a><a class="btn btn-outline" href="#/map">สำรวจแผนที่</a></div>' +
       "</div>" +
       '<div class="hero-visual">' +
       '<div class="hero-map-card"><div><strong>แพลตฟอร์มค้นหาร้านอาหารฮาลาล</strong><p>ค้นหาด้วยชื่อร้าน เมนู หรือพื้นที่ ครอบคลุม 77 จังหวัด พร้อมแสดงสถานะข้อมูลฮาลาลอย่างโปร่งใส</p></div><a class="btn btn-primary" href="#/add">เพิ่มร้านอาหาร</a></div>' +
@@ -977,9 +1425,10 @@ async function renderHome() {
       '<div class="section-head"><h2>หมวดหมู่อาหารยอดนิยม</h2><a href="#/categories">ดูทั้งหมด</a></div>' +
       '<div class="category-grid">' + cats + "</div>" +
       '<div class="section-head"><h2>ร้านอาหารแนะนำ</h2><a href="#/explore?sort=rating">ดูทั้งหมด</a></div>' + featuredHtml +
-      '<div class="section-head"><h2>สำรวจตามจังหวัด</h2><a href="#/explore">ค้นหาตามพื้นที่</a></div>' +
-      '<div class="province-search"><input id="province-filter" type="search" placeholder="ค้นหาจังหวัด..." aria-label="ค้นหาจังหวัด"></div>' +
-      '<div class="province-grid" id="province-grid">' + provinces + "</div>" +
+      '<div class="section-head"><h2>สำรวจตามจังหวัด</h2></div>' +
+      '<div class="province-collapse"><button type="button" class="btn btn-primary" id="province-toggle" aria-expanded="false">สำรวจทุกจังหวัด (' + (meta.provinces || []).length + ' จังหวัด)</button>' +
+      '<div id="province-panel" hidden style="margin-top:0.8rem"><div class="province-search"><input id="province-filter" type="search" placeholder="ค้นหาจังหวัด..." aria-label="ค้นหาจังหวัด"></div>' +
+      '<div class="province-grid" id="province-grid">' + provinces + "</div></div></div>" +
       '<div class="section-head"><h2>เพิ่มเข้าสู่ระบบล่าสุด</h2><a href="#/explore?sort=newest">ดูทั้งหมด</a></div>' + recentHtml +
       specialHtml;
 
@@ -988,14 +1437,14 @@ async function renderHome() {
       const q = byId("hero-search-input").value.trim();
       location.hash = "#/explore" + (q ? "?search=" + encodeURIComponent(q) : "");
     });
-    byId("hero-nearby").addEventListener("click", async () => {
-      try {
-        toast("กำลังขอตำแหน่งของคุณ...");
-        const c = await getPosition();
-        location.hash = "#/explore?lat=" + c.lat + "&lng=" + c.lng + "&sort=distance&radius=25";
-      } catch (err) {
-        toast(err.message);
-      }
+    byId("province-toggle").addEventListener("click", () => {
+      const panel = byId("province-panel");
+      const btn = byId("province-toggle");
+      const open = panel.hidden;
+      panel.hidden = !open;
+      btn.setAttribute("aria-expanded", open ? "true" : "false");
+      btn.textContent = open ? "ซ่อนรายชื่อจังหวัด" : "สำรวจทุกจังหวัด (" + (meta.provinces || []).length + " จังหวัด)";
+      if (open) byId("province-filter").focus();
     });
     byId("province-filter").addEventListener("input", (e) => {
       const t = e.target.value.trim().toLowerCase();
@@ -1050,7 +1499,10 @@ async function renderExplore(rawQuery) {
     el.innerHTML =
       '<div class="page-head"><div><h1>ค้นหาร้านอาหารฮาลาล</h1><p class="page-sub">ค้นหาด้วยชื่อร้าน เมนูอาหาร ประเภทอาหาร หรือเลือกพื้นที่จังหวัด อำเภอ ตำบล</p></div></div>' +
       '<div class="filters-card">' +
-      '<div class="search-row"><input id="ex-search" type="search" placeholder="ค้นหาชื่อร้าน เมนูอาหาร หรือจังหวัด..." aria-label="คำค้นหา" value="' + esc(state.search) + '"><button type="button" class="btn btn-primary" id="ex-search-btn">ค้นหา</button></div>' +
+      '<div class="search-row"><input id="ex-search" type="search" placeholder="ค้นหาชื่อร้าน ประเภทอาหาร ชื่อเมนู เช่น ข้าวมันไก่ ข้าวหมกไก่ โรตี ต้มยำ หรือจังหวัด..." aria-label="คำค้นหา" value="' + esc(state.search) + '"><button type="button" class="btn btn-primary" id="ex-search-btn">ค้นหา</button></div>' +
+      '<div class="feeling-grid" style="margin-bottom:0.7rem">' +
+      ["ข้าวมันไก่", "ข้าวหมกไก่", "โรตี", "ต้มยำ", "ส้มตำ", "กาแฟ"].map((w) => '<button type="button" class="feeling-chip" data-ex-suggest="' + esc(w) + '">' + esc(w) + "</button>").join("") +
+      "</div>" +
       '<div class="filter-grid">' +
       '<label><span>จังหวัด</span><select id="ex-province">' + provinceOptions(state.province, "ทุกจังหวัด") + "</select></label>" +
       '<label><span>อำเภอ/เขต</span><select id="ex-district"><option value="">ทุกอำเภอ/เขต</option></select></label>' +
@@ -1137,6 +1589,7 @@ async function renderExplore(rawQuery) {
       params.set("sort", state.sort);
       params.set("page", state.page);
       params.set("limit", "9");
+      params.set("with_menus", "1");
       if (state.lat !== null && state.lng !== null) {
         params.set("lat", state.lat);
         params.set("lng", state.lng);
@@ -1162,9 +1615,28 @@ async function renderExplore(rawQuery) {
           }
           pager = '<div class="pagination"><button type="button" class="page-btn" data-page="' + (data.page - 1) + '"' + (data.page <= 1 ? " disabled" : "") + ">‹</button>" + btns.map((b) => (b === "…" ? '<span>…</span>' : b)).join("") + '<button type="button" class="page-btn" data-page="' + (data.page + 1) + '"' + (data.page >= data.total_pages ? " disabled" : "") + ">›</button></div>";
         }
+        const hasUserCoords = state.lat !== null && state.lng !== null && !Number.isNaN(Number(state.lat)) && !Number.isNaN(Number(state.lng));
         resultsEl.innerHTML =
-          '<div class="result-head"><p>พบร้านอาหาร ' + data.total + " ร้าน" + (state.lat !== null && state.lng !== null && state.sort === "distance" ? " เรียงตามระยะทาง" : "") + "</p><p>" + esc(geoNote) + "</p></div>" +
+          '<div class="result-head"><p>พบร้านอาหาร ' + data.total + " ร้าน" + (hasUserCoords && state.sort === "distance" ? " เรียงตามระยะทาง" : "") + "</p><p>" + esc(geoNote) + "</p></div>" +
+          '<div class="detail-card" style="margin-bottom:1rem"><h2>แผนที่ผลการค้นหา</h2><div id="ex-map" class="tile-map" style="height:330px" aria-label="แผนที่ผลการค้นหาร้านอาหาร"></div><p class="note">' + (hasUserCoords ? "จุดสีน้ำเงินคือตำแหน่งของคุณ และหมุดสีเขียวคือร้านอาหารในผลการค้นหา" : "กดปุ่มค้นหาร้านใกล้ฉันเพื่อใช้ตำแหน่งของคุณบนแผนที่และคำนวณระยะทาง") + "</p></div>" +
           '<div class="rest-grid">' + data.items.map(restaurantCardHTML).join("") + "</div>" + pager;
+        const mapMarkers = data.items.filter((r) => typeof r.lat === "number" && typeof r.lng === "number").map((r) => ({ id: r.id, name: r.name, lat: r.lat, lng: r.lng }));
+        if (byId("ex-map")) {
+          renderTileMap(byId("ex-map"), mapMarkers, {
+            zoom: hasUserCoords ? 10 : mapMarkers.length === 1 ? 13 : 6,
+            lat: hasUserCoords ? Number(state.lat) : mapMarkers.length === 1 ? mapMarkers[0].lat : 13.75,
+            lng: hasUserCoords ? Number(state.lng) : mapMarkers.length === 1 ? mapMarkers[0].lng : 100.5,
+            user: hasUserCoords ? { lat: Number(state.lat), lng: Number(state.lng) } : null,
+            onSelect: (id) => {
+              const card = resultsEl.querySelector('[data-rest-card="' + id + '"]');
+              if (card) {
+                card.scrollIntoView({ behavior: "smooth", block: "center" });
+                card.classList.add("highlight");
+                setTimeout(() => card.classList.remove("highlight"), 2200);
+              }
+            },
+          });
+        }
         resultsEl.querySelectorAll(".page-btn[data-page]").forEach((b) => {
           b.addEventListener("click", () => {
             const p = Number(b.dataset.page);
@@ -1237,10 +1709,149 @@ async function renderExplore(rawQuery) {
     byId("ex-reset").addEventListener("click", () => {
       location.hash = "#/explore";
     });
+    el.querySelectorAll("[data-ex-suggest]").forEach((b) => {
+      b.addEventListener("click", () => {
+        byId("ex-search").value = b.dataset.exSuggest;
+        readFilters();
+        loadResults();
+      });
+    });
     loadResults();
   } catch (e) {
     el.innerHTML = errorHTML(e.message, "explore-retry");
     byId("explore-retry").addEventListener("click", () => renderExplore(rawQuery));
+  }
+}
+
+async function renderNear() {
+  const el = setPage("near");
+  el.innerHTML = loadingHTML("กำลังโหลดระบบค้นหาร้านใกล้ฉัน...");
+  try {
+    const meta = await ensureMeta();
+    const state = { lat: COORDS ? COORDS.lat : null, lng: COORDS ? COORDS.lng : null, radius: 5, category: "", search: "" };
+    const radiusChoices = [1, 3, 5, 10, 20];
+    const catOpts = '<option value="">ทุกประเภทอาหาร</option>' + (meta.categories || []).map((c) => '<option value="' + esc(c.slug) + '">' + esc(c.name) + "</option>").join("");
+    el.innerHTML =
+      '<div class="page-head"><div><h1>ค้นหาร้านอาหารฮาลาลใกล้ฉัน</h1><p class="page-sub">ขออนุญาตใช้ตำแหน่ง GPS เพื่อค้นหาร้านรอบตัว แสดงระยะทาง เรียงจากใกล้สุด และเลือกค้นหาในระยะ 3, 5, 10 หรือ 20 กม.</p></div></div>' +
+      '<div class="filters-card">' +
+      '<div class="search-row"><input id="near-search" type="search" placeholder="ค้นหาชื่อร้าน เมนู หรือประเภทอาหารใกล้ฉัน..." aria-label="ค้นหาร้านใกล้ฉัน"><button type="button" class="btn btn-primary" id="near-search-btn">ค้นหา</button></div>' +
+      '<div class="form-grid">' +
+      '<label><span>ประเภทอาหาร</span><select id="near-category">' + catOpts + "</select></label>" +
+      '<div><span class="help-text">ระยะค้นหา</span><div class="feeling-grid" id="near-radii">' + radiusChoices.map((r) => '<button type="button" class="feeling-chip' + (r === 5 ? " active" : "") + '" data-near-radius="' + r + '">' + r + " กม.</button>").join("") + "</div></div>" +
+      "</div>" +
+      '<div class="btn-row"><button type="button" class="btn btn-primary btn-sm" id="near-locate">ขอตำแหน่งปัจจุบัน / อัปเดตตำแหน่ง</button><a class="btn btn-outline btn-sm" href="#/explore">เลือกจังหวัดด้วยตนเอง</a><span class="help-text" id="near-status"></span></div>' +
+      "</div>" +
+      '<div id="near-results"></div>';
+
+    const resultsEl = byId("near-results");
+    const statusEl = byId("near-status");
+
+    function setStatus(text) {
+      statusEl.textContent = text || "";
+    }
+
+    async function locate() {
+      setStatus("กำลังขออนุญาตเข้าถึงตำแหน่ง GPS ของคุณ...");
+      try {
+        const c = await getPosition();
+        state.lat = c.lat;
+        state.lng = c.lng;
+        setStatus("พบตำแหน่งของคุณแล้ว (" + c.lat.toFixed(4) + ", " + c.lng.toFixed(4) + ")");
+        await loadNear();
+      } catch (err) {
+        setStatus(err.message);
+        resultsEl.innerHTML = emptyHTML("ไม่สามารถใช้ตำแหน่งของคุณได้", err.message + " คุณยังสามารถเลือกจังหวัดและอำเภอเพื่อค้นหาร้านด้วยตนเองได้", '<a class="btn btn-primary" href="#/explore">เลือกจังหวัดด้วยตนเอง</a><button type="button" class="btn btn-outline" id="near-retry-locate">ลองขอตำแหน่งอีกครั้ง</button>');
+        const retry = byId("near-retry-locate");
+        if (retry) retry.addEventListener("click", locate);
+      }
+    }
+
+    async function loadNear() {
+      if (state.lat === null || state.lng === null) {
+        resultsEl.innerHTML = emptyHTML("ยังไม่ได้ตำแหน่งของคุณ", "กดปุ่มขอตำแหน่งปัจจุบันเพื่อค้นหาร้านอาหารฮาลาลใกล้คุณ ภายในระยะ 3, 5, 10 หรือ 20 กม.", '<button type="button" class="btn btn-primary" id="near-locate-2">ขอตำแหน่งปัจจุบัน</button><a class="btn btn-outline" href="#/explore">เลือกจังหวัดด้วยตนเอง</a>');
+        const b = byId("near-locate-2");
+        if (b) b.addEventListener("click", locate);
+        return;
+      }
+      resultsEl.innerHTML = loadingHTML("กำลังค้นหาร้านอาหารฮาลาลใกล้คุณ...");
+      const params = new URLSearchParams();
+      params.set("lat", state.lat);
+      params.set("lng", state.lng);
+      params.set("radius", state.radius);
+      params.set("sort", "distance");
+      params.set("limit", "100");
+      params.set("with_menus", "1");
+      if (state.category) params.set("category", state.category);
+      if (state.search) params.set("search", state.search);
+      try {
+        const data = await api("/api/restaurants?" + params.toString());
+        const items = data.items || [];
+        if (!items.length) {
+          resultsEl.innerHTML = emptyHTML("ไม่พบร้านอาหารฮาลาลในระยะ " + state.radius + " กม.", "ลองเพิ่มระยะค้นหาเป็น 5, 10 หรือ 20 กม. หรือเลือกจังหวัดด้วยตนเอง", '<a class="btn btn-primary" href="#/explore">ค้นหาด้วยจังหวัด/อำเภอ</a>');
+          return;
+        }
+        const markers = items.filter((r) => typeof r.lat === "number" && typeof r.lng === "number").map((r) => ({ id: r.id, name: r.name, lat: r.lat, lng: r.lng }));
+        resultsEl.innerHTML =
+          '<div class="result-head"><p>พบร้านอาหาร ' + items.length + " ร้าน ภายในระยะ " + state.radius + " กม. เรียงตามระยะทางจากตำแหน่งของคุณ</p></div>" +
+          '<div class="detail-card" style="margin-bottom:1rem"><h2>แผนที่ร้านอาหารใกล้คุณ</h2><div id="near-map" class="tile-map" style="height:360px" aria-label="แผนที่ร้านอาหารใกล้ฉัน"></div><p class="note">จุดสีน้ำเงินคือตำแหน่งของคุณ และหมุดสีเขียวคือร้านอาหารในระยะที่เลือก</p></div>' +
+          '<div class="rest-grid">' + items.map(restaurantCardHTML).join("") + "</div>";
+        if (byId("near-map")) {
+          renderTileMap(byId("near-map"), markers, {
+            zoom: state.radius <= 5 ? 12 : state.radius <= 10 ? 11 : 10,
+            lat: state.lat,
+            lng: state.lng,
+            user: { lat: state.lat, lng: state.lng },
+            onSelect: (id) => {
+              const card = resultsEl.querySelector('[data-rest-card="' + id + '"]');
+              if (card) {
+                card.scrollIntoView({ behavior: "smooth", block: "center" });
+                card.classList.add("highlight");
+                setTimeout(() => card.classList.remove("highlight"), 2200);
+              }
+            },
+          });
+        }
+      } catch (e) {
+        resultsEl.innerHTML = errorHTML(e.message, "near-retry");
+        byId("near-retry").addEventListener("click", loadNear);
+      }
+    }
+
+    byId("near-locate").addEventListener("click", locate);
+    byId("near-search-btn").addEventListener("click", () => {
+      state.search = byId("near-search").value.trim();
+      state.category = byId("near-category").value;
+      loadNear();
+    });
+    byId("near-search").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        state.search = byId("near-search").value.trim();
+        state.category = byId("near-category").value;
+        loadNear();
+      }
+    });
+    byId("near-category").addEventListener("change", () => {
+      state.category = byId("near-category").value;
+      loadNear();
+    });
+    byId("near-radii").addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-near-radius]");
+      if (!btn) return;
+      state.radius = Number(btn.dataset.nearRadius);
+      byId("near-radii").querySelectorAll("[data-near-radius]").forEach((b) => b.classList.toggle("active", b === btn));
+      loadNear();
+    });
+
+    if (state.lat !== null && state.lng !== null) {
+      setStatus("ใช้ตำแหน่งล่าสุดของคุณ (" + state.lat.toFixed(4) + ", " + state.lng.toFixed(4) + ")");
+      loadNear();
+    } else {
+      locate();
+    }
+  } catch (e) {
+    el.innerHTML = errorHTML(e.message, "near-page-retry");
+    byId("near-page-retry").addEventListener("click", renderNear);
   }
 }
 
@@ -1286,9 +1897,11 @@ async function renderMap(rawQuery) {
       const dist = typeof rest.distance === "number" ? '<span class="badge badge-info">ห่าง ' + rest.distance + " กม.</span>" : "";
       box.innerHTML =
         '<div class="card" style="margin-top:0.8rem">' +
-        '<div class="admin-item-head"><div><h3>' + esc(rest.name) + '</h3><p class="rest-meta">' + esc(rest.province) + (rest.district ? " • " + esc(rest.district) : "") + "</p></div>" + halalBadge(rest.halal_status) + "</div>" +
+        '<div class="admin-item-head"><div><h3 data-raw>' + esc(rest.name) + '</h3><p class="rest-meta">' + esc(rest.province) + (rest.district ? " • " + esc(rest.district) : "") + "</p></div>" + halalBadge(rest.halal_status) + "</div>" +
         '<div class="badge-row" style="margin-top:0.4rem">' + categoryBadges(rest.categories) + dist + "</div>" +
         '<p class="rest-meta">' + esc(priceText(rest)) + "</p>" +
+        '<p class="rest-meta">ที่อยู่: ' + esc(rest.address || "ยังไม่มีข้อมูล") + " • โทร: " + (rest.phone ? '<a href="tel:' + esc(rest.phone) + '">' + esc(rest.phone) + "</a>" : "ยังไม่มีข้อมูล") + " • เวลา: " + esc(rest.hours || "ยังไม่มีข้อมูล") + "</p>" +
+        '<p class="rest-meta">แหล่งข้อมูล: ' + esc(sourceLabel(rest.source)) + "</p>" +
         '<div class="btn-row"><a class="btn btn-primary btn-sm" href="#/restaurant/' + rest.id + '">ดูรายละเอียดร้าน</a>' +
         (typeof rest.lat === "number" && typeof rest.lng === "number"
           ? '<a class="btn btn-outline btn-sm" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=' + rest.lat + "," + rest.lng + '">นำทางด้วย Google Maps</a>'
@@ -1308,7 +1921,7 @@ async function renderMap(rawQuery) {
       listEl.innerHTML = items
         .map((r) => {
           const dist = typeof r.distance === "number" ? " • ห่าง " + r.distance + " กม." : "";
-          return '<button type="button" class="map-list-item' + (activeId === r.id ? " active" : "") + '" data-map-item="' + r.id + '"><strong>' + esc(r.name) + "</strong><span>" + esc(r.province) + (r.district ? " • " + esc(r.district) : "") + dist + "</span><small>" + (typeof r.lat === "number" && typeof r.lng === "number" ? "มีพิกัดบนแผนที่" : "ยังไม่มีข้อมูลพิกัด") + "</small></button>";
+          return '<button type="button" class="map-list-item' + (activeId === r.id ? " active" : "") + '" data-map-item="' + r.id + '"><strong data-raw>' + esc(r.name) + "</strong><span>" + esc(r.province) + (r.district ? " • " + esc(r.district) : "") + dist + "</span><small>" + (typeof r.lat === "number" && typeof r.lng === "number" ? "มีพิกัดบนแผนที่" : "ยังไม่มีข้อมูลพิกัด") + "</small></button>";
         })
         .join("");
     }
@@ -1335,6 +1948,7 @@ async function renderMap(rawQuery) {
             zoom: 6,
             lat: state.lat !== null ? state.lat : 13.75,
             lng: state.lng !== null ? state.lng : 100.5,
+            user: state.lat !== null && state.lng !== null ? { lat: state.lat, lng: state.lng } : null,
             onSelect: (id) => {
               activeId = id;
               renderSidebar();
@@ -1409,7 +2023,10 @@ async function renderMap(rawQuery) {
         const c = await getPosition();
         state.lat = c.lat;
         state.lng = c.lng;
-        if (mapApi) mapApi.setCenter(c.lat, c.lng, 11);
+        if (mapApi) {
+          mapApi.setUser({ lat: c.lat, lng: c.lng });
+          mapApi.setCenter(c.lat, c.lng, 11);
+        }
         loadMapData();
       } catch (err) {
         toast(err.message);
@@ -1460,9 +2077,9 @@ function categoryMenuCardHTML(m) {
     '<article class="menu-item">' +
     '<div class="menu-thumb">' + img + "</div>" +
     '<div class="menu-info">' +
-    "<h4>" + esc(m.name) + (m.available ? ' <span class="badge badge-certified">พร้อมจำหน่าย</span>' : ' <span class="badge badge-expired">ไม่พร้อมจำหน่าย</span>') + "</h4>" +
-    '<p><a href="#/restaurant/' + m.restaurant_id + '">' + esc(m.restaurant_name || "ร้านอาหาร") + "</a>" + (m.province ? " • " + esc(m.province) : "") + (m.district ? " • " + esc(m.district) : "") + "</p>" +
-    (m.description ? '<p>' + esc(m.description) + "</p>" : '<p>ยังไม่มีคำอธิบายเมนู</p>') +
+    '<h4><span data-raw>' + esc(m.name) + '</span>' + (m.available ? ' <span class="badge badge-certified">พร้อมจำหน่าย</span>' : ' <span class="badge badge-expired">ไม่พร้อมจำหน่าย</span>') + "</h4>" +
+    '<p><a href="#/restaurant/' + m.restaurant_id + '" data-raw>' + esc(m.restaurant_name || "ร้านอาหาร") + "</a>" + (m.province ? " • " + esc(m.province) : "") + (m.district ? " • " + esc(m.district) : "") + "</p>" +
+    (m.description ? '<p data-raw>' + esc(m.description) + "</p>" : '<p>ยังไม่มีคำอธิบายเมนู</p>') +
     '<p class="menu-price">' + (m.price > 0 ? "฿" + m.price : "ยังไม่ระบุราคา") + (m.category_name ? " • " + esc(m.category_name) : "") + "</p>" +
     "</div></article>"
   );
@@ -1536,24 +2153,48 @@ async function renderProvincePage(name) {
       const params = new URLSearchParams();
       params.set("province", provinceName);
       params.set("limit", "500");
+      params.set("with_menus", "1");
       if (state.search) params.set("search", state.search);
       if (state.district) params.set("district", state.district);
       if (state.category) params.set("category", state.category);
+      if (COORDS) {
+        params.set("lat", COORDS.lat);
+        params.set("lng", COORDS.lng);
+      }
       try {
         const res = await api("/api/restaurants?" + params.toString());
         const items = res.items || [];
-        byId("pv-count").textContent = "พบร้านอาหาร " + items.length + " ร้าน" + (state.category ? " ในประเภทที่เลือก" : "") + (state.district ? " ในอำเภอ/เขตที่เลือก" : "");
+        byId("pv-count").textContent = "พบร้านอาหาร " + items.length + " ร้าน" + (state.category ? " ในประเภทที่เลือก" : "") + (state.district ? " ในอำเภอ/เขตที่เลือก" : "") + (COORDS ? " • แสดงระยะทางและตำแหน่งของคุณบนแผนที่" : "");
         if (!items.length) {
           resultsEl.innerHTML = emptyHTML("ไม่พบร้านอาหารฮาลาลในจังหวัด" + provinceName, "ลองเปลี่ยนคำค้นหาหรือตัวกรอง หรือเสนอเพิ่มร้านอาหารในจังหวัดนี้", '<a class="btn btn-primary" href="#/add">เพิ่มร้านอาหาร</a>');
           return;
         }
         const groups = groupByDistrict(items);
-        resultsEl.innerHTML = groups
-          .map(([district, list]) =>
-            '<section class="search-sec"><div class="section-head"><h2>' + (district ? "อำเภอ/เขต" + esc(district) : "ยังไม่ระบุอำเภอ/เขต") + " (" + list.length + " ร้าน)</h2></div>" +
-            '<div class="rest-grid">' + list.map(restaurantCardHTML).join("") + "</div></section>"
-          )
-          .join("");
+        resultsEl.innerHTML =
+          '<div class="detail-card" style="margin-bottom:1rem"><h2>แผนที่ร้านอาหารในจังหวัด' + esc(provinceName) + '</h2><div id="pv-map" class="tile-map" style="height:320px" aria-label="แผนที่ร้านอาหารในจังหวัด"></div><p class="note">' + (COORDS ? "จุดสีน้ำเงินคือตำแหน่งของคุณ" : "กดปุ่มค้นหาร้านใกล้ฉันในหน้าค้นหาเพื่อแสดงตำแหน่งของคุณบนแผนที่") + "</p></div>" +
+          groups
+            .map(([district, list]) =>
+              '<section class="search-sec"><div class="section-head"><h2>' + (district ? "อำเภอ/เขต" + esc(district) : "ยังไม่ระบุอำเภอ/เขต") + " (" + list.length + " ร้าน)</h2></div>" +
+              '<div class="rest-grid">' + list.map(restaurantCardHTML).join("") + "</div></section>"
+            )
+            .join("");
+        const markers = items.filter((r) => typeof r.lat === "number" && typeof r.lng === "number").map((r) => ({ id: r.id, name: r.name, lat: r.lat, lng: r.lng }));
+        if (byId("pv-map")) {
+          renderTileMap(byId("pv-map"), markers, {
+            zoom: COORDS ? 9 : 6,
+            lat: COORDS ? COORDS.lat : markers.length === 1 ? markers[0].lat : 13.75,
+            lng: COORDS ? COORDS.lng : markers.length === 1 ? markers[0].lng : 100.5,
+            user: COORDS ? { lat: COORDS.lat, lng: COORDS.lng } : null,
+            onSelect: (id) => {
+              const card = resultsEl.querySelector('[data-rest-card="' + id + '"]');
+              if (card) {
+                card.scrollIntoView({ behavior: "smooth", block: "center" });
+                card.classList.add("highlight");
+                setTimeout(() => card.classList.remove("highlight"), 2200);
+              }
+            },
+          });
+        }
       } catch (e) {
         resultsEl.innerHTML = errorHTML(e.message, "pv-retry");
         byId("pv-retry").addEventListener("click", loadProvinceResults);
@@ -2138,9 +2779,10 @@ async function renderRestaurant(id) {
             (m) =>
               '<div class="menu-item">' +
               '<div class="menu-thumb">' + (m.image ? '<img src="' + esc(m.image) + '" alt="ภาพเมนู ' + esc(m.name) + '" data-lightbox="' + esc(m.image) + '">' : "ยังไม่มีภาพ") + "</div>" +
-              '<div class="menu-info"><h4>' + esc(m.name) + (m.available ? ' <span class="badge badge-certified">พร้อมจำหน่าย</span>' : ' <span class="badge badge-expired">ไม่พร้อมจำหน่าย</span>') + "</h4>" +
+              '<div class="menu-info"><h4><span data-raw>' + esc(m.name) + '</span>' + (m.available ? ' <span class="badge badge-certified">พร้อมจำหน่าย</span>' : ' <span class="badge badge-expired">ไม่พร้อมจำหน่าย</span>') + "</h4>" +
               (m.category_name ? '<p>' + esc(m.category_name) + "</p>" : "") +
-              (m.description ? '<p>' + esc(m.description) + "</p>" : '<p>ยังไม่มีคำอธิบายเมนู</p>') +
+              (m.description ? '<p data-raw>' + esc(m.description) + "</p>" : '<p>ยังไม่มีคำอธิบายเมนู</p>') +
+              (m.source_name || m.source_url ? '<p>ที่มา: ' + (m.source_url && /^https?:\/\//.test(m.source_url) ? '<a href="' + esc(m.source_url) + '" target="_blank" rel="noopener">' + esc(m.source_name || "แหล่งข้อมูล") + "</a>" : esc(m.source_name || "แหล่งข้อมูล")) + "</p>" : "") +
               '<p class="menu-price">' + (m.price > 0 ? "฿" + m.price : "ยังไม่ระบุราคา") + "</p></div></div>"
           )
           .join("")
@@ -2170,11 +2812,11 @@ async function renderRestaurant(id) {
       ? data.reviews
           .map(
             (rv) =>
-              '<div class="review-item"><div class="review-head"><div class="review-user"><span class="avatar avatar-sm">' + esc((rv.display_name || "U").charAt(0).toUpperCase()) + '</span><span>' + esc(rv.display_name || "ผู้ใช้") + '</span><span class="review-date">' + esc(fmtDate(rv.created_at)) + '</span></div><div><span class="stars" aria-label="' + rv.rating + ' จาก 5 ดาว">' + starsText(rv.rating) + "</span>" +
+              '<div class="review-item"><div class="review-head"><div class="review-user"><span class="avatar avatar-sm">' + esc((rv.display_name || "U").charAt(0).toUpperCase()) + '</span><span data-raw>' + esc(rv.display_name || "ผู้ใช้") + '</span><span class="review-date">' + esc(fmtDate(rv.created_at)) + '</span></div><div><span class="stars" aria-label="' + rv.rating + ' จาก 5 ดาว">' + starsText(rv.rating) + "</span>" +
               (ME && rv.user_id === ME.id ? ' <button type="button" class="btn btn-danger btn-sm" data-del-review="' + rv.id + '">ลบรีวิว</button>' : "") +
               (ME && rv.user_id !== ME.id ? ' <a class="btn btn-ghost btn-sm" href="#/report?review=' + rv.id + '">รายงานรีวิว</a>' : "") +
               "</div></div>" +
-              '<p class="review-text">' + esc(rv.comment || "(ไม่มีข้อความ)") + "</p>" +
+              '<p class="review-text" data-raw>' + esc(rv.comment || "(ไม่มีข้อความ)") + "</p>" +
               ((rv.images || []).length ? '<div class="review-images">' + rv.images.map((im) => '<img src="' + esc(im) + '" alt="ภาพประกอบรีวิว" data-lightbox="' + esc(im) + '">').join("") + "</div>" : "") +
               "</div>"
           )
@@ -2208,7 +2850,7 @@ async function renderRestaurant(id) {
       "</div>" +
       '<div class="detail-layout"><div>' +
       '<div class="detail-card"><div class="badge-row">' + halalBadge(r.halal_status) + categoryBadges(r.categories) + openBadge(r.open_status) + dist + "</div>" +
-      "<h1>" + esc(r.name) + "</h1>" +
+      '<h1 data-raw>' + esc(r.name) + "</h1>" +
       '<div class="rating-line">' + ratingHTML(r) + "</div>" +
       '<p class="rest-meta">' + esc(r.province) + (r.district ? " • " + esc(r.district) : "") + (r.subdistrict ? " • " + esc(r.subdistrict) : "") + "</p>" +
       '<div class="action-bar">' +
@@ -2217,7 +2859,7 @@ async function renderRestaurant(id) {
       navigateHtml +
       '<a class="btn btn-ghost btn-sm" href="#/report?restaurant=' + r.id + '">แจ้งข้อมูลไม่ถูกต้อง</a>' +
       "</div></div>" +
-      '<div class="detail-card"><h2>เกี่ยวกับร้าน</h2>' + (r.about ? '<p>' + esc(r.about) + "</p>" : '<p class="note">ยังไม่มีรายละเอียดร้าน</p>') +
+      '<div class="detail-card"><h2>เกี่ยวกับร้าน</h2>' + (r.about ? '<p data-raw>' + esc(r.about) + "</p>" : '<p class="note">ยังไม่มีรายละเอียดร้าน</p>') +
       '<ul class="info-list">' +
       "<li><b>ที่อยู่</b><span>" + esc(r.address || "ยังไม่มีข้อมูล") + "</span></li>" +
       "<li><b>พื้นที่</b><span>" + esc(r.province) + (r.district ? " • " + esc(r.district) : "") + (r.subdistrict ? " • " + esc(r.subdistrict) : "") + "</span></li>" +
@@ -2225,6 +2867,7 @@ async function renderRestaurant(id) {
       "<li><b>เวลาเปิด-ปิด</b><span>" + esc(r.hours || "ยังไม่มีข้อมูล") + "</span></li>" +
       "<li><b>สถานะเปิด-ปิด</b><span>" + (r.open_status === "open" ? "เปิดให้บริการ" : r.open_status === "closed" ? "ปิดให้บริการ" : "ยังไม่มีข้อมูล") + "</span></li>" +
       "<li><b>ช่วงราคา</b><span>" + esc(priceText(r)) + "</span></li>" +
+      "<li><b>แหล่งข้อมูล</b><span>" + (r.source_url && /^https?:\/\//.test(r.source_url) ? '<a href="' + esc(r.source_url) + '" target="_blank" rel="noopener">' + esc(sourceLabel(r.source)) + "</a>" : esc(sourceLabel(r.source))) + "</span></li>" +
       "<li><b>อัปเดตล่าสุด</b><span>" + esc(fmtDate(r.updated_at)) + "</span></li>" +
       "</ul></div>" +
       '<div class="detail-card"><h2>เมนูอาหาร</h2>' + menusHtml + "</div>" +
@@ -2255,7 +2898,7 @@ async function renderRestaurant(id) {
       }
     });
     if (typeof r.lat === "number" && typeof r.lng === "number") {
-      renderTileMap(byId("detail-map"), [{ id: r.id, name: r.name, lat: r.lat, lng: r.lng }], { zoom: 15, lat: r.lat, lng: r.lng });
+      renderTileMap(byId("detail-map"), [{ id: r.id, name: r.name, lat: r.lat, lng: r.lng }], { zoom: 15, lat: r.lat, lng: r.lng, user: COORDS ? { lat: COORDS.lat, lng: COORDS.lng } : null });
     }
 
     el.onclick = async (e) => {
@@ -2535,7 +3178,7 @@ function renderForgot() {
 const STATIC_PAGES = {
   about: {
     title: "เกี่ยวกับ HALAL FIND",
-    html: "<p>HALAL MEAL FOOD (HALAL FIND) คือแพลตฟอร์มค้นหาและรวบรวมข้อมูลร้านอาหารฮาลาลทั่วประเทศไทย เพื่อช่วยให้ผู้ใช้งานค้นหาร้านอาหาร ตรวจสอบข้อมูลร้าน เมนู ตำแหน่ง และสถานะข้อมูลการรับรองฮาลาลได้อย่างสะดวก</p><p>แพลตฟอร์มนี้ไม่ได้จำกัดเฉพาะผู้บริโภคชาวมุสลิม แต่เปิดให้ทุกคนใช้งานได้ เช่น นักท่องเที่ยว ผู้เดินทาง และบุคคลทั่วไปที่สนใจอาหารฮาลาล</p><p class=\"note warn\">HALAL MEAL FOOD เป็นแพลตฟอร์มค้นหาและรวบรวมข้อมูล ไม่ใช่หน่วยงานออกใบรับรองฮาลาล และไม่รับรองร้านอาหารโดยอัตโนมัติ</p>",
+    html: "<p>HALAL MEAL FOOD (HALAL FIND) คือแพลตฟอร์มค้นหาและรวบรวมข้อมูลร้านอาหารฮาลาลทั่วประเทศไทย เพื่อช่วยให้ผู้ใช้งานค้นหาร้านอาหาร ตรวจสอบข้อมูลร้าน เมนู ตำแหน่ง และสถานะข้อมูลการรับรองฮาลาลได้อย่างสะดวก</p><p>ข้อมูลร้านอาหารรวบรวมจากหลายแหล่ง เช่น OpenStreetMap, Google Places, ข้อมูลที่เจ้าของร้านหรือผู้ใช้งานเสนอเพิ่ม และการตรวจสอบของทีมผู้ดูแลระบบ โดยทุกข้อมูลจะระบุแหล่งที่มาและสถานะการตรวจสอบอย่างโปร่งใส</p><p>แพลตฟอร์มนี้ไม่ได้จำกัดเฉพาะผู้บริโภคชาวมุสลิม แต่เปิดให้ทุกคนใช้งานได้ เช่น นักท่องเที่ยว ผู้เดินทาง และบุคคลทั่วไปที่สนใจอาหารฮาลาล</p><p class=\"note warn\">HALAL MEAL FOOD เป็นแพลตฟอร์มค้นหาและรวบรวมข้อมูล ไม่ใช่หน่วยงานออกใบรับรองฮาลาล และไม่รับรองร้านอาหารโดยอัตโนมัติ</p>",
   },
   contact: {
     title: "ติดต่อเรา",
@@ -2573,8 +3216,25 @@ const ADMIN_TABS = [
   ["users", "สมาชิก"],
   ["reviews", "รีวิว"],
   ["reports", "รายงานปัญหา"],
+  ["sources", "แหล่งข้อมูล"],
   ["logs", "ประวัติการดำเนินการ"],
 ];
+
+function renderAdminSources(el, data) {
+  const sources = data.sources || [];
+  const counts = data.counts || {};
+  el.innerHTML =
+    '<p class="note">ข้อมูลร้านอาหารในแพลตฟอร์มรวบรวมจากหลายแหล่งข้อมูล ทั้งแหล่งข้อมูลสาธารณะและข้อมูลที่เจ้าของร้านส่งเข้ามา ผู้ดูแลระบบเป็นผู้ตรวจสอบและปรับปรุงข้อมูล ส่วนเมนูอาหารในระบบมี ' + (data.menu_count || 0) + " รายการ</p>" +
+    '<div class="list-stack">' + sources.map((s) =>
+      '<article class="admin-item"><div class="admin-item-head"><div><h3>' + esc(s.name) + '</h3><p class="rest-meta">' + esc(s.type || "") + (s.license ? " • " + esc(s.license) : "") + '</p></div><span class="badge badge-certified">' + (counts[s.key] || 0) + " ร้านในระบบ</span></div>" +
+      '<p class="rest-desc">' + esc(s.description || "") + "</p>" +
+      (s.url ? '<p class="rest-meta">เว็บไซต์: <a href="' + esc(s.url) + '" target="_blank" rel="noopener">' + esc(s.url) + "</a></p>" : "") +
+      '<p class="rest-meta">ซิงก์ล่าสุด: ' + esc(s.last_synced_at || "ยังไม่เคยซิงก์") + " • สถานะ: " + esc(s.last_status || "-") + " • จำนวนล่าสุด: " + (s.last_count || 0) + "</p>" +
+      (s.key === "openstreetmap" ? '<div class="btn-row"><button type="button" class="btn btn-outline btn-sm" data-source-sync="osm">ซิงก์ OpenStreetMap ตอนนี้</button></div>' : "") +
+      (s.key === "google_places" ? '<p class="note">' + (data.google_places_configured ? "พร้อมใช้งาน: ไปที่แท็บจัดการร้านอาหารเพื่อดึงร้านยอดนิยม 20 ร้านต่อจังหวัด (สูงสุด 77 จังหวัด)" : "ยังไม่ได้ตั้งค่า GOOGLE_PLACES_API_KEY จึงยังซิงก์จากแหล่งนี้ไม่ได้") + "</p>" : "") +
+      "</article>"
+    ).join("") + "</div>";
+}
 
 function adminRestaurantFormHTML(r) {
   const isEdit = !!r;
@@ -2638,6 +3298,11 @@ async function renderAdminTab() {
         '<div class="filters-card"><div class="search-row"><input id="adm-rest-search" type="search" placeholder="ค้นหาชื่อร้าน จังหวัด อำเภอ" value="' + esc(search) + '" aria-label="ค้นหาร้านอาหาร"><button type="button" class="btn btn-primary btn-sm" id="adm-rest-search-btn">ค้นหา</button></div>' +
         '<div class="filter-grid"><label><span>สถานะเผยแพร่</span><select id="adm-rest-status"><option value="">ทุกสถานะ</option><option value="pending"' + (status === "pending" ? " selected" : "") + '>รอตรวจสอบ</option><option value="approved"' + (status === "approved" ? " selected" : "") + '>เผยแพร่แล้ว</option><option value="rejected"' + (status === "rejected" ? " selected" : "") + '>ถูกปฏิเสธ</option><option value="suspended"' + (status === "suspended" ? " selected" : "") + '>ถูกระงับ</option></select></label></div></div>' +
         '<details class="details-card"><summary>เพิ่มร้านอาหารใหม่ (โดยผู้ดูแลระบบ)</summary>' + adminRestaurantFormHTML(null) + "</details>" +
+        '<div class="action-bar"><button type="button" class="btn btn-outline btn-sm" id="adm-import-osm">นำเข้าข้อมูลร้านอาหารจริงจาก OpenStreetMap</button><span class="help-text">ดึงร้านจริงที่มีแท็ก diet:halal=yes ทั่วไทย (ไม่ต้องใช้ API key) โดยสถานะฮาลาลจะยังไม่ยืนยันจนกว่าจะตรวจสอบ</span></div>' +
+        '<div class="card" style="margin:0.8rem 0"><h3>นำเข้าร้านยอดนิยมรายจังหวัด (Google Places)</h3>' +
+        '<p class="note">' + (META && META.google_places_configured ? "พร้อมใช้งาน: ระบบจะดึงร้านอาหารฮาลาลยอดนิยมสูงสุด 20 ร้านต่อจังหวัด พร้อมรูปภาพ พิกัด เบอร์โทร และเวลาเปิด-ปิดจริง" : "ยังไม่ได้ตั้งค่า GOOGLE_PLACES_API_KEY กรุณาตั้งค่าใน .dev.vars (รันในเครื่อง) หรือ Cloudflare secret (ออนไลน์) ก่อนใช้งาน") + '</p>' +
+        '<div class="form-grid"><label><span>จังหวัด</span><select id="adm-gp-province">' + (META && META.provinces ? META.provinces.map((p) => '<option value="' + esc(p.name_th) + '">' + esc(p.name_th) + "</option>").join("") : "") + "</select></label></div>" +
+        '<div class="btn-row"><button type="button" class="btn btn-primary btn-sm" id="adm-gp-one">ดึง 20 ร้านของจังหวัดนี้</button><button type="button" class="btn btn-outline btn-sm" id="adm-gp-all">ดึงครบ 77 จังหวัด (20 ร้าน/จังหวัด)</button><span class="help-text" id="adm-gp-status"></span></div></div>' +
         (list.length
           ? '<div class="list-stack">' + list.map((r) =>
               '<article class="admin-item ' + esc(r.moderation_status) + '">' +
@@ -2650,7 +3315,22 @@ async function renderAdminTab() {
               '<button type="button" class="btn btn-outline btn-sm" data-admin-rest-action="suspend" data-id="' + r.id + '">ระงับการแสดงผล</button>' +
               '<button type="button" class="btn btn-ghost btn-sm" data-admin-rest-action="delete" data-id="' + r.id + '">ลบร้าน</button>' +
               (r.approved ? '<a class="btn btn-ghost btn-sm" href="#/restaurant/' + r.id + '" target="_blank" rel="noopener">ดูหน้าสาธารณะ</a>' : '<span class="badge badge-unverified">ยังไม่เผยแพร่</span>') + "</div>" +
-              '<details class="details-card"><summary>แก้ไขข้อมูลร้านและการเผยแพร่</summary>' + adminRestaurantFormHTML(r) + "</details></article>"
+              '<details class="details-card"><summary>แก้ไขข้อมูลร้านและการเผยแพร่</summary>' + adminRestaurantFormHTML(r) + "</details>" +
+              '<details class="details-card"><summary>เมนูอาหาร (' + ((r.menus || []).length) + ")</summary>" +
+              ((r.menus || []).length
+                ? '<div class="list-stack" style="margin-top:0.5rem">' + r.menus.map((m) => '<div class="admin-item-head" style="border:1px solid var(--border);border-radius:10px;padding:0.45rem 0.6rem"><div><b>' + esc(m.name) + '</b><br><small>' + esc(m.category_name || "ไม่ระบุหมวดหมู่") + " • " + (m.price > 0 ? "฿" + m.price : "ยังไม่ระบุราคา") + (m.available ? "" : " • ไม่พร้อมจำหน่าย") + '</small></div><button type="button" class="btn btn-danger btn-sm" data-admin-menu-del="' + m.id + '">ลบเมนู</button></div>').join("") + "</div>"
+                : '<p class="note">ยังไม่มีข้อมูลเมนูอาหาร</p>') +
+              '<form data-admin-menu-form="' + r.id + '" class="form-grid" style="margin-top:0.7rem">' +
+              '<label><span>ชื่อเมนู *</span><input name="name" type="text" required placeholder="เช่น ข้าวมันไก่"></label>' +
+              '<label><span>ราคา (บาท)</span><input name="price" type="number" min="0" step="0.01" placeholder="0"></label>' +
+              '<label><span>หมวดหมู่เมนู</span><select name="category_id">' + foodCategoryOptions("") + "</select></label>" +
+              '<label class="inline-check"><input type="checkbox" name="available" checked> พร้อมจำหน่าย</label>' +
+              '<label class="full"><span>คำอธิบายเมนู</span><textarea name="description" rows="2"></textarea></label>' +
+              '<label><span>แหล่งที่มาของข้อมูลเมนู</span><input name="source_name" type="text" placeholder="เช่น เว็บไซต์ร้าน / เมนูหน้าร้าน"></label>' +
+              '<label><span>ลิงก์แหล่งที่มา</span><input name="source_url" type="url" placeholder="https://..."></label>' +
+              '<label class="full"><span>ภาพเมนู (ไม่บังคับ)</span><input name="image" type="file" accept="image/*"></label>' +
+              '<div class="full"><button type="submit" class="btn btn-primary btn-sm">เพิ่มเมนูให้ร้านนี้</button></div></form></details>' +
+              "</article>"
             ).join("") + "</div>"
           : emptyHTML("ไม่พบร้านอาหาร", "ลองเปลี่ยนคำค้นหาหรือตัวกรองสถานะ"));
       const searchBtn = byId("adm-rest-search-btn");
@@ -2724,11 +3404,14 @@ async function renderAdminTab() {
             '<div class="btn-row"><button type="button" class="btn btn-primary btn-sm" data-admin-report="' + rp.id + '|resolved">ทำเครื่องหมายว่าแก้ไขแล้ว</button><button type="button" class="btn btn-ghost btn-sm" data-admin-report="' + rp.id + '|dismissed">ยกเลิกเรื่อง</button></div></article>'
           ).join("") + "</div>"
         : emptyHTML("ยังไม่มีรายงานปัญหา", "รายงานจากผู้ใช้จะแสดงที่นี่");
-    } else if (ADMIN_TAB === "logs") {
+    } else     if (ADMIN_TAB === "logs") {
       const list = await api("/api/admin/logs");
       content.innerHTML = list.length
         ? '<div class="table-wrap"><table class="data-table"><thead><tr><th>เวลา</th><th>ผู้ดูแล</th><th>การดำเนินการ</th><th>เป้าหมาย</th><th>รายละเอียด</th></tr></thead><tbody>' + list.map((l) => "<tr><td>" + esc(fmtDate(l.created_at)) + "</td><td>" + esc(l.admin_name || l.admin_username || "-") + "</td><td>" + esc(l.action) + "</td><td>" + esc(l.target_type + (l.target_id ? " #" + l.target_id : "")) + "</td><td>" + esc(l.details || "-") + "</td></tr>").join("") + "</tbody></table></div>"
         : emptyHTML("ยังไม่มีประวัติการดำเนินการ", "เมื่อผู้ดูแลดำเนินการสำคัญ ระบบจะบันทึกไว้ที่นี่");
+    } else if (ADMIN_TAB === "sources") {
+      const data = await api("/api/admin/sources");
+      renderAdminSources(content, data);
     }
   } catch (e) {
     content.innerHTML = errorHTML(e.message, "admin-tab-retry");
@@ -2746,7 +3429,7 @@ async function renderAdmin() {
     el.innerHTML = '<div class="page-head"><h1>แดชบอร์ดผู้ดูแลระบบ</h1></div>' + emptyHTML("คุณไม่มีสิทธิ์เข้าถึงหน้านี้", "หน้านี้สำหรับผู้ดูแลระบบเท่านั้น", '<a class="btn btn-primary" href="#/profile">กลับไปโปรไฟล์</a>');
     return;
   }
-  await ensureMeta();
+  await ensureMeta(true);
   el.innerHTML =
     '<div class="page-head"><div><h1>แดชบอร์ดผู้ดูแลระบบ</h1><p class="page-sub">ตรวจสอบและจัดการร้านอาหาร เอกสารฮาลาล สมาชิก รีวิว และรายงานปัญหา</p></div></div>' +
     '<div class="tabs" id="admin-tabs">' + ADMIN_TABS.map((t) => '<button type="button" class="tab' + (ADMIN_TAB === t[0] ? " active" : "") + '" data-admin-tab="' + t[0] + '">' + t[1] + "</button>").join("") + "</div>" +
@@ -2761,6 +3444,98 @@ async function renderAdmin() {
   });
 
   el.onclick = async (e) => {
+    const srcSync = e.target.closest('[data-source-sync="osm"]');
+    if (srcSync) {
+      srcSync.disabled = true;
+      srcSync.textContent = "กำลังซิงก์ OpenStreetMap...";
+      try {
+        const result = await api("/api/admin/import-osm", { method: "POST" });
+        toast("ซิงก์ OpenStreetMap แล้ว: เพิ่ม " + result.inserted + " ร้าน (ข้าม " + result.skipped + ")");
+        renderAdminTab();
+      } catch (err) {
+        toast(err.message);
+        srcSync.disabled = false;
+        srcSync.textContent = "ซิงก์ OpenStreetMap ตอนนี้";
+      }
+      return;
+    }
+    const gpOne = e.target.closest("#adm-gp-one");
+    const gpAll = e.target.closest("#adm-gp-all");
+    if (gpOne || gpAll) {
+      const status = byId("adm-gp-status");
+      const btnOne = byId("adm-gp-one");
+      const btnAll = byId("adm-gp-all");
+      if (gpOne) {
+        const province = byId("adm-gp-province").value;
+        if (!province) return toast("กรุณาเลือกจังหวัด");
+        btnOne.disabled = true;
+        btnAll.disabled = true;
+        status.textContent = "กำลังดึงร้านยอดนิยมของจังหวัด" + province + "...";
+        try {
+          const result = await api("/api/admin/import-google-places", { method: "POST", body: { province: province } });
+          toast(result.province + ": เพิ่ม " + result.inserted + " ร้าน อัปเดต " + result.updated + " ร้าน");
+          renderAdminTab();
+        } catch (err) {
+          toast(err.message);
+          status.textContent = err.message;
+          btnOne.disabled = false;
+          btnAll.disabled = false;
+        }
+        return;
+      }
+      if (!window.confirm("จะเรียก Google Places API 77 ครั้ง (สูงสุด 20 ร้าน/จังหวัด) อาจใช้เวลาและมีค่าใช้จ่ายตามโควตาบัญชี Google ของคุณ ดำเนินการต่อ?")) return;
+      const provinces = (META && META.provinces ? META.provinces : []).map((p) => p.name_th);
+      btnOne.disabled = true;
+      btnAll.disabled = true;
+      let inserted = 0;
+      let updated = 0;
+      let failed = 0;
+      let lastErr = "";
+      for (let i = 0; i < provinces.length; i++) {
+        const prov = provinces[i];
+        status.textContent = "กำลังดึงจังหวัดที่ " + (i + 1) + "/" + provinces.length + ": " + prov + " (เพิ่มแล้ว " + inserted + " ร้าน)";
+        try {
+          const result = await api("/api/admin/import-google-places", { method: "POST", body: { province: prov } });
+          inserted += result.inserted || 0;
+          updated += result.updated || 0;
+        } catch (err) {
+          failed++;
+          lastErr = err.message;
+          if (/GOOGLE_PLACES_API_KEY|Google Places API ผิดพลาด \(4\d\d\)/.test(err.message)) break;
+        }
+      }
+      status.textContent = "เสร็จสิ้น: เพิ่ม " + inserted + " ร้าน อัปเดต " + updated + " ร้าน" + (failed ? " ผิดพลาด " + failed + " จังหวัด (" + lastErr + ")" : "");
+      toast("นำเข้าข้อมูล Google Places แล้ว: เพิ่ม " + inserted + " ร้าน");
+      renderAdminTab();
+      return;
+    }
+    const adminMenuDel = e.target.closest("[data-admin-menu-del]");
+    if (adminMenuDel) {
+      if (!window.confirm("ลบเมนูอาหารรายการนี้?")) return;
+      try {
+        await api("/api/owner/menus/" + adminMenuDel.dataset.adminMenuDel, { method: "DELETE" });
+        toast("ลบเมนูแล้ว");
+        renderAdminTab();
+      } catch (err) {
+        toast(err.message);
+      }
+      return;
+    }
+    const importBtn = e.target.closest("#adm-import-osm");
+    if (importBtn) {
+      importBtn.disabled = true;
+      importBtn.textContent = "กำลังนำเข้าข้อมูลจาก OpenStreetMap...";
+      try {
+        const result = await api("/api/admin/import-osm", { method: "POST" });
+        toast("นำเข้าข้อมูลแล้ว: เพิ่ม " + result.inserted + " ร้าน (ข้าม " + result.skipped + " ร้านที่มีอยู่)");
+        renderAdminTab();
+      } catch (err) {
+        toast(err.message);
+        importBtn.disabled = false;
+        importBtn.textContent = "นำเข้าข้อมูลร้านอาหารจริงจาก OpenStreetMap";
+      }
+      return;
+    }
     const restAction = e.target.closest("[data-admin-rest-action]");
     if (restAction) {
       const action = restAction.dataset.adminRestAction;
@@ -2903,6 +3678,30 @@ async function renderAdmin() {
   };
 
   el.onsubmit = async (e) => {
+    const menuForm = e.target.closest("form[data-admin-menu-form]");
+    if (menuForm) {
+      e.preventDefault();
+      const restId = menuForm.dataset.adminMenuForm;
+      try {
+        const body = {
+          name: menuForm.querySelector('[name="name"]').value.trim(),
+          price: menuForm.querySelector('[name="price"]').value,
+          category_id: menuForm.querySelector('[name="category_id"]').value,
+          available: menuForm.querySelector('[name="available"]').checked,
+          description: menuForm.querySelector('[name="description"]').value.trim(),
+          source_name: menuForm.querySelector('[name="source_name"]').value.trim(),
+          source_url: menuForm.querySelector('[name="source_url"]').value.trim(),
+        };
+        const file = menuForm.querySelector('[name="image"]').files[0];
+        if (file) body.image = await compressImageFile(file, 800, 360000);
+        await api("/api/owner/restaurants/" + restId + "/menus", { method: "POST", body: body });
+        toast("เพิ่มเมนูอาหารแล้ว");
+        renderAdminTab();
+      } catch (err) {
+        toast(err.message);
+      }
+      return;
+    }
     const form = e.target.closest("form[data-admin-form]");
     if (!form) return;
     e.preventDefault();
@@ -3414,6 +4213,7 @@ async function renderSurprise() {
         '<p class="rest-meta">ที่อยู่: ' + esc(r.address || "ยังไม่มีข้อมูล") + "</p>" +
         '<p class="rest-meta">โทร: ' + (r.phone ? '<a href="tel:' + esc(r.phone) + '">' + esc(r.phone) + "</a>" : "ยังไม่มีข้อมูล") + " • เวลา: " + esc(r.hours || "ยังไม่มีข้อมูล") + "</p>" +
         '<p class="rest-meta">' + esc(priceText(r)) + " • " + ratingHTML(r) + "</p>" +
+        '<p class="rest-meta">แหล่งข้อมูล: ' + esc(sourceLabel(r.source)) + "</p>" +
         (r.about ? '<p class="rest-desc">' + esc(r.about) + "</p>" : "") +
         '<div class="btn-row"><a class="btn btn-outline btn-sm" href="#/restaurant/' + r.id + '">ดูรายละเอียดร้าน</a>' + navigate + "</div>" +
         '<h3 style="margin-top:0.8rem">เมนูอาหาร</h3>' + menusHtml +
@@ -3546,21 +4346,21 @@ async function route() {
   const head = parts[0] || "";
   if (head === "restaurant" && parts[1]) {
     syncNav("explore");
-    document.title = "รายละเอียดร้านอาหาร • HALAL MEAL FOOD";
+    document.title = tr("รายละเอียดร้านอาหาร") + " • HALAL MEAL FOOD";
     window.scrollTo(0, 0);
     renderRestaurant(parts[1]);
     return;
   }
   if (head === "category" && parts[1]) {
     syncNav("categories");
-    document.title = "หมวดหมู่อาหาร • HALAL MEAL FOOD";
+    document.title = tr("หมวดหมู่อาหาร") + " • HALAL MEAL FOOD";
     window.scrollTo(0, 0);
     renderCategoryDetail(decodeURIComponent(parts[1]));
     return;
   }
   if (head === "province" && parts[1]) {
     syncNav("home");
-    document.title = "ร้านอาหารตามจังหวัด • HALAL MEAL FOOD";
+    document.title = tr("ร้านอาหารตามจังหวัด") + " • HALAL MEAL FOOD";
     window.scrollTo(0, 0);
     renderProvincePage(decodeURIComponent(parts[1]));
     return;
@@ -3568,13 +4368,13 @@ async function route() {
   const r = PAGE_ROUTES[head] || (parts.length === 1 ? PAGE_ROUTES[head] : null);
   if (!r) {
     syncNav("");
-    document.title = "ไม่พบหน้า • HALAL MEAL FOOD";
+    document.title = tr("ไม่พบหน้า") + " • HALAL MEAL FOOD";
     renderNotFound();
     return;
   }
   if (head === "owner") ADMIN_TAB = ADMIN_TAB || "overview";
   syncNav(r.nav);
-  document.title = r.title + " • HALAL MEAL FOOD";
+  document.title = tr(r.title) + " • HALAL MEAL FOOD";
   window.scrollTo(0, 0);
   r.run(parts, query);
 }
@@ -3619,6 +4419,12 @@ async function init() {
       shareResultCard(shareCard.dataset.shareCard);
     }
   });
+  document.querySelectorAll(".lang-toggle").forEach((btn) => {
+    btn.addEventListener("click", () => setLang(LANG === "en" ? "th" : "en"));
+  });
+  syncLangUI();
+  startI18nObserver();
+  applyI18n(document.body);
   window.addEventListener("hashchange", route);
   if (TOKEN) {
     try {
