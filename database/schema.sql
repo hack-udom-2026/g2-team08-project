@@ -2,12 +2,15 @@ CREATE TABLE IF NOT EXISTS users (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   username TEXT UNIQUE NOT NULL,
   display_name TEXT NOT NULL DEFAULT '',
+  email TEXT DEFAULT '',
   password_hash TEXT NOT NULL,
   salt TEXT NOT NULL,
   role TEXT NOT NULL DEFAULT 'user',
-  email TEXT DEFAULT '',
   phone TEXT DEFAULT '',
-  created_at TEXT DEFAULT (datetime('now'))
+  avatar TEXT DEFAULT '',
+  bio TEXT DEFAULT '',
+  created_at TEXT DEFAULT (datetime('now')),
+  updated_at TEXT DEFAULT (datetime('now'))
 );
 
 CREATE TABLE IF NOT EXISTS sessions (
@@ -16,23 +19,41 @@ CREATE TABLE IF NOT EXISTS sessions (
   created_at TEXT DEFAULT (datetime('now'))
 );
 
-CREATE TABLE IF NOT EXISTS foods (
+CREATE TABLE IF NOT EXISTS provinces (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
-  slug TEXT UNIQUE,
-  name TEXT NOT NULL,
-  name_en TEXT DEFAULT '',
-  category TEXT NOT NULL,
-  img TEXT DEFAULT '',
-  cal INTEGER DEFAULT 0,
-  sugar INTEGER DEFAULT 0,
-  fat INTEGER DEFAULT 0,
-  protein INTEGER DEFAULT 0,
-  cost INTEGER DEFAULT 0,
-  ingredients TEXT DEFAULT '[]',
-  allergens TEXT DEFAULT '[]',
-  healthy INTEGER DEFAULT 0,
-  veg INTEGER DEFAULT 0,
-  is_demo INTEGER DEFAULT 0
+  name_th TEXT UNIQUE NOT NULL,
+  name_en TEXT DEFAULT ''
+);
+
+CREATE TABLE IF NOT EXISTS districts (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  province_id INTEGER NOT NULL,
+  name_th TEXT NOT NULL,
+  UNIQUE(province_id, name_th),
+  FOREIGN KEY (province_id) REFERENCES provinces(id)
+);
+
+CREATE TABLE IF NOT EXISTS subdistricts (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  district_id INTEGER NOT NULL,
+  name_th TEXT NOT NULL,
+  UNIQUE(district_id, name_th),
+  FOREIGN KEY (district_id) REFERENCES districts(id)
+);
+
+CREATE TABLE IF NOT EXISTS restaurant_categories (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  name TEXT UNIQUE NOT NULL,
+  slug TEXT UNIQUE NOT NULL,
+  description TEXT DEFAULT '',
+  sort_order INTEGER DEFAULT 0
+);
+
+CREATE TABLE IF NOT EXISTS food_categories (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  name TEXT UNIQUE NOT NULL,
+  slug TEXT UNIQUE NOT NULL,
+  sort_order INTEGER DEFAULT 0
 );
 
 CREATE TABLE IF NOT EXISTS restaurants (
@@ -41,30 +62,75 @@ CREATE TABLE IF NOT EXISTS restaurants (
   province TEXT NOT NULL,
   district TEXT DEFAULT '',
   subdistrict TEXT DEFAULT '',
+  address TEXT DEFAULT '',
   lat REAL,
   lng REAL,
   types TEXT DEFAULT '[]',
   hours TEXT DEFAULT '',
   phone TEXT DEFAULT '',
   about TEXT DEFAULT '',
-  owner_id INTEGER,
+  cover_image TEXT DEFAULT '',
+  price_min REAL DEFAULT 0,
+  price_max REAL DEFAULT 0,
+  open_status TEXT DEFAULT '',
+  source TEXT DEFAULT 'owner',
+  moderation_status TEXT DEFAULT 'pending',
   approved INTEGER DEFAULT 0,
   is_demo INTEGER DEFAULT 0,
-  created_at TEXT DEFAULT (datetime('now'))
+  owner_id INTEGER,
+  rejected_reason TEXT DEFAULT '',
+  created_at TEXT DEFAULT (datetime('now')),
+  updated_at TEXT DEFAULT (datetime('now')),
+  FOREIGN KEY (owner_id) REFERENCES users(id)
 );
 
-CREATE TABLE IF NOT EXISTS halal_certs (
+CREATE TABLE IF NOT EXISTS restaurant_category_links (
+  restaurant_id INTEGER NOT NULL,
+  category_id INTEGER NOT NULL,
+  PRIMARY KEY (restaurant_id, category_id),
+  FOREIGN KEY (restaurant_id) REFERENCES restaurants(id) ON DELETE CASCADE,
+  FOREIGN KEY (category_id) REFERENCES restaurant_categories(id)
+);
+
+CREATE TABLE IF NOT EXISTS restaurant_images (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
-  target_type TEXT NOT NULL,
-  target_id INTEGER NOT NULL,
+  restaurant_id INTEGER NOT NULL,
+  image TEXT NOT NULL,
+  caption TEXT DEFAULT '',
+  created_at TEXT DEFAULT (datetime('now')),
+  FOREIGN KEY (restaurant_id) REFERENCES restaurants(id) ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS menus (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  restaurant_id INTEGER NOT NULL,
+  name TEXT NOT NULL,
+  description TEXT DEFAULT '',
+  price REAL DEFAULT 0,
+  image TEXT DEFAULT '',
+  category_id INTEGER,
+  available INTEGER DEFAULT 1,
+  created_at TEXT DEFAULT (datetime('now')),
+  updated_at TEXT DEFAULT (datetime('now')),
+  FOREIGN KEY (restaurant_id) REFERENCES restaurants(id) ON DELETE CASCADE,
+  FOREIGN KEY (category_id) REFERENCES food_categories(id)
+);
+
+CREATE TABLE IF NOT EXISTS halal_certifications (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  restaurant_id INTEGER UNIQUE NOT NULL,
   status TEXT NOT NULL DEFAULT 'unverified',
   issuer TEXT DEFAULT '',
   cert_no TEXT DEFAULT '',
   valid_from TEXT DEFAULT '',
   valid_until TEXT DEFAULT '',
+  document_image TEXT DEFAULT '',
   verified_at TEXT DEFAULT '',
   verified_by TEXT DEFAULT '',
-  evidence TEXT DEFAULT ''
+  reject_reason TEXT DEFAULT '',
+  created_at TEXT DEFAULT (datetime('now')),
+  updated_at TEXT DEFAULT (datetime('now')),
+  FOREIGN KEY (restaurant_id) REFERENCES restaurants(id) ON DELETE CASCADE
 );
 
 CREATE TABLE IF NOT EXISTS reviews (
@@ -72,74 +138,165 @@ CREATE TABLE IF NOT EXISTS reviews (
   restaurant_id INTEGER NOT NULL,
   user_id INTEGER NOT NULL,
   display_name TEXT DEFAULT '',
-  rating INTEGER NOT NULL,
+  rating INTEGER NOT NULL CHECK(rating >= 1 AND rating <= 5),
   comment TEXT DEFAULT '',
-  created_at TEXT DEFAULT (datetime('now'))
+  created_at TEXT DEFAULT (datetime('now')),
+  updated_at TEXT DEFAULT (datetime('now')),
+  FOREIGN KEY (restaurant_id) REFERENCES restaurants(id) ON DELETE CASCADE,
+  FOREIGN KEY (user_id) REFERENCES users(id)
 );
 
-CREATE TABLE IF NOT EXISTS restaurant_menu_items (
+CREATE TABLE IF NOT EXISTS review_images (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
-  restaurant_id INTEGER NOT NULL,
-  name TEXT NOT NULL,
-  price REAL NOT NULL DEFAULT 0,
-  note TEXT DEFAULT '',
-  is_demo INTEGER DEFAULT 0
+  review_id INTEGER NOT NULL,
+  image TEXT NOT NULL,
+  created_at TEXT DEFAULT (datetime('now')),
+  FOREIGN KEY (review_id) REFERENCES reviews(id) ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS review_reports (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  review_id INTEGER NOT NULL,
+  reporter_id INTEGER,
+  reason TEXT DEFAULT '',
+  status TEXT DEFAULT 'open',
+  created_at TEXT DEFAULT (datetime('now')),
+  resolved_at TEXT DEFAULT '',
+  FOREIGN KEY (review_id) REFERENCES reviews(id) ON DELETE CASCADE
 );
 
 CREATE TABLE IF NOT EXISTS favorites (
   user_id INTEGER NOT NULL,
-  food_id INTEGER NOT NULL,
-  PRIMARY KEY (user_id, food_id)
+  restaurant_id INTEGER NOT NULL,
+  created_at TEXT DEFAULT (datetime('now')),
+  PRIMARY KEY (user_id, restaurant_id),
+  FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+  FOREIGN KEY (restaurant_id) REFERENCES restaurants(id) ON DELETE CASCADE
 );
 
-CREATE TABLE IF NOT EXISTS meal_plans (
+CREATE TABLE IF NOT EXISTS restaurant_reports (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
-  user_id INTEGER NOT NULL,
-  plan_date TEXT NOT NULL,
-  meal_type TEXT NOT NULL,
-  food_id INTEGER,
-  custom_name TEXT
-);
-
-CREATE TABLE IF NOT EXISTS medicine_reminders (
-  id INTEGER PRIMARY KEY AUTOINCREMENT,
-  user_id INTEGER NOT NULL,
-  name TEXT NOT NULL,
-  instruction TEXT DEFAULT '',
-  relation TEXT DEFAULT 'none',
-  remind_time TEXT NOT NULL,
-  days TEXT DEFAULT '[0,1,2,3,4,5,6]',
-  active INTEGER DEFAULT 1
-);
-
-CREATE TABLE IF NOT EXISTS meal_reminders (
-  id INTEGER PRIMARY KEY AUTOINCREMENT,
-  user_id INTEGER NOT NULL,
-  meal_type TEXT NOT NULL,
-  remind_time TEXT NOT NULL,
-  active INTEGER DEFAULT 1
-);
-
-CREATE TABLE IF NOT EXISTS health_profiles (
-  user_id INTEGER PRIMARY KEY,
-  sex TEXT DEFAULT '',
-  age INTEGER,
-  weight REAL,
-  height REAL,
-  activity REAL DEFAULT 1.375,
-  goal TEXT DEFAULT 'clean',
-  allergies TEXT DEFAULT '[]',
-  diseases TEXT DEFAULT '[]',
-  avoid TEXT DEFAULT '[]',
-  updated_at TEXT DEFAULT (datetime('now'))
-);
-
-CREATE TABLE IF NOT EXISTS reports (
-  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  restaurant_id INTEGER,
   user_id INTEGER,
+  report_type TEXT DEFAULT 'restaurant',
+  message TEXT NOT NULL,
+  contact TEXT DEFAULT '',
+  status TEXT DEFAULT 'open',
+  admin_reply TEXT DEFAULT '',
+  created_at TEXT DEFAULT (datetime('now')),
+  resolved_at TEXT DEFAULT '',
+  FOREIGN KEY (restaurant_id) REFERENCES restaurants(id) ON DELETE SET NULL,
+  FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE SET NULL
+);
+
+CREATE TABLE IF NOT EXISTS owner_claims (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_id INTEGER NOT NULL,
+  restaurant_id INTEGER NOT NULL,
+  status TEXT DEFAULT 'pending',
+  message TEXT DEFAULT '',
+  created_at TEXT DEFAULT (datetime('now')),
+  reviewed_by INTEGER,
+  reviewed_at TEXT DEFAULT '',
+  FOREIGN KEY (user_id) REFERENCES users(id),
+  FOREIGN KEY (restaurant_id) REFERENCES restaurants(id) ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS admin_logs (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  admin_id INTEGER,
+  action TEXT NOT NULL,
   target_type TEXT DEFAULT '',
   target_id INTEGER,
-  message TEXT DEFAULT '',
-  status TEXT DEFAULT 'open',
-  created_at TEXT DEFAULT (datetime('now'))
+  details TEXT DEFAULT '',
+  created_at TEXT DEFAULT (datetime('now')),
+  FOREIGN KEY (admin_id) REFERENCES users(id)
 );
+
+CREATE TABLE IF NOT EXISTS notifications (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_id INTEGER NOT NULL,
+  title TEXT NOT NULL,
+  body TEXT DEFAULT '',
+  is_read INTEGER DEFAULT 0,
+  created_at TEXT DEFAULT (datetime('now')),
+  FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS password_reset_requests (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_id INTEGER NOT NULL,
+  email TEXT DEFAULT '',
+  status TEXT DEFAULT 'pending',
+  created_at TEXT DEFAULT (datetime('now')),
+  resolved_at TEXT DEFAULT '',
+  FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS app_meta (
+  key TEXT PRIMARY KEY,
+  value TEXT DEFAULT ''
+);
+
+CREATE TABLE IF NOT EXISTS food_journeys (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_id INTEGER NOT NULL,
+  restaurant_id INTEGER NOT NULL,
+  menu_id INTEGER,
+  menu_name TEXT NOT NULL DEFAULT '',
+  province TEXT NOT NULL DEFAULT '',
+  feeling TEXT NOT NULL DEFAULT '',
+  note TEXT DEFAULT '',
+  image TEXT DEFAULT '',
+  created_at TEXT DEFAULT (datetime('now')),
+  FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+  FOREIGN KEY (restaurant_id) REFERENCES restaurants(id) ON DELETE CASCADE,
+  FOREIGN KEY (menu_id) REFERENCES menus(id) ON DELETE SET NULL
+);
+
+CREATE TABLE IF NOT EXISTS passport_stamps (
+  user_id INTEGER NOT NULL,
+  province TEXT NOT NULL,
+  restaurant_id INTEGER,
+  created_at TEXT DEFAULT (datetime('now')),
+  PRIMARY KEY (user_id, province),
+  FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+  FOREIGN KEY (restaurant_id) REFERENCES restaurants(id) ON DELETE SET NULL
+);
+
+CREATE TABLE IF NOT EXISTS quiz_results (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_id INTEGER NOT NULL,
+  answers TEXT DEFAULT '[]',
+  personality TEXT NOT NULL,
+  created_at TEXT DEFAULT (datetime('now')),
+  FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS user_badges (
+  user_id INTEGER NOT NULL,
+  mission_key TEXT NOT NULL,
+  badge_name TEXT DEFAULT '',
+  earned_at TEXT DEFAULT (datetime('now')),
+  PRIMARY KEY (user_id, mission_key),
+  FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+);
+
+CREATE INDEX IF NOT EXISTS idx_journeys_user ON food_journeys(user_id);
+CREATE INDEX IF NOT EXISTS idx_journeys_restaurant ON food_journeys(restaurant_id);
+CREATE INDEX IF NOT EXISTS idx_passport_user ON passport_stamps(user_id);
+CREATE INDEX IF NOT EXISTS idx_quiz_user ON quiz_results(user_id);
+CREATE INDEX IF NOT EXISTS idx_badges_user ON user_badges(user_id);
+
+CREATE INDEX IF NOT EXISTS idx_restaurants_province ON restaurants(province);
+CREATE INDEX IF NOT EXISTS idx_restaurants_approved ON restaurants(approved);
+CREATE INDEX IF NOT EXISTS idx_restaurants_name ON restaurants(name);
+CREATE INDEX IF NOT EXISTS idx_restaurants_owner ON restaurants(owner_id);
+CREATE INDEX IF NOT EXISTS idx_restaurant_categories_slug ON restaurant_categories(slug);
+CREATE INDEX IF NOT EXISTS idx_menus_restaurant ON menus(restaurant_id);
+CREATE INDEX IF NOT EXISTS idx_menus_name ON menus(name);
+CREATE INDEX IF NOT EXISTS idx_certs_status ON halal_certifications(status);
+CREATE INDEX IF NOT EXISTS idx_reviews_restaurant ON reviews(restaurant_id);
+CREATE INDEX IF NOT EXISTS idx_favorites_user ON favorites(user_id);
+CREATE INDEX IF NOT EXISTS idx_reports_status ON restaurant_reports(status);
+CREATE INDEX IF NOT EXISTS idx_notifications_user ON notifications(user_id, is_read);

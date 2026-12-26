@@ -4,382 +4,98 @@ import { httpServerHandler } from "cloudflare:node";
 import { env } from "cloudflare:workers";
 
 const app = express();
-app.use(express.json());
+app.use(express.json({ limit: "6mb" }));
 
-const DEMO_FOODS = [
-  { slug: "salad", name: "สลัดผักสดรวมมิตร", name_en: "Fresh Garden Salad", category: "salad", img: "https://images.unsplash.com/photo-1505253716362-afaea1d3d1af?q=80&w=800&auto=format&fit=crop", cal: 120, sugar: 5, fat: 6, protein: 4, cost: 45, ingredients: ["ผักสลัดรวม 2 ถ้วย", "มะเขือเทศ 1 ลูก", "แตงกวา 1 ผล", "แครอท 1 ราก", "น้ำมันมะกอก 2 ช้อนโต๊ะ", "น้ำมะนาว 1 ช้อนโต๊ะ", "งาขาว 1 ช้อนชา"], allergens: ["งา"], healthy: 1, veg: 1 },
-  { slug: "chicken-salad", name: "สลัดอกไก่นึ่งไข่ต้ม", name_en: "Steamed Chicken Salad", category: "salad", img: "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?q=80&w=800&auto=format&fit=crop", cal: 320, sugar: 4, fat: 12, protein: 28, cost: 70, ingredients: ["อกไก่ฮาลาล 200 กรัม", "ผักสลัดรวม 2 ถ้วย", "ไข่ไก่ 1 ฟอง", "น้ำสลัดงา 3 ช้อนโต๊ะ", "พริกไทยดำเล็กน้อย"], allergens: ["ไข่", "งา"], healthy: 1, veg: 0 },
-  { slug: "salmon", name: "แซลมอนย่างสมุนไพร", name_en: "Herb Grilled Salmon", category: "main", img: "https://images.unsplash.com/photo-1467003909585-2f8a72700288?q=80&w=800&auto=format&fit=crop", cal: 420, sugar: 2, fat: 22, protein: 34, cost: 150, ingredients: ["แซลมอน 1 ชิ้น (180 กรัม)", "มะนาว 1/2 ลูก", "โหระพาและต้นหอมสด", "เกลือและพริกไทย", "ผักย่างรวม 1 ถ้วย"], allergens: ["อาหารทะเล"], healthy: 1, veg: 0 },
-  { slug: "skewers", name: "เนื้อย่างเสียบไม้พริกไทยดำ", name_en: "Black Pepper Beef Skewers", category: "main", img: "https://images.unsplash.com/photo-1555939594-58d7cb561ad1?q=80&w=800&auto=format&fit=crop", cal: 380, sugar: 6, fat: 18, protein: 32, cost: 95, ingredients: ["เนื้อวัวฮาลาล 300 กรัม", "พริกไทยดำบด 1 ช้อนโต๊ะ", "พริกหวาน 1 ผล", "หัวหอม 1 หัว", "น้ำมันมะกอก 2 ช้อนโต๊ะ"], allergens: [], healthy: 0, veg: 0 },
-  { slug: "pasta", name: "พาสต้าโฮลวีตซอสมะเขือเทศ", name_en: "Whole Wheat Tomato Pasta", category: "main", img: "https://images.unsplash.com/photo-1473093295043-cdd812d0e601?q=80&w=800&auto=format&fit=crop", cal: 410, sugar: 8, fat: 9, protein: 15, cost: 55, ingredients: ["พาสต้าโฮลวีต 100 กรัม", "มะเขือเทศ 4 ลูก", "กระเทียม 3 กลีบ", "น้ำมันมะกอก 1 ช้อนโต๊ะ", "ใบโหระพาสด"], allergens: ["ข้าวสาลี/แป้งข้าวสาลี"], healthy: 1, veg: 1 },
-  { slug: "bowl", name: "ชามผักอบข้าวกล้อง", name_en: "Warm Veggie & Brown Rice Bowl", category: "main", img: "https://images.unsplash.com/photo-1540189549336-e6e99c3679fe?q=80&w=800&auto=format&fit=crop", cal: 350, sugar: 7, fat: 8, protein: 9, cost: 40, ingredients: ["ข้าวกล้อง 1 ถ้วย", "บรอกโคลี 1 ถ้วย", "แครอท 1 ราก", "ฟักทอง 1 ชิ้น", "ซอสงา 2 ช้อนโต๊ะ", "งาขาวโรยหน้า"], allergens: ["งา", "ถั่วเหลือง"], healthy: 1, veg: 1 },
-  { slug: "parfait", name: "โยเกิร์ตกรีกผลไม้เบอร์รี่", name_en: "Greek Yogurt Berry Parfait", category: "snack", img: "https://images.unsplash.com/photo-1488477181946-6428a0291777?q=80&w=800&auto=format&fit=crop", cal: 180, sugar: 14, fat: 4, protein: 12, cost: 35, ingredients: ["โยเกิร์ตกรีก 1 ถ้วย", "ผลเบอร์รี่รวม 1/2 ถ้วย", "กราโนลาโฮลวีต 3 ช้อนโต๊ะ", "น้ำผึ้ง 1 ช้อนชา"], allergens: ["นม"], healthy: 1, veg: 1 },
-  { slug: "smoothie-bowl", name: "สมูทตี้โบว์ลเบอร์รี่", name_en: "Berry Smoothie Bowl", category: "snack", img: "https://images.unsplash.com/photo-1511690656952-34342bb7c2f2?q=80&w=800&auto=format&fit=crop", cal: 240, sugar: 20, fat: 5, protein: 6, cost: 45, ingredients: ["กล้วยสุก 1 ผล", "ผลเบอร์รี่แช่แข็ง 1 ถ้วย", "นมจืดหรือนมถั่วเหลือง 1/2 ถ้วย", "เมล็ดเชีย 1 ช้อนโต๊ะ", "กราโนลาโรยหน้า"], allergens: ["นม", "ถั่วเหลือง"], healthy: 1, veg: 1 },
-  { slug: "avocado-toast", name: "ขนมปังโฮลวีตอะโวคาโดไข่ต้ม", name_en: "Avocado Toast with Egg", category: "snack", img: "https://images.unsplash.com/photo-1525351484163-7529414344d8?q=80&w=800&auto=format&fit=crop", cal: 320, sugar: 3, fat: 16, protein: 14, cost: 50, ingredients: ["ขนมปังโฮลวีต 2 แผ่น", "อะโวคาโด 1/2 ลูก", "ไข่ต้ม 1 ฟอง", "มะนาว 1/4 ลูก"], allergens: ["ข้าวสาลี/แป้งข้าวสาลี", "ไข่"], healthy: 1, veg: 1 },
-  { slug: "veg-soup", name: "ซุปผักรวมมิตร", name_en: "Mixed Vegetable Soup", category: "soup", img: "https://images.unsplash.com/photo-1547592166-23ac45744acd?q=80&w=800&auto=format&fit=crop", cal: 150, sugar: 6, fat: 4, protein: 4, cost: 35, ingredients: ["แครอท 1 ราก", "มันฝรั่งเล็ก 1 หัว", "บรอกโคลี 1 ถ้วย", "หัวหอม 1/2 หัว", "น้ำซุปผัก 3 ถ้วย"], allergens: [], healthy: 1, veg: 1 },
-  { slug: "oatmeal", name: "โอ๊ตมีลผลไม้", name_en: "Fruit Oatmeal Bowl", category: "snack", img: "https://images.unsplash.com/photo-1517673400267-0251440c45dc?q=80&w=800&auto=format&fit=crop", cal: 280, sugar: 12, fat: 6, protein: 9, cost: 30, ingredients: ["โอ๊ต 1/2 ถ้วย", "นมจืด 1 ถ้วย", "กล้วย 1/2 ผล", "ผลไม้รวมสับ 1/2 ถ้วย", "งาขาว 1 ช้อนชา"], allergens: ["นม", "ข้าวสาลี/แป้งข้าวสาลี"], healthy: 1, veg: 1 },
-  { slug: "fruit-salad", name: "สลัดผลไม้รวม", name_en: "Mixed Fruit Salad", category: "snack", img: "https://images.unsplash.com/photo-1490474418585-ba9bad8fd0ea?q=80&w=800&auto=format&fit=crop", cal: 130, sugar: 18, fat: 1, protein: 2, cost: 40, ingredients: ["แตงโม 1 ชิ้น", "สับปะรด 1/2 ถ้วย", "องุ่น 1/2 ถ้วย", "แอปเปิล 1/2 ลูก", "มะละกอสุก 1/2 ถ้วย", "น้ำมะนาว 2 ช้อนโต๊ะ"], allergens: [], healthy: 1, veg: 1 },
-  { slug: "padthai", name: "ผัดไทยกุ้ง", name_en: "Pad Thai with Shrimp", category: "rice-noodle", img: "https://images.unsplash.com/photo-1559314809-0d155014e29e?q=80&w=800&auto=format&fit=crop", cal: 450, sugar: 12, fat: 14, protein: 22, cost: 50, ingredients: ["เส้นผัดไทย 150 กรัม", "กุ้ง 5 ตัว", "ไข่ไก่ 1 ฟอง", "ถั่วงอกและกุยช่าย 1 ถ้วย", "ถั่วลิสงบด 2 ช้อนโต๊ะ", "น้ำมะขามเปียก"], allergens: ["อาหารทะเล", "ถั่วลิสง", "ไข่"], healthy: 0, veg: 0 },
-  { slug: "noodle-soup", name: "ก๋วยเตี๋ยวน้ำตกไก่", name_en: "Thai Chicken Noodle Soup", category: "rice-noodle", img: "https://images.unsplash.com/photo-1569718212165-3a8278d5f624?q=80&w=800&auto=format&fit=crop", cal: 380, sugar: 5, fat: 8, protein: 24, cost: 40, ingredients: ["เส้นก๋วยเตี๋ยว 150 กรัม", "ไก่ตุ๋นหั่น 100 กรัม", "น้ำซุปไก่ 2 ถ้วย", "ต้นหอมและผักชี", "ผักลวก เช่น คะน้า"], allergens: ["ถั่วเหลือง"], healthy: 1, veg: 0 },
-  { slug: "friedrice", name: "ข้าวผัดไข่", name_en: "Egg Fried Rice", category: "rice-noodle", img: "https://images.unsplash.com/photo-1563379091339-03b21ab4a4f8?q=80&w=800&auto=format&fit=crop", cal: 400, sugar: 3, fat: 12, protein: 12, cost: 30, ingredients: ["ข้าวสวย 1 ถ้วย", "ไข่ไก่ 1 ฟอง", "แครอทและหัวหอมสับ", "ต้นหอมหั่นท่อน", "น้ำมันพืช 1 ช้อนโต๊ะ", "ซีอิ๊วขาว"], allergens: ["ไข่", "ถั่วเหลือง"], healthy: 0, veg: 1 },
-  { slug: "tomkha", name: "ต้มข่าไก่", name_en: "Chicken Coconut Soup", category: "soup", img: "https://images.unsplash.com/photo-1547496502-affa22d38842?q=80&w=800&auto=format&fit=crop", cal: 320, sugar: 6, fat: 14, protein: 24, cost: 45, ingredients: ["อกไก่หั่น 150 กรัม", "กะทิ 1 ถ้วย", "ข่า ตะไคร้ ใบมะกรูด", "เห็ดฟาง 1 ถ้วย", "น้ำซุปไก่ 1 ถ้วย"], allergens: [], healthy: 0, veg: 0 },
-  { slug: "chickenrice", name: "ข้าวมันไก่", name_en: "Steamed Chicken Rice", category: "rice-noodle", img: "https://images.unsplash.com/photo-1604908176997-125f25cc6f3d?q=80&w=800&auto=format&fit=crop", cal: 520, sugar: 2, fat: 16, protein: 32, cost: 45, ingredients: ["อกไก่ฮาลาล 200 กรัม", "ข้าวสวย 1 ถ้วย", "น้ำซุปไก่ 1.5 ถ้วย", "ขิงและต้นหอม", "ซอสถั่วเหลืองและน้ำมะนาว"], allergens: ["ถั่วเหลือง"], healthy: 1, veg: 0 },
-  { slug: "somtam", name: "ส้มตำมะละกอ", name_en: "Green Papaya Salad", category: "salad", img: "https://images.unsplash.com/photo-1552611052-33e04de081de?q=80&w=800&auto=format&fit=crop", cal: 150, sugar: 8, fat: 2, protein: 3, cost: 25, ingredients: ["มะละกอดองหั่นฝอย 2 ถ้วย", "มะเขือเทศเชอรี่ 5 ลูก", "ถั่วลิสง 2 ช้อนโต๊ะ", "พริกขี้หนูและกระเทียม", "น้ำมะนาว 2 ช้อนโต๊ะ"], allergens: ["ถั่วลิสง"], healthy: 1, veg: 1 },
-  { slug: "greencurry", name: "แกงเขียวหวานไก่", name_en: "Green Curry with Chicken", category: "main", img: "https://images.unsplash.com/photo-1585937421612-70a008356fbe?q=80&w=800&auto=format&fit=crop", cal: 400, sugar: 5, fat: 18, protein: 28, cost: 55, ingredients: ["อกไก่หั่น 150 กรัม", "พริกแกงเขียวหวาน 2 ช้อนโต๊ะ", "กะทิ 1 ถ้วย", "มะเขือเทศเชอรี่และพริกหวาน", "ใบโหระพา"], allergens: [], healthy: 0, veg: 0 },
-  { slug: "thai-tea", name: "ชาเย็นไทย", name_en: "Thai Iced Tea", category: "drink", img: "https://images.unsplash.com/photo-1556679343-c7306c1976bc?q=80&w=800&auto=format&fit=crop", cal: 120, sugar: 15, fat: 3, protein: 2, cost: 15, ingredients: ["ใบชาไทย 2 ช้อนโต๊ะ", "น้ำเดือด 1 ถ้วย", "นมข้นจืด 2 ช้อนโต๊ะ", "น้ำตาลน้อยเท่าที่จำเป็น", "น้ำแข็ง"], allergens: ["นม"], healthy: 0, veg: 1 },
-  { slug: "matcha-latte", name: "ชาเขียวมัทฉะลาเต้", name_en: "Matcha Green Tea Latte", category: "drink", img: "https://images.unsplash.com/photo-1515823064-d6e0c04616a7?q=80&w=800&auto=format&fit=crop", cal: 150, sugar: 12, fat: 4, protein: 5, cost: 35, ingredients: ["ผงมัทฉะ 1 ช้อนชา", "นมจืดหรือนมถั่วเหลือง 1 ถ้วย", "น้ำร้อน 2 ช้อนโต๊ะ", "น้ำผึ้ง 1 ช้อนชา"], allergens: ["นม", "ถั่วเหลือง"], healthy: 0, veg: 1 },
-  { slug: "fruit-smoothie", name: "สมูทตี้ผลไม้สด", name_en: "Fresh Fruit Smoothie", category: "drink", img: "https://images.unsplash.com/photo-1553530666-ba11a7da3888?q=80&w=800&auto=format&fit=crop", cal: 200, sugar: 25, fat: 2, protein: 4, cost: 30, ingredients: ["สตรอเบอร์รี่ 1/2 ถ้วย", "กล้วยสุก 1/2 ผล", "น้ำส้มคั้น 1/2 ลูก", "นมจืดหรือโยเกิร์ต 1/2 ถ้วย"], allergens: ["นม"], healthy: 0, veg: 1 },
-  { slug: "orange-juice", name: "น้ำส้มคั้นสด", name_en: "Fresh Orange Juice", category: "drink", img: "https://images.unsplash.com/photo-1613478223719-2ab802602423?q=80&w=800&auto=format&fit=crop", cal: 110, sugar: 20, fat: 0, protein: 1, cost: 20, ingredients: ["ส้มสด 3 ลูก", "น้ำเย็นเล็กน้อย", "เกลือปลายมีด"], allergens: [], healthy: 0, veg: 1 },
+const PROVINCES = ["กรุงเทพมหานคร","กระบี่","กาญจนบุรี","กาฬสินธุ์","กำแพงเพชร","ขอนแก่น","จันทบุรี","ฉะเชิงเทรา","ชลบุรี","ชัยนาท","ชัยภูมิ","ชุมพร","เชียงราย","เชียงใหม่","ตรัง","ตราด","ตาก","นครนายก","นครปฐม","นครพนม","นครราชสีมา","นครศรีธรรมราช","นครสวรรค์","นนทบุรี","นราธิวาส","น่าน","บึงกาฬ","บุรีรัมย์","ปทุมธานี","ประจวบคีรีขันธ์","ปราจีนบุรี","ปัตตานี","พระนครศรีอยุธยา","พะเยา","พังงา","พัทลุง","พิจิตร","พิษณุโลก","เพชรบุรี","เพชรบูรณ์","แพร่","ภูเก็ต","มหาสารคาม","มุกดาหาร","แม่ฮ่องสอน","ยโสธร","ยะลา","ระยอง","ร้อยเอ็ด","ระนอง","ราชบุรี","ลพบุรี","ลำปาง","ลำพูน","เลย","ศรีสะเกษ","สกลนคร","สงขลา","สตูล","สมุทรปราการ","สมุทรสงคราม","สมุทรสาคร","สระแก้ว","สระบุรี","สิงห์บุรี","สุโขทัย","สุพรรณบุรี","สุราษฎร์ธานี","สุรินทร์","หนองคาย","หนองบัวลำภู","อ่างทอง","อำนาจเจริญ","อุดรธานี","อุตรดิตถ์","อุทัยธานี","อุบลราชธานี"];
+
+const RESTAURANT_CATEGORIES = [
+  ["thai", "อาหารไทย", "เมนูไทยยอดนิยม"],
+  ["snack", "อาหารว่าง", "ของว่างและอาหารเบา ๆ"],
+  ["southern", "อาหารใต้", "รสจัดจ้านแบบปักษ์ใต้"],
+  ["isan", "อาหารอีสาน", "เมนูอีสานรสแซ่บ"],
+  ["northern", "อาหารเหนือ", "เมนูเหนือรสกลมกล่อม"],
+  ["korean", "อาหารเกาหลี", "เมนูเกาหลี"],
+  ["japanese", "อาหารญี่ปุ่น", "เมนูญี่ปุ่น"],
+  ["chinese", "อาหารจีน", "เมนูจีน"],
+  ["seafood", "อาหารทะเล", "เมนูจากทะเล"],
+  ["coffee", "ร้านกาแฟ", "กาแฟและเครื่องดื่ม"],
+  ["cafe", "คาเฟ่", "คาเฟ่และของหวาน"],
+  ["dessert", "ของหวาน", "ขนมไทยและขนมหวาน"],
+  ["seaside", "อาหารริมทะเล", "อาหารริมทะเลและร้านท้องถิ่น"],
 ];
 
-const FOOD_COVERAGE_TARGET = 60;
-
-const CATEGORY_EN = { main: "Main Dish", "rice-noodle": "Rice & Noodle", salad: "Salad", soup: "Soup", snack: "Snack", drink: "Drink" };
-
-const FOOD_GEN = {
-  main: {
-    prefixes: ["แกงเขียวหวาน", "แกงมัสมั่น", "แกงพะแนง", "ผัดกะเพรา", "ผัดพริกเผา", "ผัดขี้เมา", "ผัดเปรี้ยวหวาน", "ทอดกระเทียมพริกไทย", "ผัดผงกะหรี่", "ต้มกะทิ", "ผัดคะน้า", "ผัดบล็อกโคลี", "ผัดเผ็ด"],
-    variants: ["ไก่", "เนื้อ", "ปลา", "กุ้ง", "เต้าหู้"],
-    protein: true,
-    cal: 380,
-    sugar: 4,
-    fat: 14,
-    baseProtein: 0,
-    cost: 50,
-  },
-  "rice-noodle": {
-    prefixes: ["ข้าวผัด", "ข้าวมัน", "ข้าวหมก", "ข้าวซอย", "ก๋วยเตี๋ยวน้ำใส", "ก๋วยเตี๋ยวต้มยำ", "ก๋วยเตี๋ยวแห้ง", "บะหมี่น้ำ", "ราดหน้า", "ผัดซีอิ๊ว", "ข้าวคลุกกะปิ", "ข้าวหน้า", "หมี่ผัด"],
-    variants: ["ไก่", "เนื้อ", "ปลา", "กุ้ง", "เต้าหู้"],
-    protein: true,
-    cal: 400,
-    sugar: 4,
-    fat: 11,
-    baseProtein: 0,
-    cost: 45,
-  },
-  salad: {
-    prefixes: ["ยำวุ้นเส้น", "ยำเนื้อย่าง", "ยำไก่ฉีก", "ยำปลากระป๋อง", "ยำรวมมิตร", "ยำมะม่วง", "ยำถั่วพู", "ยำหัวปลี", "ลาบ", "น้ำตก", "พล่า", "สลัดผัก", "ยำตะไคร้"],
-    variants: ["ไก่", "เนื้อ", "ปลา", "กุ้ง", "เต้าหู้"],
-    protein: true,
-    cal: 180,
-    sugar: 7,
-    fat: 6,
-    baseProtein: 0,
-    cost: 45,
-  },
-  soup: {
-    prefixes: ["ต้มยำ", "ต้มข่า", "ต้มโคล้ง", "ต้มจืด", "แกงจืด", "ซุปฟักทอง", "ซุปเห็ด", "ซุปมะเขือเทศ", "ซุปข้าวโพด", "แกงเลียง", "แกงป่า", "แกงส้ม", "ต้มแซ่บ"],
-    variants: ["ไก่", "เนื้อ", "ปลา", "กุ้ง", "เต้าหู้"],
-    protein: true,
-    cal: 220,
-    sugar: 5,
-    fat: 8,
-    baseProtein: 0,
-    cost: 45,
-  },
-  snack: {
-    prefixes: ["โยเกิร์ตกรีก", "สมูทตี้โบว์ล", "โอ๊ตมีล", "มูสลี่", "พุดดิ้งชียา", "แพนเค้กข้าวโอ๊ต", "วาฟเฟิลโฮลวีต", "ขนมปังโฮลวีต", "ครัวซองต์โฮลวีต", "ข้าวเหนียวดำ", "กล้วยบวชชี", "ข้าวต้มมัด", "ขนมปังผลไม้แห้ง"],
-    variants: ["กล้วยหอม", "มะม่วง", "สตรอเบอร์รี่", "น้ำผึ้ง", "อัลมอนด์"],
-    protein: false,
-    cal: 210,
-    sugar: 12,
-    fat: 5,
-    baseProtein: 7,
-    cost: 35,
-  },
-  drink: {
-    prefixes: ["ชาไทย", "ชาเขียว", "ชามะนาว", "ชาดำ", "กาแฟ", "ลาเต้", "คาปูชิโน่", "มอคค่า", "โกโก้", "นมสด", "น้ำส้ม", "น้ำมะนาว", "น้ำแตงโม"],
-    variants: ["เย็น", "ปั่น", "หวานน้อย", "สูตรคลีน", "ไม่ใส่น้ำตาล"],
-    protein: false,
-    cal: 130,
-    sugar: 10,
-    fat: 3,
-    baseProtein: 3,
-    cost: 25,
-  },
-};
-
-function escapeXml(s) {
-  return String(s === null || s === undefined ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&apos;" }[c]));
-}
-
-function foodImageSvg(food) {
-  const category = food.category || "main";
-  const name = food.name || "เมนูอาหาร";
-  let seed = 0;
-  for (const ch of String(food.slug || name)) seed = (seed * 31 + ch.codePointAt(0)) >>> 0;
-  const rnd = () => {
-    seed = (seed * 1664525 + 1013904223) >>> 0;
-    return seed / 4294967296;
-  };
-  const baseHue = { main: 24, "rice-noodle": 42, salad: 125, soup: 172, snack: 335, drink: 200 }[category];
-  const hue = (((baseHue === undefined ? 24 : baseHue) + Math.round(rnd() * 28 - 14)) % 360 + 360) % 360;
-  const bg1 = `hsl(${hue}, 82%, 92%)`;
-  const bg2 = `hsl(${hue}, 62%, 76%)`;
-  const accent = `hsl(${hue}, 55%, 25%)`;
-  const food1 = `hsl(${hue}, 68%, 48%)`;
-  const food2 = `hsl(${(hue + 330) % 360}, 62%, 58%)`;
-  const ink = "#1B4332";
-  const deco1x = 80 + Math.round(rnd() * 90);
-  const deco1y = 70 + Math.round(rnd() * 50);
-  const deco2x = 700 - Math.round(rnd() * 90);
-  const deco2y = 80 + Math.round(rnd() * 50);
-  const sparkle1x = 120 + Math.round(rnd() * 60);
-  const sparkle1y = 160 + Math.round(rnd() * 60);
-  const sparkle2x = 680 - Math.round(rnd() * 60);
-  const sparkle2y = 170 + Math.round(rnd() * 60);
-  const steam = [325, 400, 475]
-    .map((x) => `<path d="M${x + Math.round(rnd() * 14 - 7)} 182 q-18 -34 0 -66" stroke="${ink}" stroke-width="16" fill="none" stroke-linecap="round" opacity="0.18"/><path d="M${x + Math.round(rnd() * 14 - 7)} 182 q-18 -34 0 -66" stroke="#ffffff" stroke-width="9" fill="none" stroke-linecap="round"/>`)
-    .join("");
-  const face = (cx, cy, s) =>
-    `<circle cx="${cx - 26 * s}" cy="${cy}" r="${8 * s}" fill="${ink}"/><circle cx="${cx + 26 * s}" cy="${cy}" r="${8 * s}" fill="${ink}"/>` +
-    `<path d="M${cx - 22 * s} ${cy + 18 * s} Q${cx} ${cy + 38 * s} ${cx + 22 * s} ${cy + 18 * s}" stroke="${ink}" stroke-width="${7 * s}" fill="none" stroke-linecap="round"/>` +
-    `<circle cx="${cx - 46 * s}" cy="${cy + 15 * s}" r="${9 * s}" fill="#FF9B9B" opacity="0.75"/><circle cx="${cx + 46 * s}" cy="${cy + 15 * s}" r="${9 * s}" fill="#FF9B9B" opacity="0.75"/>`;
-  const bowl =
-    `<ellipse cx="400" cy="392" rx="200" ry="26" fill="#122E25" opacity="0.12"/>` +
-    `<path d="M196 246 Q204 400 400 400 Q596 400 604 246 Z" fill="#ffffff" stroke="${ink}" stroke-width="9" stroke-linejoin="round"/>` +
-    `<ellipse cx="400" cy="246" rx="206" ry="60" fill="#fffaf2" stroke="${ink}" stroke-width="9"/>`;
-  let art = "";
-  if (category === "drink") {
-    const bubbles = [0, 1, 2, 3, 4]
-      .map(() => `<circle cx="${350 + Math.round(rnd() * 100)}" cy="${290 + Math.round(rnd() * 90)}" r="${5 + Math.round(rnd() * 8)}" fill="#ffffff" opacity="0.6"/>`)
-      .join("");
-    art =
-      `<ellipse cx="400" cy="420" rx="140" ry="22" fill="#122E25" opacity="0.12"/>` +
-      `<path d="M318 170 L482 170 L458 400 Q455 420 436 420 L364 420 Q345 420 342 400 Z" fill="#ffffff" stroke="${ink}" stroke-width="9" stroke-linejoin="round"/>` +
-      `<path d="M330 264 L470 264 L451 394 Q449 408 434 408 L366 408 Q351 408 349 394 Z" fill="${food1}" opacity="0.92"/>` +
-      `<line x1="450" y1="74" x2="420" y2="236" stroke="${ink}" stroke-width="20" stroke-linecap="round"/>` +
-      `<line x1="450" y1="74" x2="420" y2="236" stroke="${food2}" stroke-width="11" stroke-linecap="round"/>` +
-      `<rect x="304" y="154" width="192" height="20" rx="10" fill="#ffffff" stroke="${ink}" stroke-width="9"/>` +
-      bubbles +
-      face(400, 222, 0.85);
-  } else if (category === "snack") {
-    const toppings = [0, 1, 2, 3, 4]
-      .map(() => `<circle cx="${335 + Math.round(rnd() * 130)}" cy="${182 + Math.round(rnd() * 16)}" r="${14 + Math.round(rnd() * 10)}" fill="${rnd() > 0.5 ? food2 : food1}" stroke="${ink}" stroke-width="5"/>`)
-      .join("");
-    art =
-      `<ellipse cx="400" cy="374" rx="215" ry="34" fill="#122E25" opacity="0.12"/>` +
-      `<ellipse cx="400" cy="342" rx="208" ry="64" fill="#ffffff" stroke="${ink}" stroke-width="9"/>` +
-      `<ellipse cx="400" cy="338" rx="172" ry="46" fill="#FFF7EC" stroke="${ink}" stroke-width="6"/>` +
-      `<path d="M325 190 L475 190 L447 330 Q400 356 353 330 Z" fill="#ffffff" stroke="${ink}" stroke-width="9" stroke-linejoin="round"/>` +
-      `<path d="M334 226 L466 226 L458 264 L342 264 Z" fill="${food2}" opacity="0.92" stroke="${ink}" stroke-width="5"/>` +
-      `<path d="M342 264 L458 264 L449 308 L351 308 Z" fill="${food1}" opacity="0.92" stroke="${ink}" stroke-width="5"/>` +
-      `<rect x="320" y="180" width="160" height="18" rx="9" fill="#ffffff" stroke="${ink}" stroke-width="7"/>` +
-      toppings;
-  } else {
-    let filling = "";
-    if (category === "salad") {
-      const leaves = [0, 1, 2, 3, 4, 5]
-        .map((i) => `<ellipse cx="${300 + Math.round(rnd() * 200)}" cy="${232 + Math.round(rnd() * 22)}" rx="${30 + Math.round(rnd() * 16)}" ry="${16 + Math.round(rnd() * 10)}" fill="${i % 3 === 0 ? food2 : i % 2 ? food1 : "#8FCB7A"}" stroke="${ink}" stroke-width="5"/>`)
-        .join("");
-      filling = `<ellipse cx="400" cy="246" rx="164" ry="42" fill="#E6F2DF"/>` + leaves;
-    } else if (category === "rice-noodle") {
-      const noodles = [0, 1, 2]
-        .map((i) => `<path d="M246 ${230 + i * 18} C316 ${196 + i * 16} 372 ${286 + i * 8} 442 ${242 + i * 14} S538 ${218 + i * 14} 558 ${256 + i * 12}" stroke="${ink}" stroke-width="19" fill="none" stroke-linecap="round" opacity="0.35"/><path d="M246 ${230 + i * 18} C316 ${196 + i * 16} 372 ${286 + i * 8} 442 ${242 + i * 14} S538 ${218 + i * 14} 558 ${256 + i * 12}" stroke="#FFF1C9" stroke-width="12" fill="none" stroke-linecap="round"/>`)
-        .join("");
-      filling =
-        `<ellipse cx="400" cy="246" rx="164" ry="42" fill="${food1}" opacity="0.85"/>` +
-        noodles +
-        `<line x1="542" y1="112" x2="592" y2="252" stroke="${ink}" stroke-width="15" stroke-linecap="round"/>` +
-        `<line x1="574" y1="104" x2="624" y2="244" stroke="${ink}" stroke-width="15" stroke-linecap="round"/>` +
-        `<circle cx="336" cy="236" r="20" fill="${food2}" stroke="${ink}" stroke-width="5"/><circle cx="472" cy="252" r="16" fill="#FFF4D6" stroke="${ink}" stroke-width="5"/>`;
-    } else if (category === "soup") {
-      const bits = [0, 1, 2, 3]
-        .map((i) => `<ellipse cx="${320 + Math.round(rnd() * 160)}" cy="${232 + Math.round(rnd() * 18)}" rx="${16 + Math.round(rnd() * 12)}" ry="${10 + Math.round(rnd() * 8)}" fill="${i % 2 ? food2 : "#FFF2CF"}" stroke="${ink}" stroke-width="5"/>`)
-        .join("");
-      filling = `<ellipse cx="400" cy="246" rx="164" ry="42" fill="${food1}"/>` + bits;
-    } else {
-      const chunks = [0, 1, 2, 3, 4]
-        .map((i) => `<ellipse cx="${312 + Math.round(rnd() * 176)}" cy="${232 + Math.round(rnd() * 18)}" rx="${24 + Math.round(rnd() * 14)}" ry="${13 + Math.round(rnd() * 8)}" fill="${i % 2 ? food2 : "#FFF4D6"}" stroke="${ink}" stroke-width="5"/>`)
-        .join("");
-      filling = `<ellipse cx="400" cy="246" rx="164" ry="42" fill="${food1}"/>` + chunks;
-    }
-    art = bowl + filling + face(400, 330, 1) + (category === "salad" ? "" : steam);
-  }
-  const fontSize = name.length > 20 ? 34 : name.length > 16 ? 38 : 42;
-  return (
-    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600">` +
-    `<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${bg1}"/><stop offset="1" stop-color="${bg2}"/></linearGradient></defs>` +
-    `<rect width="800" height="600" fill="url(#bg)"/>` +
-    `<circle cx="${deco1x}" cy="${deco1y}" r="82" fill="#ffffff" opacity="0.28"/>` +
-    `<circle cx="${deco2x}" cy="${deco2y}" r="58" fill="#ffffff" opacity="0.24"/>` +
-    `<path d="M${sparkle1x} ${sparkle1y - 22} Q${sparkle1x + 4} ${sparkle1y - 4} ${sparkle1x + 22} ${sparkle1y} Q${sparkle1x + 4} ${sparkle1y + 4} ${sparkle1x} ${sparkle1y + 22} Q${sparkle1x - 4} ${sparkle1y + 4} ${sparkle1x - 22} ${sparkle1y} Q${sparkle1x - 4} ${sparkle1y - 4} ${sparkle1x} ${sparkle1y - 22} Z" fill="#ffffff" opacity="0.7"/>` +
-    `<path d="M${sparkle2x} ${sparkle2y - 16} Q${sparkle2x + 3} ${sparkle2y - 3} ${sparkle2x + 16} ${sparkle2y} Q${sparkle2x + 3} ${sparkle2y + 3} ${sparkle2x} ${sparkle2y + 16} Q${sparkle2x - 3} ${sparkle2y + 3} ${sparkle2x - 16} ${sparkle2y} Q${sparkle2x - 3} ${sparkle2y - 3} ${sparkle2x} ${sparkle2y - 16} Z" fill="#ffffff" opacity="0.6"/>` +
-    art +
-    `<rect x="48" y="448" width="704" height="116" rx="32" fill="#ffffff" stroke="${ink}" stroke-width="7" opacity="0.97"/>` +
-    `<text x="400" y="510" text-anchor="middle" font-family="Anuphan, 'Noto Sans Thai', Tahoma, sans-serif" font-size="${fontSize}" font-weight="700" fill="${accent}">${escapeXml(name)}</text>` +
-    `<text x="400" y="542" text-anchor="middle" font-family="Anuphan, 'Noto Sans Thai', Tahoma, sans-serif" font-size="17" font-weight="700" fill="${accent}" opacity="0.6">HALAL MEAL FOOD</text>` +
-    `</svg>`
-  );
-}
-
-function buildExtraFoods(category) {
-  const cfg = FOOD_GEN[category];
-  const items = [];
-  let n = 0;
-  for (const prefix of cfg.prefixes) {
-    for (let v = 0; v < cfg.variants.length; v++) {
-      n++;
-      const variant = cfg.variants[v];
-      const name = prefix + variant;
-      const slug = "gen-" + category + "-" + n;
-      const protein = cfg.protein ? [28, 30, 24, 26, 14][v % 5] : cfg.baseProtein + (n % 3) * 2;
-      let allergens = [];
-      if (cfg.protein) {
-        if (v === 2 || v === 3) allergens = ["อาหารทะเล"];
-        else if (v === 4) allergens = ["ถั่วเหลือง"];
-      } else {
-        if (/โยเกิร์ต|ลาเต้|คาปูชิโน่|มอคค่า|โกโก้|นมสด|ชาไทย|ชาเขียว|พุดดิ้ง/.test(prefix)) allergens.push("นม");
-        if (/โอ๊ต|มูสลี่|แพนเค้ก|วาฟเฟิล|ขนมปัง|ครัวซองต์/.test(prefix)) allergens.push("ข้าวสาลี/แป้งข้าวสาลี");
-      }
-      const healthy = category === "salad" || category === "soup" ? 1 : category === "snack" ? (n % 5 ? 1 : 0) : category === "drink" ? (n % 4 === 0 ? 1 : 0) : (n % 3 === 0 ? 1 : 0);
-      const veg = cfg.protein ? (v === 4 ? 1 : 0) : 1;
-      const ingredients = cfg.protein
-        ? [variant + " 150 กรัม", "ผักรวมตามฤดูกาล 1 ถ้วย", "เครื่องเทศและสมุนไพรไทย", "น้ำมันพืช 1 ช้อนโต๊ะ", "น้ำปรุงรสฮาลาล 2 ช้อนโต๊ะ"]
-        : [variant + " 1 ส่วน", "วัตถุดิบหลัก " + prefix, "ความหวานจากธรรมชาติ", "เกลือเล็กน้อย"];
-      items.push({
-        slug: slug,
-        name: name,
-        name_en: (CATEGORY_EN[category] || "Dish") + " " + n,
-        category: category,
-        img: "/api/food-image/" + slug,
-        cal: cfg.cal + (n % 7) * 15,
-        sugar: cfg.sugar + (n % 4),
-        fat: cfg.fat + (n % 4) * 2,
-        protein: protein,
-        cost: cfg.cost + [5, 15, 10, 15, 0][v % 5] + (n % 3) * 5,
-        ingredients: ingredients,
-        allergens: allergens,
-        healthy: healthy,
-        veg: veg,
-        is_demo: true,
-      });
-    }
-  }
-  return items;
-}
-
-const DEMO_RESTAURANTS = [
-  { name: "บ้านไร่ฮาลาล", province: "กรุงเทพมหานคร", district: "ลาดพร้าว", subdistrict: "จอมพล", lat: 13.806, lng: 100.573, types: ["halal"], hours: "09:00 - 20:00", phone: "081-111-2233", about: "อาหารไทยฮาลาลปรุงสดใหม่ เน้นผักสวนครัวปลอดสาร", cert: { status: "verified", cert_no: "DEMO-0001", issuer: "หน่วยงานตัวอย่าง (ข้อมูลสาธิต)", valid_from: "2026-01-01", valid_until: "2027-12-31", evidence: "สำเนาใบรับรอง (ข้อมูลสาธิต)" } },
-  { name: "ตะวันเขียว คาเฟ่สลัด", province: "เชียงใหม่", district: "เมือง", subdistrict: "สุเทวราช", lat: 18.788, lng: 98.985, types: ["healthy", "cafe"], hours: "08:00 - 18:00", phone: "082-234-4455", about: "สลัดและซุปโฮมเมด วัตถุดิบจากเกษตรกรท้องถิ่น", cert: { status: "unverified" } },
-  { name: "ครัวมุสลิมหาดใหญ่", province: "สงขลา", district: "หาดใหญ่", subdistrict: "คลองแห", lat: 7.02, lng: 100.474, types: ["halal"], hours: "10:00 - 21:00", phone: "083-345-5566", about: "ข้าวมันไก่และก๋วยเตี๋ยวฮาลาลต้นตำรับปักษ์ใต้", cert: { status: "verified", cert_no: "DEMO-0002", issuer: "หน่วยงานตัวอย่าง (ข้อมูลสาธิต)", valid_from: "2026-02-01", valid_until: "2027-06-30", evidence: "สำเนาใบรับรอง (ข้อมูลสาธิต)" } },
-  { name: "เรือนก๋วยเตี๋ยวฮาลาล", province: "ขอนแก่น", district: "เมือง", subdistrict: "ในเมือง", lat: 16.442, lng: 102.836, types: ["halal"], hours: "07:00 - 15:00", phone: "084-456-6677", about: "ก๋วยเตี๋ยวน้ำตกไก่น้ำซุปหวานกลมกล่อม", cert: { status: "pending" } },
-  { name: "กรีนเลิฟ คาเฟ่", province: "ภูเก็ต", district: "เมือง", subdistrict: "ป่าตอง", lat: 7.896, lng: 98.298, types: ["cafe", "healthy"], hours: "09:00 - 22:00", phone: "085-567-7788", about: "สมูทตี้โบว์ลและโยเกิร์ตกรีก รับชมวิวทะเล", cert: { status: "unverified" } },
-  { name: "ข้าวมันไก่ฮาลาลต้นตำรับ", province: "กรุงเทพมหานคร", district: "ห้วยขวาง", subdistrict: "บางกะปิ", lat: 13.738, lng: 100.568, types: ["halal"], hours: "06:00 - 20:00", phone: "086-678-8899", about: "ข้าวมันไก่รสดั้งเดิม เปิดมากว่า 30 ปี", cert: { status: "expired", cert_no: "DEMO-OLD-0009", issuer: "หน่วยงานตัวอย่าง (ข้อมูลสาธิต)", valid_from: "2025-01-01", valid_until: "2026-06-30", evidence: "ใบรับรองเดิมหมดอายุ (ข้อมูลสาธิต)" } },
-  { name: "เบอร์รี่ดี สลัดบาร์", province: "กรุงเทพมหานคร", district: "วัฒนา", subdistrict: "คลองตันเหนือ", lat: 13.732, lng: 100.561, types: ["healthy", "veg"], hours: "10:00 - 19:00", phone: "087-789-9900", about: "เลือกท็อปปิ้งสลัดได้เอง มีสลัดมังสวิรัติทุกวัน", cert: { status: "unverified" } },
-  { name: "บ้านผักสด มังสวิรัติ", province: "เชียงใหม่", district: "หางดง", subdistrict: "สันผีเสื้อ", lat: 18.701, lng: 98.935, types: ["veg"], hours: "09:00 - 17:00", phone: "088-890-0011", about: "อาหารมังสวิรัติปลอดเนื้อสัตว์ เมนูเจทุกวัน", cert: { status: "unverified" } },
-  { name: "นภา โยเกิร์ตคาเฟ่", province: "ขอนแก่น", district: "เมือง", subdistrict: "ศรีชุม", lat: 16.475, lng: 102.82, types: ["cafe"], hours: "10:00 - 20:00", phone: "089-901-1122", about: "โยเกิร์ตกรีกและโอ๊ตมีลโฮมเมดหลากเมนู", cert: { status: "unverified" } },
-  { name: "ตำมะละกอน้องใหม่", province: "สงขลา", district: "หาดใหญ่", subdistrict: "ทุ่งใหญ่", lat: 7.013, lng: 100.468, types: ["halal"], hours: "10:00 - 22:00", phone: "090-012-2233", about: "ส้มตำฮาลาลปรุงรสได้ตามสั่ง ปิ้งย่างเสิร์ฟร้อน", cert: { status: "verified", cert_no: "DEMO-0003", issuer: "หน่วยงานตัวอย่าง (ข้อมูลสาธิต)", valid_from: "2026-03-01", valid_until: "2027-08-31", evidence: "สำเนาใบรับรอง (ข้อมูลสาธิต)" } },
-  { name: "ครัวปักษ์ใต้ฮาลาล", province: "ภูเก็ต", district: "เมือง", subdistrict: "รัษฎาธิราช", lat: 7.884, lng: 98.387, types: ["halal"], hours: "10:30 - 21:30", phone: "091-123-3344", about: "แกงเขียวหวานและอาหารปักษ์ใต้รสจัดจ้าน", cert: { status: "verified", cert_no: "DEMO-0004", issuer: "หน่วยงานตัวอย่าง (ข้อมูลสาธิต)", valid_from: "2026-04-01", valid_until: "2027-10-31", evidence: "สำเนาใบรับรอง (ข้อมูลสาธิต)" } },
-  { name: "บ้านซุปใจดี", province: "กรุงเทพมหานคร", district: "ดินแดง", subdistrict: "ดินแดง", lat: 13.769, lng: 100.565, types: ["healthy"], hours: "08:00 - 18:00", phone: "092-234-4455", about: "ซุปผักและอาหารต้มแบบคลีนสำหรับคนรักสุขภาพ", cert: { status: "pending" } },
-  { name: "ลาบอุ่นฮาลาล", province: "ปัตตานี", district: "เมือง", subdistrict: "อาเนาะ", lat: 6.869, lng: 101.321, types: ["halal"], hours: "09:00 - 20:00", phone: "093-345-5566", about: "ลาบและยำฮาลาลรสแซ่บ วัตถุดิบสดทุกวัน", cert: { status: "verified", cert_no: "DEMO-0005", issuer: "หน่วยงานตัวอย่าง (ข้อมูลสาธิต)", valid_from: "2026-05-01", valid_until: "2027-11-30", evidence: "สำเนาใบรับรอง (ข้อมูลสาธิต)" } },
-  { name: "โรตีสายไหมยะลา", province: "ยะลา", district: "เมือง", subdistrict: "สะเตา", lat: 6.541, lng: 101.281, types: ["halal", "cafe"], hours: "07:00 - 21:00", phone: "094-456-6677", about: "โรตีกรอบหน้านุ่ม ชาเย็นรสเข้มข้น", cert: { status: "verified", cert_no: "DEMO-0006", issuer: "หน่วยงานตัวอย่าง (ข้อมูลสาธิต)", valid_from: "2026-06-01", valid_until: "2027-12-31", evidence: "สำเนาใบรับรอง (ข้อมูลสาธิต)" } },
-  { name: "สวนอาหารนนทรี", province: "นนทบุรี", district: "ปากเกร็ด", subdistrict: "คลองเกลือ", lat: 13.913, lng: 100.495, types: ["healthy", "halal"], hours: "10:00 - 20:00", phone: "095-567-7788", about: "อาหารฮาลาลเพื่อสุขภาพริมสวน นั่งชิลได้ทั้งวัน", cert: { status: "unverified" } },
+const FOOD_CATEGORIES = [
+  ["main", "อาหารจานหลัก"],
+  ["rice-noodle", "ข้าวและก๋วยเตี๋ยว"],
+  ["soup", "ซุปและต้ม"],
+  ["salad", "สลัดและยำ"],
+  ["drink", "เครื่องดื่ม"],
+  ["dessert", "ของหวาน"],
+  ["snack", "ของว่าง"],
 ];
 
-const PROVINCE_CENTERS = {
-  "กรุงเทพมหานคร": [13.7563, 100.5018],
-  "กระบี่": [8.0863, 98.9063],
-  "กาญจนบุรี": [14.0227, 99.5328],
-  "กาฬสินธุ์": [16.4385, 103.506],
-  "กำแพงเพชร": [16.4828, 99.5227],
-  "ขอนแก่น": [16.4419, 102.836],
-  "จันทบุรี": [12.6113, 102.1035],
-  "ฉะเชิงเทรา": [13.6904, 101.0768],
-  "ชลบุรี": [13.3611, 100.9847],
-  "ชัยนาท": [15.1852, 100.1251],
-  "ชัยภูมิ": [15.8068, 102.0317],
-  "ชุมพร": [10.493, 99.18],
-  "เชียงราย": [19.9105, 99.8406],
-  "เชียงใหม่": [18.7883, 98.9853],
-  "ตรัง": [7.5563, 99.6114],
-  "ตราด": [12.242, 102.5175],
-  "ตาก": [16.8839, 99.1259],
-  "นครนายก": [14.2069, 101.2131],
-  "นครปฐม": [13.8199, 100.0622],
-  "นครพนม": [17.4085, 104.7833],
-  "นครราชสีมา": [14.9799, 102.0977],
-  "นครศรีธรรมราช": [8.4304, 99.9631],
-  "นครสวรรค์": [15.703, 100.1367],
-  "นนทบุรี": [13.8591, 100.5217],
-  "นราธิวาส": [6.4255, 101.8253],
-  "น่าน": [18.7756, 100.771],
-  "บึงกาฬ": [18.3609, 103.6466],
-  "บุรีรัมย์": [14.9951, 103.1028],
-  "ปทุมธานี": [14.0208, 100.525],
-  "ประจวบคีรีขันธ์": [11.8126, 99.7973],
-  "ปราจีนบุรี": [14.0509, 101.372],
-  "ปัตตานี": [6.8692, 101.2501],
-  "พระนครศรีอยุธยา": [14.3532, 100.5689],
-  "พะเยา": [19.1664, 99.9019],
-  "พังงา": [8.4501, 98.5293],
-  "พัทลุง": [7.6167, 100.074],
-  "พิจิตร": [16.4418, 100.3487],
-  "พิษณุโลก": [16.8211, 100.2659],
-  "เพชรบุรี": [13.1119, 99.9443],
-  "เพชรบูรณ์": [16.419, 101.1567],
-  "แพร่": [18.1446, 100.1408],
-  "ภูเก็ต": [7.8804, 98.3923],
-  "มหาสารคาม": [16.1851, 103.3],
-  "มุกดาหาร": [16.542, 104.72],
-  "แม่ฮ่องสอน": [19.302, 97.9654],
-  "ยโสธร": [15.7926, 104.1452],
-  "ยะลา": [6.541, 101.2804],
-  "ระยอง": [12.6814, 101.2816],
-  "ร้อยเอ็ด": [16.0538, 103.652],
-  "ระนอง": [9.9529, 98.6085],
-  "ราชบุรี": [13.5283, 99.8134],
-  "ลพบุรี": [14.7995, 100.6534],
-  "ลำปาง": [18.2888, 99.4935],
-  "ลำพูน": [18.5745, 99.0087],
-  "เลย": [17.486, 101.7223],
-  "ศรีสะเกษ": [15.1186, 104.322],
-  "สกลนคร": [17.1664, 104.1486],
-  "สงขลา": [7.1756, 100.614],
-  "สตูล": [6.6238, 100.0674],
-  "สมุทรปราการ": [13.5991, 100.5967],
-  "สมุทรสงคราม": [13.4098, 100.0023],
-  "สมุทรสาคร": [13.5475, 100.2744],
-  "สระแก้ว": [13.824, 102.0645],
-  "สระบุรี": [14.5289, 100.9108],
-  "สิงห์บุรี": [14.89, 100.3967],
-  "สุโขทัย": [17.0068, 99.8264],
-  "สุพรรณบุรี": [14.4745, 100.1177],
-  "สุราษฎร์ธานี": [9.1382, 99.3215],
-  "สุรินทร์": [14.8829, 103.4936],
-  "หนองคาย": [17.8783, 102.742],
-  "หนองบัวลำภู": [17.2218, 102.426],
-  "อ่างทอง": [14.5896, 100.455],
-  "อำนาจเจริญ": [15.8656, 104.6258],
-  "อุดรธานี": [17.4138, 102.7877],
-  "อุตรดิตถ์": [17.62, 100.0993],
-  "อุทัยธานี": [15.3835, 100.0247],
-  "อุบลราชธานี": [15.2287, 104.8569],
-};
-
-const DEMO_MENU_ITEMS = [
-  ["ข้าวมันไก่ฮาลาล", 55, "เสิร์ฟพร้อมน้ำซุปและน้ำจิ้ม"],
-  ["ก๋วยเตี๋ยวน้ำใสไก่", 45, ""],
-  ["ข้าวผัดไก่", 50, ""],
-  ["ส้มตำไทย", 40, "ไม่ใส่ปลาร้า (ข้อมูลสาธิต)"],
-  ["ชาไทยเย็น", 25, ""],
+const JOURNEY_FEELINGS = ["อร่อยมาก", "ชอบมาก", "อยากกลับมากินอีก", "ประทับใจ", "คุ้มค่า"];
+const QUIZ_PERSONALITIES = ["spicy", "sweet", "seaside", "cafe", "classic"];
+const MISSIONS = [
+  { key: "first_journey", title: "บันทึกประสบการณ์อาหารครั้งแรก", description: "บันทึก My Food Journey ครั้งแรกของคุณ", goal: 1, metric: "journeys", badge: "จานแรก" },
+  { key: "restaurant_hunter", title: "ค้นพบร้านอาหารใหม่", description: "บันทึกประสบการณ์จากร้านอาหารอย่างน้อย 2 ร้าน", goal: 2, metric: "distinct_restaurants", badge: "นักล่าร้านอร่อย" },
+  { key: "province_explorer", title: "สำรวจร้านอาหารในจังหวัดใหม่", description: "สะสมตราประทับจังหวัดแรกใน Halal Food Passport", goal: 1, metric: "stamps", badge: "นักเดินทางฮาลาล" },
+  { key: "new_cuisine", title: "ลองค้นหาอาหารประเภทใหม่", description: "มีร้านโปรดหรือบันทึกประสบการณ์ในอาหารต่างประเภทกันอย่างน้อย 2 ประเภท", goal: 2, metric: "categories", badge: "นักสำรวจรสชาติ" },
+  { key: "favorite_menu", title: "บันทึกเมนูอาหารที่ชื่นชอบ", description: "บันทึกเมนูอาหารในประสบการณ์ของคุณอย่างน้อย 1 เมนู", goal: 1, metric: "menu_journeys", badge: "นักบันทึกเมนู" },
 ];
 
 const SCHEMA = [
-  "CREATE TABLE IF NOT EXISTS users (id INTEGER PRIMARY KEY AUTOINCREMENT, username TEXT UNIQUE NOT NULL, display_name TEXT NOT NULL DEFAULT '', password_hash TEXT NOT NULL, salt TEXT NOT NULL, role TEXT NOT NULL DEFAULT 'user', email TEXT DEFAULT '', phone TEXT DEFAULT '', created_at TEXT DEFAULT (datetime('now')))",
+  "CREATE TABLE IF NOT EXISTS users (id INTEGER PRIMARY KEY AUTOINCREMENT, username TEXT UNIQUE NOT NULL, display_name TEXT NOT NULL DEFAULT '', email TEXT DEFAULT '', password_hash TEXT NOT NULL, salt TEXT NOT NULL, role TEXT NOT NULL DEFAULT 'user', phone TEXT DEFAULT '', avatar TEXT DEFAULT '', bio TEXT DEFAULT '', created_at TEXT DEFAULT (datetime('now')), updated_at TEXT DEFAULT (datetime('now')))",
   "CREATE TABLE IF NOT EXISTS sessions (token TEXT PRIMARY KEY, user_id INTEGER NOT NULL, created_at TEXT DEFAULT (datetime('now')))",
-  "CREATE TABLE IF NOT EXISTS foods (id INTEGER PRIMARY KEY AUTOINCREMENT, slug TEXT UNIQUE, name TEXT NOT NULL, name_en TEXT DEFAULT '', category TEXT NOT NULL, img TEXT DEFAULT '', cal INTEGER DEFAULT 0, sugar INTEGER DEFAULT 0, fat INTEGER DEFAULT 0, protein INTEGER DEFAULT 0, cost INTEGER DEFAULT 0, ingredients TEXT DEFAULT '[]', allergens TEXT DEFAULT '[]', healthy INTEGER DEFAULT 0, veg INTEGER DEFAULT 0, is_demo INTEGER DEFAULT 0)",
-  "CREATE TABLE IF NOT EXISTS restaurants (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL, province TEXT NOT NULL, district TEXT DEFAULT '', subdistrict TEXT DEFAULT '', lat REAL, lng REAL, types TEXT DEFAULT '[]', hours TEXT DEFAULT '', phone TEXT DEFAULT '', about TEXT DEFAULT '', owner_id INTEGER, approved INTEGER DEFAULT 0, is_demo INTEGER DEFAULT 0, created_at TEXT DEFAULT (datetime('now')))",
-  "CREATE TABLE IF NOT EXISTS halal_certs (id INTEGER PRIMARY KEY AUTOINCREMENT, target_type TEXT NOT NULL, target_id INTEGER NOT NULL, status TEXT NOT NULL DEFAULT 'unverified', issuer TEXT DEFAULT '', cert_no TEXT DEFAULT '', valid_from TEXT DEFAULT '', valid_until TEXT DEFAULT '', verified_at TEXT DEFAULT '', verified_by TEXT DEFAULT '', evidence TEXT DEFAULT '')",
-  "CREATE TABLE IF NOT EXISTS reviews (id INTEGER PRIMARY KEY AUTOINCREMENT, restaurant_id INTEGER NOT NULL, user_id INTEGER NOT NULL, display_name TEXT DEFAULT '', rating INTEGER NOT NULL, comment TEXT DEFAULT '', created_at TEXT DEFAULT (datetime('now')))",
-  "CREATE TABLE IF NOT EXISTS restaurant_menu_items (id INTEGER PRIMARY KEY AUTOINCREMENT, restaurant_id INTEGER NOT NULL, name TEXT NOT NULL, price REAL NOT NULL DEFAULT 0, note TEXT DEFAULT '', is_demo INTEGER DEFAULT 0)",
-  "CREATE TABLE IF NOT EXISTS favorites (user_id INTEGER NOT NULL, food_id INTEGER NOT NULL, PRIMARY KEY (user_id, food_id))",
-  "CREATE TABLE IF NOT EXISTS meal_plans (id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER NOT NULL, plan_date TEXT NOT NULL, meal_type TEXT NOT NULL, food_id INTEGER, custom_name TEXT)",
-  "CREATE TABLE IF NOT EXISTS medicine_reminders (id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER NOT NULL, name TEXT NOT NULL, instruction TEXT DEFAULT '', relation TEXT DEFAULT 'none', remind_time TEXT NOT NULL, days TEXT DEFAULT '[0,1,2,3,4,5,6]', active INTEGER DEFAULT 1)",
-  "CREATE TABLE IF NOT EXISTS meal_reminders (id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER NOT NULL, meal_type TEXT NOT NULL, remind_time TEXT NOT NULL, active INTEGER DEFAULT 1)",
-  "CREATE TABLE IF NOT EXISTS health_profiles (user_id INTEGER PRIMARY KEY, sex TEXT DEFAULT '', age INTEGER, weight REAL, height REAL, activity REAL DEFAULT 1.375, goal TEXT DEFAULT 'clean', allergies TEXT DEFAULT '[]', diseases TEXT DEFAULT '[]', avoid TEXT DEFAULT '[]', updated_at TEXT DEFAULT (datetime('now')))",
-  "CREATE TABLE IF NOT EXISTS reports (id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER, target_type TEXT DEFAULT '', target_id INTEGER, message TEXT DEFAULT '', status TEXT DEFAULT 'open', created_at TEXT DEFAULT (datetime('now')))",
+  "CREATE TABLE IF NOT EXISTS provinces (id INTEGER PRIMARY KEY AUTOINCREMENT, name_th TEXT UNIQUE NOT NULL, name_en TEXT DEFAULT '')",
+  "CREATE TABLE IF NOT EXISTS districts (id INTEGER PRIMARY KEY AUTOINCREMENT, province_id INTEGER NOT NULL, name_th TEXT NOT NULL, UNIQUE(province_id, name_th), FOREIGN KEY (province_id) REFERENCES provinces(id))",
+  "CREATE TABLE IF NOT EXISTS subdistricts (id INTEGER PRIMARY KEY AUTOINCREMENT, district_id INTEGER NOT NULL, name_th TEXT NOT NULL, UNIQUE(district_id, name_th), FOREIGN KEY (district_id) REFERENCES districts(id))",
+  "CREATE TABLE IF NOT EXISTS restaurant_categories (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT UNIQUE NOT NULL, slug TEXT UNIQUE NOT NULL, description TEXT DEFAULT '', sort_order INTEGER DEFAULT 0)",
+  "CREATE TABLE IF NOT EXISTS food_categories (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT UNIQUE NOT NULL, slug TEXT UNIQUE NOT NULL, sort_order INTEGER DEFAULT 0)",
+  "CREATE TABLE IF NOT EXISTS restaurants (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL, province TEXT NOT NULL, district TEXT DEFAULT '', subdistrict TEXT DEFAULT '', address TEXT DEFAULT '', lat REAL, lng REAL, types TEXT DEFAULT '[]', hours TEXT DEFAULT '', phone TEXT DEFAULT '', about TEXT DEFAULT '', cover_image TEXT DEFAULT '', price_min REAL DEFAULT 0, price_max REAL DEFAULT 0, open_status TEXT DEFAULT '', source TEXT DEFAULT 'owner', moderation_status TEXT DEFAULT 'pending', approved INTEGER DEFAULT 0, is_demo INTEGER DEFAULT 0, owner_id INTEGER, rejected_reason TEXT DEFAULT '', created_at TEXT DEFAULT (datetime('now')), updated_at TEXT DEFAULT (datetime('now')), FOREIGN KEY (owner_id) REFERENCES users(id))",
+  "CREATE TABLE IF NOT EXISTS restaurant_category_links (restaurant_id INTEGER NOT NULL, category_id INTEGER NOT NULL, PRIMARY KEY (restaurant_id, category_id), FOREIGN KEY (restaurant_id) REFERENCES restaurants(id) ON DELETE CASCADE, FOREIGN KEY (category_id) REFERENCES restaurant_categories(id))",
+  "CREATE TABLE IF NOT EXISTS restaurant_images (id INTEGER PRIMARY KEY AUTOINCREMENT, restaurant_id INTEGER NOT NULL, image TEXT NOT NULL, caption TEXT DEFAULT '', created_at TEXT DEFAULT (datetime('now')), FOREIGN KEY (restaurant_id) REFERENCES restaurants(id) ON DELETE CASCADE)",
+  "CREATE TABLE IF NOT EXISTS menus (id INTEGER PRIMARY KEY AUTOINCREMENT, restaurant_id INTEGER NOT NULL, name TEXT NOT NULL, description TEXT DEFAULT '', price REAL DEFAULT 0, image TEXT DEFAULT '', category_id INTEGER, available INTEGER DEFAULT 1, created_at TEXT DEFAULT (datetime('now')), updated_at TEXT DEFAULT (datetime('now')), FOREIGN KEY (restaurant_id) REFERENCES restaurants(id) ON DELETE CASCADE, FOREIGN KEY (category_id) REFERENCES food_categories(id))",
+  "CREATE TABLE IF NOT EXISTS halal_certifications (id INTEGER PRIMARY KEY AUTOINCREMENT, restaurant_id INTEGER UNIQUE NOT NULL, status TEXT NOT NULL DEFAULT 'unverified', issuer TEXT DEFAULT '', cert_no TEXT DEFAULT '', valid_from TEXT DEFAULT '', valid_until TEXT DEFAULT '', document_image TEXT DEFAULT '', verified_at TEXT DEFAULT '', verified_by TEXT DEFAULT '', reject_reason TEXT DEFAULT '', created_at TEXT DEFAULT (datetime('now')), updated_at TEXT DEFAULT (datetime('now')), FOREIGN KEY (restaurant_id) REFERENCES restaurants(id) ON DELETE CASCADE)",
+  "CREATE TABLE IF NOT EXISTS reviews (id INTEGER PRIMARY KEY AUTOINCREMENT, restaurant_id INTEGER NOT NULL, user_id INTEGER NOT NULL, display_name TEXT DEFAULT '', rating INTEGER NOT NULL CHECK(rating >= 1 AND rating <= 5), comment TEXT DEFAULT '', created_at TEXT DEFAULT (datetime('now')), updated_at TEXT DEFAULT (datetime('now')), FOREIGN KEY (restaurant_id) REFERENCES restaurants(id) ON DELETE CASCADE, FOREIGN KEY (user_id) REFERENCES users(id))",
+  "CREATE TABLE IF NOT EXISTS review_images (id INTEGER PRIMARY KEY AUTOINCREMENT, review_id INTEGER NOT NULL, image TEXT NOT NULL, created_at TEXT DEFAULT (datetime('now')), FOREIGN KEY (review_id) REFERENCES reviews(id) ON DELETE CASCADE)",
+  "CREATE TABLE IF NOT EXISTS review_reports (id INTEGER PRIMARY KEY AUTOINCREMENT, review_id INTEGER NOT NULL, reporter_id INTEGER, reason TEXT DEFAULT '', status TEXT DEFAULT 'open', created_at TEXT DEFAULT (datetime('now')), resolved_at TEXT DEFAULT '', FOREIGN KEY (review_id) REFERENCES reviews(id) ON DELETE CASCADE)",
+  "CREATE TABLE IF NOT EXISTS favorites (user_id INTEGER NOT NULL, restaurant_id INTEGER NOT NULL, created_at TEXT DEFAULT (datetime('now')), PRIMARY KEY (user_id, restaurant_id), FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE, FOREIGN KEY (restaurant_id) REFERENCES restaurants(id) ON DELETE CASCADE)",
+  "CREATE TABLE IF NOT EXISTS restaurant_reports (id INTEGER PRIMARY KEY AUTOINCREMENT, restaurant_id INTEGER, user_id INTEGER, report_type TEXT DEFAULT 'restaurant', message TEXT NOT NULL, contact TEXT DEFAULT '', status TEXT DEFAULT 'open', admin_reply TEXT DEFAULT '', created_at TEXT DEFAULT (datetime('now')), resolved_at TEXT DEFAULT '', FOREIGN KEY (restaurant_id) REFERENCES restaurants(id) ON DELETE SET NULL, FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE SET NULL)",
+  "CREATE TABLE IF NOT EXISTS owner_claims (id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER NOT NULL, restaurant_id INTEGER NOT NULL, status TEXT DEFAULT 'pending', message TEXT DEFAULT '', created_at TEXT DEFAULT (datetime('now')), reviewed_by INTEGER, reviewed_at TEXT DEFAULT '', FOREIGN KEY (user_id) REFERENCES users(id), FOREIGN KEY (restaurant_id) REFERENCES restaurants(id) ON DELETE CASCADE)",
+  "CREATE TABLE IF NOT EXISTS admin_logs (id INTEGER PRIMARY KEY AUTOINCREMENT, admin_id INTEGER, action TEXT NOT NULL, target_type TEXT DEFAULT '', target_id INTEGER, details TEXT DEFAULT '', created_at TEXT DEFAULT (datetime('now')), FOREIGN KEY (admin_id) REFERENCES users(id))",
+  "CREATE TABLE IF NOT EXISTS notifications (id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER NOT NULL, title TEXT NOT NULL, body TEXT DEFAULT '', is_read INTEGER DEFAULT 0, created_at TEXT DEFAULT (datetime('now')), FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE)",
+  "CREATE TABLE IF NOT EXISTS password_reset_requests (id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER NOT NULL, email TEXT DEFAULT '', status TEXT DEFAULT 'pending', created_at TEXT DEFAULT (datetime('now')), resolved_at TEXT DEFAULT '', FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE)",
+  "CREATE TABLE IF NOT EXISTS app_meta (key TEXT PRIMARY KEY, value TEXT DEFAULT '')",
+  "CREATE TABLE IF NOT EXISTS food_journeys (id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER NOT NULL, restaurant_id INTEGER NOT NULL, menu_id INTEGER, menu_name TEXT NOT NULL DEFAULT '', province TEXT NOT NULL DEFAULT '', feeling TEXT NOT NULL DEFAULT '', note TEXT DEFAULT '', image TEXT DEFAULT '', created_at TEXT DEFAULT (datetime('now')), FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE, FOREIGN KEY (restaurant_id) REFERENCES restaurants(id) ON DELETE CASCADE, FOREIGN KEY (menu_id) REFERENCES menus(id) ON DELETE SET NULL)",
+  "CREATE TABLE IF NOT EXISTS passport_stamps (user_id INTEGER NOT NULL, province TEXT NOT NULL, restaurant_id INTEGER, created_at TEXT DEFAULT (datetime('now')), PRIMARY KEY (user_id, province), FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE, FOREIGN KEY (restaurant_id) REFERENCES restaurants(id) ON DELETE SET NULL)",
+  "CREATE TABLE IF NOT EXISTS quiz_results (id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER NOT NULL, answers TEXT DEFAULT '[]', personality TEXT NOT NULL, created_at TEXT DEFAULT (datetime('now')), FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE)",
+  "CREATE TABLE IF NOT EXISTS user_badges (user_id INTEGER NOT NULL, mission_key TEXT NOT NULL, badge_name TEXT DEFAULT '', earned_at TEXT DEFAULT (datetime('now')), PRIMARY KEY (user_id, mission_key), FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE)",
+  "CREATE INDEX IF NOT EXISTS idx_journeys_user ON food_journeys(user_id)",
+  "CREATE INDEX IF NOT EXISTS idx_journeys_restaurant ON food_journeys(restaurant_id)",
+  "CREATE INDEX IF NOT EXISTS idx_passport_user ON passport_stamps(user_id)",
+  "CREATE INDEX IF NOT EXISTS idx_quiz_user ON quiz_results(user_id)",
+  "CREATE INDEX IF NOT EXISTS idx_badges_user ON user_badges(user_id)",
+  "CREATE INDEX IF NOT EXISTS idx_restaurants_province ON restaurants(province)",
+  "CREATE INDEX IF NOT EXISTS idx_restaurants_approved ON restaurants(approved)",
+  "CREATE INDEX IF NOT EXISTS idx_restaurants_name ON restaurants(name)",
+  "CREATE INDEX IF NOT EXISTS idx_restaurants_owner ON restaurants(owner_id)",
+  "CREATE INDEX IF NOT EXISTS idx_restaurant_categories_slug ON restaurant_categories(slug)",
+  "CREATE INDEX IF NOT EXISTS idx_menus_restaurant ON menus(restaurant_id)",
+  "CREATE INDEX IF NOT EXISTS idx_menus_name ON menus(name)",
+  "CREATE INDEX IF NOT EXISTS idx_certs_status ON halal_certifications(status)",
+  "CREATE INDEX IF NOT EXISTS idx_reviews_restaurant ON reviews(restaurant_id)",
+  "CREATE INDEX IF NOT EXISTS idx_favorites_user ON favorites(user_id)",
+  "CREATE INDEX IF NOT EXISTS idx_reports_status ON restaurant_reports(status)",
+  "CREATE INDEX IF NOT EXISTS idx_notifications_user ON notifications(user_id)",
 ];
+
+class ApiError extends Error {
+  constructor(status, message) {
+    super(message);
+    this.status = status;
+  }
+}
 
 function randomHex(bytes) {
   const arr = new Uint8Array(bytes);
@@ -387,204 +103,413 @@ function randomHex(bytes) {
   return [...arr].map((b) => b.toString(16).padStart(2, "0")).join("");
 }
 
-async function hashPassword(password, salt) {
+async function derivePassword(password, salt, iterations) {
   const enc = new TextEncoder();
   const key = await crypto.subtle.importKey("raw", enc.encode(password), "PBKDF2", false, ["deriveBits"]);
-  const bits = await crypto.subtle.deriveBits({ name: "PBKDF2", salt: enc.encode(salt), iterations: 8000, hash: "SHA-256" }, key, 256);
+  const bits = await crypto.subtle.deriveBits({ name: "PBKDF2", salt: enc.encode(salt), iterations: iterations, hash: "SHA-256" }, key, 256);
   return [...new Uint8Array(bits)].map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+async function makePassword(password) {
+  const salt = randomHex(16);
+  const iterations = 100000;
+  const hash = await derivePassword(password, salt, iterations);
+  return { salt: salt, hash: iterations + "$" + hash };
+}
+
+async function verifyPassword(password, stored, salt) {
+  const text = String(stored || "");
+  const parts = text.split("$");
+  if (parts.length === 2) {
+    const hash = await derivePassword(password, salt, Number(parts[0]) || 8000);
+    return hash === parts[1];
+  }
+  const hash = await derivePassword(password, salt, 8000);
+  return hash === text;
 }
 
 function parseJson(text, fallback) {
   try {
-    const v = JSON.parse(text);
-    return v === null || v === undefined ? fallback : v;
+    const value = JSON.parse(text);
+    return value === null || value === undefined ? fallback : value;
   } catch {
     return fallback;
   }
 }
 
-function mapFood(r) {
-  if (!r || r.id === null || r.id === undefined) return null;
-  return {
-    id: r.id,
-    slug: r.slug || "",
-    name: r.name,
-    name_en: r.name_en || "",
-    category: r.category,
-    img: r.img || "",
-    cal: r.cal,
-    sugar: r.sugar,
-    fat: r.fat,
-    protein: r.protein,
-    cost: r.cost,
-    ingredients: parseJson(r.ingredients, []),
-    allergens: parseJson(r.allergens, []),
-    healthy: !!r.healthy,
-    veg: !!r.veg,
-    is_demo: !!r.is_demo,
-  };
+function todayStr() {
+  return new Date().toISOString().slice(0, 10);
 }
 
-function mapRestaurant(r) {
-  if (!r) return null;
-  return {
-    id: r.id,
-    name: r.name,
-    province: r.province,
-    district: r.district || "",
-    subdistrict: r.subdistrict || "",
-    lat: r.lat,
-    lng: r.lng,
-    types: parseJson(r.types, []),
-    hours: r.hours || "",
-    phone: r.phone || "",
-    about: r.about || "",
-    owner_id: r.owner_id || null,
-    approved: !!r.approved,
-    is_demo: !!r.is_demo,
-    halal_status: r.halal_status || "unverified",
-    avg_rating: r.avg_rating || 0,
-    review_count: r.review_count || 0,
-  };
+function effectiveHalalStatus(status, validUntil) {
+  const st = status || "unverified";
+  if (st === "verified" && validUntil && String(validUntil).slice(0, 10) < todayStr()) return "expired";
+  return st;
+}
+
+function cleanText(value, max, required, label) {
+  const s = String(value === undefined || value === null ? "" : value).trim();
+  if (required && !s) throw new ApiError(400, "กรุณากรอก" + label);
+  if (s.length > max) throw new ApiError(400, label + "ยาวเกินกำหนด");
+  return s;
+}
+
+function cleanEmail(value) {
+  const email = String(value || "").trim().toLowerCase();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new ApiError(400, "กรุณากรอกอีเมลให้ถูกต้อง");
+  return email;
+}
+
+function cleanImage(value, max, label) {
+  if (value === undefined || value === null || value === "") return "";
+  const s = String(value);
+  if (!/^data:image\/(png|jpeg|jpg|webp|gif);base64,[A-Za-z0-9+/=]+$/.test(s)) throw new ApiError(400, label + " ต้องเป็นไฟล์รูปภาพ JPG, PNG, WEBP หรือ GIF");
+  if (s.length > max) throw new ApiError(400, label + " มีขนาดใหญ่เกินกำหนด");
+  return s;
+}
+
+function cleanDocument(value, max, label) {
+  if (value === undefined || value === null || value === "") return "";
+  const s = String(value);
+  if (!/^data:(image\/(png|jpeg|jpg|webp|gif)|application\/pdf);base64,[A-Za-z0-9+/=]+$/.test(s)) throw new ApiError(400, label + " ต้องเป็นไฟล์รูปภาพหรือ PDF");
+  if (s.length > max) throw new ApiError(400, label + " มีขนาดใหญ่เกินกำหนด");
+  return s;
+}
+
+function cleanCoords(latValue, lngValue) {
+  let lat = latValue === undefined || latValue === null || latValue === "" ? null : Number(latValue);
+  let lng = lngValue === undefined || lngValue === null || lngValue === "" ? null : Number(lngValue);
+  if (lat !== null && (Number.isNaN(lat) || lat < -90 || lat > 90)) throw new ApiError(400, "ละติจูดไม่ถูกต้อง");
+  if (lng !== null && (Number.isNaN(lng) || lng < -180 || lng > 180)) throw new ApiError(400, "ลองจิจูดไม่ถูกต้อง");
+  if ((lat === null) !== (lng === null)) throw new ApiError(400, "กรุณากรอกละติจูดและลองจิจูดพร้อมกัน");
+  return { lat: lat, lng: lng };
+}
+
+function cleanPriceRange(minValue, maxValue) {
+  let min = Number(minValue || 0);
+  let max = Number(maxValue || 0);
+  if (Number.isNaN(min) || min < 0) throw new ApiError(400, "ราคาต่ำสุดไม่ถูกต้อง");
+  if (Number.isNaN(max) || max < 0) throw new ApiError(400, "ราคาสูงสุดไม่ถูกต้อง");
+  if (min > 0 && max > 0 && min > max) throw new ApiError(400, "ราคาต่ำสุดต้องไม่มากกว่าราคาสูงสุด");
+  return { min: Math.round(min * 100) / 100, max: Math.round(max * 100) / 100 };
+}
+
+function haversineKm(lat1, lng1, lat2, lng2) {
+  const R = 6371;
+  const toRad = (d) => (d * Math.PI) / 180;
+  const dLat = toRad(lat2 - lat1);
+  const dLng = toRad(lng2 - lng1);
+  const a = Math.sin(dLat / 2) ** 2 + Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLng / 2) ** 2;
+  return Math.round(R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a)) * 10) / 10;
 }
 
 function mapUser(u) {
   if (!u) return null;
-  return { id: u.id, username: u.username, display_name: u.display_name, role: u.role, email: u.email || "", phone: u.phone || "", created_at: u.created_at };
+  return {
+    id: u.id,
+    username: u.username,
+    display_name: u.display_name || "",
+    email: u.email || "",
+    phone: u.phone || "",
+    avatar: u.avatar || "",
+    bio: u.bio || "",
+    role: u.role || "user",
+    created_at: u.created_at,
+  };
 }
 
-function mapCert(c) {
-  if (!c) return null;
-  return { id: c.id, target_type: c.target_type, target_id: c.target_id, status: c.status, issuer: c.issuer || "", cert_no: c.cert_no || "", valid_from: c.valid_from || "", valid_until: c.valid_until || "", verified_at: c.verified_at || "", verified_by: c.verified_by || "", evidence: c.evidence || "", name: c.name || "", province: c.province || "" };
+function splitConcat(value) {
+  return value ? String(value).split("||") : [];
 }
 
-async function seed(db) {
-  const foodBatch = DEMO_FOODS.map((f) =>
-    db.prepare("INSERT INTO foods (slug,name,name_en,category,img,cal,sugar,fat,protein,cost,ingredients,allergens,healthy,veg,is_demo) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,1)").bind(
-      f.slug, f.name, f.name_en, f.category, f.img, f.cal, f.sugar, f.fat, f.protein, f.cost, JSON.stringify(f.ingredients), JSON.stringify(f.allergens), f.healthy ? 1 : 0, f.veg ? 1 : 0
-    )
-  );
-  await db.batch(foodBatch);
-  const salt = randomHex(16);
-  const hash = await hashPassword("admin1234", salt);
-  const adminInfo = await db.prepare("INSERT INTO users (username, display_name, password_hash, salt, role) VALUES (?,?,?,?,?)").bind("admin", "ผู้ดูแลระบบ (สาธิต)", hash, salt, "admin").run();
-  const adminId = adminInfo.meta.last_row_id;
-  for (const r of DEMO_RESTAURANTS) {
-    const info = await db
-      .prepare("INSERT INTO restaurants (name,province,district,subdistrict,lat,lng,types,hours,phone,about,approved,is_demo) VALUES (?,?,?,?,?,?,?,?,?,?,1,1)")
-      .bind(r.name, r.province, r.district, r.subdistrict, r.lat, r.lng, JSON.stringify(r.types), r.hours, r.phone, r.about)
-      .run();
-    const rid = info.meta.last_row_id;
-    const c = r.cert;
-    await db
-      .prepare("INSERT INTO halal_certs (target_type,target_id,status,issuer,cert_no,valid_from,valid_until,verified_at,verified_by,evidence) VALUES ('restaurant',?,?,?,?,?,?,?,?,?)")
-      .bind(
-        rid,
-        c.status,
-        c.issuer || "",
-        c.cert_no || "",
-        c.valid_from || "",
-        c.valid_until || "",
-        c.status === "verified" ? "2026-07-01 10:00" : "",
-        c.status === "verified" ? "ผู้ดูแลระบบ (สาธิต)" : "",
-        c.evidence || ""
-      )
-      .run();
+function mapRestaurant(row) {
+  if (!row) return null;
+  const names = splitConcat(row.cat_names);
+  const slugs = splitConcat(row.cat_slugs);
+  const ids = splitConcat(row.cat_ids);
+  const categories = names.map((name, i) => ({ id: Number(ids[i]) || 0, name: name, slug: slugs[i] || "" }));
+  const halalStatus = effectiveHalalStatus(row.halal_status, row.halal_valid_until);
+  return {
+    id: row.id,
+    name: row.name,
+    province: row.province || "",
+    district: row.district || "",
+    subdistrict: row.subdistrict || "",
+    address: row.address || "",
+    lat: row.lat === null || row.lat === undefined ? null : Number(row.lat),
+    lng: row.lng === null || row.lng === undefined ? null : Number(row.lng),
+    hours: row.hours || "",
+    phone: row.phone || "",
+    about: row.about || "",
+    cover_image: row.cover_image || "",
+    price_min: Number(row.price_min || 0),
+    price_max: Number(row.price_max || 0),
+    open_status: row.open_status || "",
+    source: row.source || "",
+    moderation_status: row.moderation_status || (row.approved ? "approved" : "pending"),
+    approved: !!row.approved,
+    owner_id: row.owner_id || null,
+    rejected_reason: row.rejected_reason || "",
+    created_at: row.created_at || "",
+    updated_at: row.updated_at || "",
+    categories: categories,
+    rating: Number(row.avg_rating || 0),
+    review_count: Number(row.review_count || 0),
+    menu_count: Number(row.menu_count || 0),
+    halal_status: halalStatus,
+    halal: {
+      status: halalStatus,
+      stored_status: row.halal_status || "unverified",
+      issuer: row.halal_issuer || "",
+      cert_no: row.halal_cert_no || "",
+      valid_from: row.halal_valid_from || "",
+      valid_until: row.halal_valid_until || "",
+      document_image: row.halal_document_image || "",
+      verified_at: row.halal_verified_at || "",
+      verified_by: row.halal_verified_by || "",
+      reject_reason: row.halal_reject_reason || "",
+    },
+    favorite: !!row.favorite,
+  };
+}
+
+const REST_SELECT = `SELECT r.*, COALESCE(agg.avg_rating, 0) AS avg_rating, COALESCE(agg.review_count, 0) AS review_count,
+  (SELECT COUNT(*) FROM menus m WHERE m.restaurant_id = r.id) AS menu_count,
+  COALESCE(h.status, 'unverified') AS halal_status, h.issuer AS halal_issuer, h.cert_no AS halal_cert_no,
+  h.valid_from AS halal_valid_from, h.valid_until AS halal_valid_until, h.document_image AS halal_document_image,
+  h.verified_at AS halal_verified_at, h.verified_by AS halal_verified_by, h.reject_reason AS halal_reject_reason,
+  (SELECT GROUP_CONCAT(rc.id, '||') FROM restaurant_category_links l JOIN restaurant_categories rc ON rc.id = l.category_id WHERE l.restaurant_id = r.id) AS cat_ids,
+  (SELECT GROUP_CONCAT(rc.name, '||') FROM restaurant_category_links l JOIN restaurant_categories rc ON rc.id = l.category_id WHERE l.restaurant_id = r.id) AS cat_names,
+  (SELECT GROUP_CONCAT(rc.slug, '||') FROM restaurant_category_links l JOIN restaurant_categories rc ON rc.id = l.category_id WHERE l.restaurant_id = r.id) AS cat_slugs
+  FROM restaurants r
+  LEFT JOIN (SELECT restaurant_id, ROUND(AVG(rating), 1) AS avg_rating, COUNT(*) AS review_count FROM reviews GROUP BY restaurant_id) agg ON agg.restaurant_id = r.id
+  LEFT JOIN halal_certifications h ON h.restaurant_id = r.id`;
+
+function mapMenu(m) {
+  return {
+    id: m.id,
+    restaurant_id: m.restaurant_id,
+    name: m.name,
+    description: m.description || "",
+    price: Number(m.price || 0),
+    image: m.image || "",
+    category_id: m.category_id || null,
+    category_name: m.category_name || "",
+    available: m.available === undefined ? true : !!m.available,
+    created_at: m.created_at || "",
+  };
+}
+
+async function runStatements(db, statements) {
+  for (let i = 0; i < statements.length; i += 50) {
+    await db.batch(statements.slice(i, i + 50));
   }
-  const demoReviews = [
-    { rid: 1, rating: 5, comment: "อาหารสะอาด รสชาติกลมกล่อม มากินบ่อยมากครับ (ความคิดเห็นสาธิต)" },
-    { rid: 3, rating: 5, comment: "ข้าวมันไก่อร่อยมาก ไก่นุ่ม ราคาเป็นธรรม (ความคิดเห็นสาธิต)" },
-    { rid: 10, rating: 4, comment: "ส้มตำรสดี ปรุงได้ตามสั่ง (ความคิดเห็นสาธิต)" },
-  ];
-  for (const rv of demoReviews) {
-    await db.prepare("INSERT INTO reviews (restaurant_id, user_id, display_name, rating, comment) VALUES (?,?,?,?,?)").bind(rv.rid, adminId, "ผู้ใช้ทดสอบ (สาธิต)", rv.rating, rv.comment).run();
+}
+
+async function tableColumns(db, table) {
+  const result = await db.prepare("PRAGMA table_info(" + table + ")").all();
+  return new Set(result.results.map((r) => r.name));
+}
+
+async function ensureColumn(db, table, column, definition) {
+  const cols = await tableColumns(db, table);
+  if (!cols.has(column)) {
+    await db.prepare("ALTER TABLE " + table + " ADD COLUMN " + column + " " + definition).run();
   }
+}
+
+async function ensureArea(db, province, district, subdistrict) {
+  const p = await db.prepare("SELECT id FROM provinces WHERE name_th = ?").bind(province).first();
+  if (!p) return;
+  let districtId = null;
+  if (district) {
+    await db.prepare("INSERT OR IGNORE INTO districts (province_id, name_th) VALUES (?, ?)").bind(p.id, district).run();
+    const d = await db.prepare("SELECT id FROM districts WHERE province_id = ? AND name_th = ?").bind(p.id, district).first();
+    districtId = d ? d.id : null;
+  }
+  if (districtId && subdistrict) {
+    await db.prepare("INSERT OR IGNORE INTO subdistricts (district_id, name_th) VALUES (?, ?)").bind(districtId, subdistrict).run();
+  }
+}
+
+async function ensureRestaurantCategories(db, restaurantId, categoryIds) {
+  await db.prepare("DELETE FROM restaurant_category_links WHERE restaurant_id = ?").bind(restaurantId).run();
+  const ids = [...new Set((Array.isArray(categoryIds) ? categoryIds : []).map((x) => Number(x)).filter((x) => Number.isInteger(x) && x > 0))];
+  if (!ids.length) return;
+  const check = await db.prepare("SELECT id FROM restaurant_categories WHERE id IN (" + ids.map(() => "?").join(",") + ")").bind(...ids).all();
+  const valid = check.results.map((r) => r.id);
+  if (valid.length) {
+    await runStatements(db, valid.map((id) => db.prepare("INSERT OR IGNORE INTO restaurant_category_links (restaurant_id, category_id) VALUES (?, ?)").bind(restaurantId, id)));
+  }
+}
+
+async function writeAdminLog(adminId, action, targetType, targetId, details) {
+  await env.DB.prepare("INSERT INTO admin_logs (admin_id, action, target_type, target_id, details) VALUES (?,?,?,?,?)")
+    .bind(adminId || null, action, targetType || "", targetId || null, details || "")
+    .run();
+}
+
+async function notifyUser(userId, title, body) {
+  if (!userId) return;
+  await env.DB.prepare("INSERT INTO notifications (user_id, title, body) VALUES (?,?,?)").bind(userId, title, body || "").run();
+}
+
+async function addPassportStamp(userId, province, restaurantId) {
+  if (!userId || !province) return;
+  await env.DB.prepare("INSERT INTO passport_stamps (user_id, province, restaurant_id, created_at) VALUES (?,?,?,datetime('now')) ON CONFLICT(user_id, province) DO UPDATE SET restaurant_id = excluded.restaurant_id, created_at = datetime('now')").bind(userId, province, restaurantId || null).run();
+}
+
+async function evaluateMissions(userId) {
+  const db = env.DB;
+  const one = async (sql, ...params) => {
+    const row = await db.prepare(sql).bind(...params).first();
+    return row ? Number(row.c || 0) : 0;
+  };
+  const metrics = {
+    journeys: await one("SELECT COUNT(*) AS c FROM food_journeys WHERE user_id = ?", userId),
+    distinct_restaurants: await one("SELECT COUNT(DISTINCT restaurant_id) AS c FROM food_journeys WHERE user_id = ?", userId),
+    stamps: await one("SELECT COUNT(*) AS c FROM passport_stamps WHERE user_id = ?", userId),
+    categories: await one("SELECT COUNT(DISTINCT l.category_id) AS c FROM restaurant_category_links l WHERE l.restaurant_id IN (SELECT restaurant_id FROM food_journeys WHERE user_id = ? UNION SELECT restaurant_id FROM favorites WHERE user_id = ?)", userId, userId),
+    menu_journeys: await one("SELECT COUNT(*) AS c FROM food_journeys WHERE user_id = ? AND menu_name != ''", userId),
+  };
+  const existingRows = await db.prepare("SELECT mission_key, earned_at FROM user_badges WHERE user_id = ?").bind(userId).all();
+  const existing = new Map(existingRows.results.map((r) => [r.mission_key, r.earned_at]));
+  const inserts = [];
+  const newly = [];
+  const missions = MISSIONS.map((m) => {
+    const raw = metrics[m.metric] || 0;
+    const completed = raw >= m.goal;
+    if (completed && !existing.has(m.key)) {
+      inserts.push(db.prepare("INSERT OR IGNORE INTO user_badges (user_id, mission_key, badge_name) VALUES (?,?,?)").bind(userId, m.key, m.badge));
+      newly.push({ mission_key: m.key, title: m.title, description: m.description, badge_name: m.badge });
+    }
+    return { key: m.key, title: m.title, description: m.description, goal: m.goal, progress: Math.min(raw, m.goal), raw_progress: raw, completed: completed, badge_name: m.badge, earned_at: existing.get(m.key) || "" };
+  });
+  if (inserts.length) await runStatements(db, inserts);
+  for (const badge of newly) {
+    await notifyUser(userId, "ได้รับเหรียญตราใหม่", "ภารกิจ: " + badge.title + " — " + badge.badge_name);
+  }
+  const badgesRows = await db.prepare("SELECT * FROM user_badges WHERE user_id = ? ORDER BY earned_at DESC, mission_key").bind(userId).all();
+  return { missions: missions, badges: badgesRows.results, newly_earned: newly, stats: metrics };
+}
+
+async function ensureHalalRow(db, restaurantId) {
+  await db.prepare("INSERT OR IGNORE INTO halal_certifications (restaurant_id, status) VALUES (?, 'unverified')").bind(restaurantId).run();
+}
+
+async function ownerOfRestaurant(user, restaurantId) {
+  const row = await env.DB.prepare("SELECT id, owner_id FROM restaurants WHERE id = ?").bind(restaurantId).first();
+  if (!row) throw new ApiError(404, "ไม่พบร้านอาหารนี้");
+  const admin = user && user.role === "admin";
+  if (!admin && (!user || row.owner_id !== user.id)) throw new ApiError(403, "คุณไม่มีสิทธิ์จัดการร้านนี้");
+  return row;
 }
 
 let dbReady = null;
+
+async function init() {
+  const db = env.DB;
+  for (const sql of SCHEMA) {
+    await db.prepare(sql).run();
+  }
+
+  await ensureColumn(db, "users", "avatar", "TEXT DEFAULT ''");
+  await ensureColumn(db, "users", "bio", "TEXT DEFAULT ''");
+  await ensureColumn(db, "users", "updated_at", "TEXT DEFAULT ''");
+  await ensureColumn(db, "restaurants", "address", "TEXT DEFAULT ''");
+  await ensureColumn(db, "restaurants", "cover_image", "TEXT DEFAULT ''");
+  await ensureColumn(db, "restaurants", "price_min", "REAL DEFAULT 0");
+  await ensureColumn(db, "restaurants", "price_max", "REAL DEFAULT 0");
+  await ensureColumn(db, "restaurants", "open_status", "TEXT DEFAULT ''");
+  await ensureColumn(db, "restaurants", "source", "TEXT DEFAULT 'owner'");
+  await ensureColumn(db, "restaurants", "moderation_status", "TEXT DEFAULT 'pending'");
+  await ensureColumn(db, "restaurants", "rejected_reason", "TEXT DEFAULT ''");
+  await ensureColumn(db, "restaurants", "updated_at", "TEXT DEFAULT ''");
+  await ensureColumn(db, "reviews", "updated_at", "TEXT DEFAULT ''");
+  await ensureColumn(db, "notifications", "is_read", "INTEGER DEFAULT 0");
+  await db.prepare("CREATE INDEX IF NOT EXISTS idx_notifications_unread ON notifications(user_id, is_read)").run();
+
+  const favCols = await tableColumns(db, "favorites");
+  if (!favCols.has("restaurant_id")) {
+    const legacy = await db.prepare("SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'favorites_legacy'").first();
+    if (!legacy) {
+      await db.prepare("ALTER TABLE favorites RENAME TO favorites_legacy").run();
+    } else {
+      await db.prepare("DROP TABLE favorites").run();
+    }
+    await db.prepare("DROP INDEX IF EXISTS idx_favorites_user").run();
+    await db.prepare("CREATE TABLE IF NOT EXISTS favorites (user_id INTEGER NOT NULL, restaurant_id INTEGER NOT NULL, created_at TEXT DEFAULT (datetime('now')), PRIMARY KEY (user_id, restaurant_id), FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE, FOREIGN KEY (restaurant_id) REFERENCES restaurants(id) ON DELETE CASCADE)").run();
+    await db.prepare("CREATE INDEX IF NOT EXISTS idx_favorites_user ON favorites(user_id)").run();
+  }
+
+  await runStatements(db, PROVINCES.map((p) => db.prepare("INSERT OR IGNORE INTO provinces (name_th) VALUES (?)").bind(p)));
+  await runStatements(db, RESTAURANT_CATEGORIES.map((c, i) => db.prepare("INSERT INTO restaurant_categories (slug, name, description, sort_order) VALUES (?,?,?,?) ON CONFLICT(slug) DO UPDATE SET name = excluded.name, description = excluded.description, sort_order = excluded.sort_order").bind(c[0], c[1], c[2], i)));
+  const allowedSlugs = new Set(RESTAURANT_CATEGORIES.map((c) => c[0]));
+  const existingCats = await db.prepare("SELECT id, slug FROM restaurant_categories").all();
+  const removeIds = existingCats.results.filter((c) => !allowedSlugs.has(c.slug)).map((c) => c.id);
+  if (removeIds.length) {
+    const ph = removeIds.map(() => "?").join(",");
+    await db.prepare("DELETE FROM restaurant_category_links WHERE category_id IN (" + ph + ")").bind(...removeIds).run();
+    await db.prepare("DELETE FROM restaurant_categories WHERE id IN (" + ph + ")").bind(...removeIds).run();
+  }
+  await runStatements(db, FOOD_CATEGORIES.map((c, i) => db.prepare("INSERT OR IGNORE INTO food_categories (slug, name, sort_order) VALUES (?,?,?)").bind(c[0], c[1], i)));
+
+  const migrated = await db.prepare("SELECT value FROM app_meta WHERE key = 'halal_find_v1'").first();
+  if (!migrated) {
+    const demoIds = await db.prepare("SELECT id FROM restaurants WHERE is_demo = 1").all();
+    const ids = demoIds.results.map((r) => r.id);
+    if (ids.length) {
+      const ph = ids.map(() => "?").join(",");
+      const tables = ["reviews", "menus", "restaurant_menu_items", "restaurant_images", "restaurant_category_links", "halal_certifications", "halal_certs", "favorites", "owner_claims", "restaurant_reports"];
+      const deletes = [];
+      for (const t of tables) {
+        const cols = await tableColumns(db, t);
+        const col = t === "halal_certs" || t === "halal_certifications" ? "target_id" : t === "menu" ? "restaurant_id" : "restaurant_id";
+        if (cols.has("restaurant_id") || cols.has(col)) {
+          const useCol = cols.has("restaurant_id") ? "restaurant_id" : col;
+          deletes.push(db.prepare("DELETE FROM " + t + " WHERE " + useCol + " IN (" + ph + ")").bind(...ids));
+        }
+      }
+      deletes.push(db.prepare("DELETE FROM restaurants WHERE id IN (" + ph + ")").bind(...ids));
+      await runStatements(db, deletes);
+    }
+    try {
+      const oldMenuCols = await tableColumns(db, "restaurant_menu_items");
+      if (oldMenuCols.has("restaurant_id")) {
+        await db.prepare("INSERT OR IGNORE INTO menus (restaurant_id, name, description, price, available) SELECT restaurant_id, name, COALESCE(note, ''), price, 1 FROM restaurant_menu_items WHERE is_demo = 0").run();
+      }
+    } catch {}
+    try {
+      await db.prepare("INSERT OR IGNORE INTO halal_certifications (restaurant_id, status, issuer, cert_no, valid_from, valid_until, verified_at, verified_by, created_at, updated_at) SELECT target_id, status, COALESCE(issuer,''), COALESCE(cert_no,''), COALESCE(valid_from,''), COALESCE(valid_until,''), COALESCE(verified_at,''), COALESCE(verified_by,''), datetime('now'), datetime('now') FROM halal_certs WHERE target_type = 'restaurant'").run();
+    } catch {}
+    await db.prepare("UPDATE restaurants SET moderation_status = 'approved' WHERE approved = 1 AND moderation_status = 'pending'").run();
+    try {
+      await db.prepare("DELETE FROM foods WHERE is_demo = 1").run();
+    } catch {}
+    await db.prepare("INSERT INTO app_meta (key, value) VALUES ('halal_find_v1', '1') ON CONFLICT(key) DO UPDATE SET value = '1'").run();
+  }
+
+  const users = await db.prepare("SELECT COUNT(*) AS c FROM users").first();
+  if (!users || !users.c) {
+    const adminPass = await makePassword("admin1234");
+    await db.prepare("INSERT INTO users (username, display_name, email, password_hash, salt, role) VALUES (?,?,?,?,?,?)")
+      .bind("admin", "ผู้ดูแลระบบ", "admin@halalfind.local", adminPass.hash, adminPass.salt, "admin")
+      .run();
+  }
+}
+
 function ready() {
   if (!dbReady) dbReady = init();
   return dbReady;
 }
 
-function demoMenuStatements(db, restaurantId) {
-  return DEMO_MENU_ITEMS.map(([name, price, note]) =>
-    db.prepare("INSERT INTO restaurant_menu_items (restaurant_id,name,price,note,is_demo) VALUES (?,?,?,?,1)").bind(restaurantId, name, price, note)
-  );
-}
-
-async function ensureCoverage() {
-  const db = env.DB;
-  const existing = await db.prepare("SELECT DISTINCT province FROM restaurants").all();
-  const have = new Set(existing.results.map((r) => r.province));
-  const missing = Object.entries(PROVINCE_CENTERS).filter(([province]) => !have.has(province));
-  if (missing.length) {
-    const inserts = missing.map(([province, [lat, lng]], i) =>
-      db
-        .prepare("INSERT INTO restaurants (name,province,district,subdistrict,lat,lng,types,hours,phone,about,approved,is_demo) VALUES (?,?,?,?,?,?,?,?,?,?,1,1)")
-        .bind("ครัวฮาลาล" + province, province, "เมือง", "", lat, lng, JSON.stringify(["halal"]), "10:00 - 21:00", "081-000-" + String(i + 1).padStart(4, "0"), "ร้านอาหารฮาลาลตัวอย่างประจำจังหวัด" + province + " (ข้อมูลสาธิต)")
-    );
-    const results = await db.batch(inserts);
-    const followUps = [];
-    results.forEach((result) => {
-      const rid = result.meta.last_row_id;
-      followUps.push(db.prepare("INSERT INTO halal_certs (target_type,target_id,status) VALUES ('restaurant',?,'unverified')").bind(rid));
-      followUps.push(...demoMenuStatements(db, rid));
-    });
-    await db.batch(followUps);
-  }
-  const noMenu = await db
-    .prepare("SELECT r.id FROM restaurants r WHERE r.is_demo = 1 AND NOT EXISTS (SELECT 1 FROM restaurant_menu_items m WHERE m.restaurant_id = r.id)")
-    .all();
-  const menuStmts = [];
-  noMenu.results.forEach((row) => menuStmts.push(...demoMenuStatements(db, row.id)));
-  if (menuStmts.length) await db.batch(menuStmts);
-}
-
-async function ensureFoodCoverage() {
-  const db = env.DB;
-  const counts = await db.prepare("SELECT category, COUNT(*) AS c FROM foods GROUP BY category").all();
-  const have = {};
-  counts.results.forEach((r) => {
-    have[r.category] = r.c;
-  });
-  const existing = await db.prepare("SELECT name FROM foods").all();
-  const usedNames = new Set(existing.results.map((r) => r.name));
-  const inserts = [];
-  for (const category of Object.keys(FOOD_GEN)) {
-    let need = FOOD_COVERAGE_TARGET - (have[category] || 0);
-    if (need <= 0) continue;
-    for (const f of buildExtraFoods(category)) {
-      if (need <= 0) break;
-      if (usedNames.has(f.name)) continue;
-      usedNames.add(f.name);
-      inserts.push(
-        db
-          .prepare("INSERT INTO foods (slug,name,name_en,category,img,cal,sugar,fat,protein,cost,ingredients,allergens,healthy,veg,is_demo) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,1)")
-          .bind(f.slug, f.name, f.name_en, f.category, f.img, f.cal, f.sugar, f.fat, f.protein, f.cost, JSON.stringify(f.ingredients), JSON.stringify(f.allergens), f.healthy ? 1 : 0, f.veg ? 1 : 0)
-      );
-      need--;
-    }
-  }
-  if (inserts.length) await db.batch(inserts);
-  await db.prepare("UPDATE foods SET img = '/api/food-image/' || slug WHERE slug IS NOT NULL AND slug != '' AND img != ('/api/food-image/' || slug)").run();
-}
-
-async function init() {
-  for (const sql of SCHEMA) {
-    await env.DB.prepare(sql).run();
-  }
-  const c = await env.DB.prepare("SELECT COUNT(*) AS c FROM foods").first();
-  if (!c || !c.c) {
-    await seed(env.DB);
-  }
-  await ensureFoodCoverage();
-  await ensureCoverage();
-}
-
 function h(fn) {
   return (req, res) => {
-    fn(req, res).catch((e) => {
+    Promise.resolve(fn(req, res)).catch((e) => {
+      if (e instanceof ApiError) {
+        res.status(e.status).json({ error: e.message });
+        return;
+      }
       console.error(e);
       res.status(500).json({ error: "เกิดข้อผิดพลาดภายในเซิร์ฟเวอร์ กรุณาลองอีกครั้ง" });
     });
@@ -595,53 +520,312 @@ async function authUser(req) {
   const header = req.headers.authorization || "";
   const token = header.startsWith("Bearer ") ? header.slice(7) : "";
   if (!token) return null;
-  const row = await env.DB.prepare("SELECT u.* FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.token = ?").bind(token).first();
-  return row || null;
+  return env.DB.prepare("SELECT u.* FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.token = ?").bind(token).first();
 }
 
-function bad(res, status, message) {
-  res.status(status).json({ error: message });
+async function requireUser(req) {
+  const user = await authUser(req);
+  if (!user) throw new ApiError(401, "กรุณาเข้าสู่ระบบก่อนใช้งาน");
+  return user;
 }
 
-const ADMIN_ROLES = ["admin", "food_admin", "halal_officer"];
+async function requireAdmin(req) {
+  const user = await requireUser(req);
+  if (user.role !== "admin") throw new ApiError(403, "หน้านี้สำหรับผู้ดูแลระบบเท่านั้น");
+  return user;
+}
 
-function hasAdminRole(user) {
-  return !!user && ADMIN_ROLES.includes(user.role);
+async function createSession(userId) {
+  const token = randomHex(32);
+  await env.DB.prepare("INSERT INTO sessions (token, user_id) VALUES (?,?)").bind(token, userId).run();
+  return token;
+}
+
+async function fetchRestaurantRow(id) {
+  return env.DB.prepare(REST_SELECT + " WHERE r.id = ?").bind(id).first();
+}
+
+async function fetchFavoriteSet(userId, ids) {
+  if (!userId || !ids.length) return new Set();
+  const rows = await env.DB.prepare("SELECT restaurant_id FROM favorites WHERE user_id = ? AND restaurant_id IN (" + ids.map(() => "?").join(",") + ")").bind(userId, ...ids).all();
+  return new Set(rows.results.map((r) => r.restaurant_id));
+}
+
+function scoreRelevance(row, q) {
+  if (!q) return 0;
+  const term = q.toLowerCase();
+  const name = String(row.name || "").toLowerCase();
+  let score = 0;
+  if (name === term) score += 100;
+  else if (name.startsWith(term)) score += 60;
+  else if (name.includes(term)) score += 40;
+  if (String(row.province || "").toLowerCase().includes(term)) score += 15;
+  if (String(row.district || "").toLowerCase().includes(term)) score += 10;
+  if (String(row.about || "").toLowerCase().includes(term)) score += 8;
+  return score;
 }
 
 app.get(
-  "/api/stats",
+  "/api/meta",
   h(async (req, res) => {
     await ready();
-    const foods = await env.DB.prepare("SELECT COUNT(*) AS c FROM foods").first();
-    const restaurants = await env.DB.prepare("SELECT COUNT(*) AS c FROM restaurants WHERE approved = 1").first();
-    const provinces = await env.DB.prepare("SELECT COUNT(DISTINCT province) AS c FROM restaurants WHERE approved = 1").first();
-    const verified = await env.DB.prepare("SELECT COUNT(*) AS c FROM halal_certs WHERE status = 'verified'").first();
-    const users = await env.DB.prepare("SELECT COUNT(*) AS c FROM users").first();
-    res.json({ foods: foods.c, restaurants: restaurants.c, provinces: provinces.c, verified: verified.c, users: users.c });
+    const cats = await env.DB.prepare("SELECT rc.*, (SELECT COUNT(*) FROM restaurant_category_links l JOIN restaurants r ON r.id = l.restaurant_id WHERE l.category_id = rc.id AND r.approved = 1) AS count FROM restaurant_categories rc ORDER BY rc.sort_order, rc.id").all();
+    const foodCats = await env.DB.prepare("SELECT * FROM food_categories ORDER BY sort_order, id").all();
+    const provinces = await env.DB.prepare("SELECT p.id, p.name_th, (SELECT COUNT(*) FROM restaurants r WHERE r.province = p.name_th AND r.approved = 1) AS count FROM provinces p ORDER BY p.id").all();
+    const restaurantCount = await env.DB.prepare("SELECT COUNT(*) AS c FROM restaurants WHERE approved = 1").first();
+    const certified = await env.DB.prepare("SELECT COUNT(*) AS c FROM halal_certifications h JOIN restaurants r ON r.id = h.restaurant_id WHERE r.approved = 1 AND h.status = 'verified' AND (h.valid_until = '' OR h.valid_until >= ?)").bind(todayStr()).first();
+    res.json({
+      categories: cats.results,
+      food_categories: foodCats.results,
+      provinces: provinces.results,
+      stats: { restaurants: restaurantCount ? restaurantCount.c : 0, certified: certified ? certified.c : 0, provinces: 77 },
+      map_tiles: "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+    });
   })
 );
+
+app.get(
+  "/api/areas",
+  h(async (req, res) => {
+    await ready();
+    const province = String(req.query.province || "").trim();
+    const district = String(req.query.district || "").trim();
+    if (!province) {
+      const rows = await env.DB.prepare("SELECT name_th FROM provinces ORDER BY id").all();
+      return res.json({ districts: [], subdistricts: [], provinces: rows.results.map((r) => r.name_th) });
+    }
+    const d1 = await env.DB.prepare("SELECT d.name_th AS name FROM districts d JOIN provinces p ON p.id = d.province_id WHERE p.name_th = ? UNION SELECT DISTINCT district AS name FROM restaurants WHERE province = ? AND approved = 1 AND district != '' ORDER BY name").bind(province, province).all();
+    let subs = [];
+    if (district) {
+      const s1 = await env.DB.prepare("SELECT s.name_th AS name FROM subdistricts s JOIN districts d ON d.id = s.district_id JOIN provinces p ON p.id = d.province_id WHERE p.name_th = ? AND d.name_th = ? UNION SELECT DISTINCT subdistrict AS name FROM restaurants WHERE province = ? AND district = ? AND approved = 1 AND subdistrict != '' ORDER BY name").bind(province, district, province, district).all();
+      subs = s1.results.map((r) => r.name);
+    }
+    res.json({ districts: d1.results.map((r) => r.name), subdistricts: subs });
+  })
+);
+
+app.get(
+  "/api/restaurants",
+  h(async (req, res) => {
+    await ready();
+    const q = String(req.query.search || req.query.q || "").trim();
+    const province = String(req.query.province || "").trim();
+    const district = String(req.query.district || "").trim();
+    const subdistrict = String(req.query.subdistrict || "").trim();
+    const category = String(req.query.category || "").trim();
+    const price = String(req.query.price || "").trim();
+    const rating = Number(req.query.rating || 0);
+    const halal = String(req.query.halal || "").trim();
+    const open = String(req.query.open || "").trim();
+    const withCoords = String(req.query.with_coords || "") === "1";
+    const lat = req.query.lat !== undefined && req.query.lat !== "" ? Number(req.query.lat) : null;
+    const lng = req.query.lng !== undefined && req.query.lng !== "" ? Number(req.query.lng) : null;
+    const radius = req.query.radius !== undefined && req.query.radius !== "" ? Number(req.query.radius) : null;
+    const sort = String(req.query.sort || (q ? "relevance" : "newest"));
+    const page = Math.max(1, Math.floor(Number(req.query.page || 1)));
+    const limit = Math.min(500, Math.max(1, Math.floor(Number(req.query.limit || 12))));
+
+    let sql = REST_SELECT + " WHERE r.approved = 1";
+    const params = [];
+    if (q) {
+      const w = "%" + q + "%";
+      sql += " AND (r.name LIKE ? OR r.about LIKE ? OR r.province LIKE ? OR r.district LIKE ? OR r.subdistrict LIKE ? OR r.address LIKE ? OR EXISTS (SELECT 1 FROM menus m WHERE m.restaurant_id = r.id AND m.name LIKE ?) OR EXISTS (SELECT 1 FROM restaurant_category_links l JOIN restaurant_categories rc ON rc.id = l.category_id WHERE l.restaurant_id = r.id AND rc.name LIKE ?))";
+      params.push(w, w, w, w, w, w, w, w);
+    }
+    if (province) {
+      sql += " AND r.province = ?";
+      params.push(province);
+    }
+    if (district) {
+      sql += " AND r.district = ?";
+      params.push(district);
+    }
+    if (subdistrict) {
+      sql += " AND r.subdistrict = ?";
+      params.push(subdistrict);
+    }
+    if (category) {
+      sql += " AND EXISTS (SELECT 1 FROM restaurant_category_links l JOIN restaurant_categories rc ON rc.id = l.category_id WHERE l.restaurant_id = r.id AND (rc.slug = ? OR rc.name = ? OR CAST(rc.id AS TEXT) = ?))";
+      params.push(category, category, category);
+    }
+    if (price === "low") sql += " AND r.price_min > 0 AND r.price_max > 0 AND r.price_min <= 100";
+    if (price === "mid") sql += " AND r.price_min > 0 AND r.price_max > 0 AND r.price_min <= 300 AND r.price_max >= 100";
+    if (price === "high") sql += " AND r.price_min > 0 AND r.price_max > 0 AND r.price_max >= 300";
+    if (rating > 0) {
+      sql += " AND COALESCE(agg.avg_rating, 0) >= ?";
+      params.push(rating);
+    }
+    if (halal) {
+      if (halal === "verified") {
+        sql += " AND COALESCE(h.status, 'unverified') = 'verified' AND (h.valid_until = '' OR h.valid_until >= ?)";
+        params.push(todayStr());
+      } else if (halal === "expired") {
+        sql += " AND (COALESCE(h.status, 'unverified') = 'expired' OR (COALESCE(h.status, 'unverified') = 'verified' AND h.valid_until != '' AND h.valid_until < ?))";
+        params.push(todayStr());
+      } else {
+        sql += " AND COALESCE(h.status, 'unverified') = ?";
+        params.push(halal);
+      }
+    }
+    if (open === "open") sql += " AND r.open_status = 'open'";
+    if (withCoords) sql += " AND r.lat IS NOT NULL AND r.lng IS NOT NULL";
+    sql += " ORDER BY r.id DESC LIMIT 1000";
+    const rows = await env.DB.prepare(sql).bind(...params).all();
+    let list = rows.results.map(mapRestaurant);
+    const hasUserCoords = lat !== null && lng !== null && !Number.isNaN(lat) && !Number.isNaN(lng) && lat >= -90 && lat <= 90 && lng >= -180 && lng <= 180;
+    if (hasUserCoords) {
+      list.forEach((r) => {
+        r.distance = r.lat !== null && r.lng !== null ? haversineKm(lat, lng, r.lat, r.lng) : null;
+      });
+      if (radius !== null && !Number.isNaN(radius) && radius > 0) {
+        list = list.filter((r) => r.distance !== null && r.distance <= radius);
+      }
+    }
+    if (sort === "distance" && hasUserCoords) {
+      list.sort((a, b) => (a.distance === null ? Infinity : a.distance) - (b.distance === null ? Infinity : b.distance));
+    } else if (sort === "rating") {
+      list.sort((a, b) => b.rating - a.rating || b.review_count - a.review_count);
+    } else if (sort === "price_asc") {
+      list.sort((a, b) => (a.price_min > 0 ? a.price_min : Infinity) - (b.price_min > 0 ? b.price_min : Infinity));
+    } else if (sort === "price_desc") {
+      list.sort((a, b) => (b.price_max > 0 ? b.price_max : -1) - (a.price_max > 0 ? a.price_max : -1));
+    } else if (sort === "relevance" && q) {
+      list.sort((a, b) => scoreRelevance(b, q) - scoreRelevance(a, q) || b.rating - a.rating || b.id - a.id);
+    } else if (sort === "newest" || sort === "relevance") {
+      list.sort((a, b) => String(b.created_at).localeCompare(String(a.created_at)) || b.id - a.id);
+    } else if (sort === "distance") {
+      list.sort((a, b) => b.rating - a.rating || b.id - a.id);
+    }
+    const total = list.length;
+    const start = (page - 1) * limit;
+    const items = list.slice(start, start + limit);
+    const user = await authUser(req);
+    if (user && items.length) {
+      const favIds = await fetchFavoriteSet(user.id, items.map((r) => r.id));
+      items.forEach((r) => {
+        r.favorite = favIds.has(r.id);
+      });
+    }
+    res.json({ items: items, total: total, page: page, limit: limit, total_pages: Math.max(1, Math.ceil(total / limit)) });
+  })
+);
+
+app.get(
+  "/api/categories/:slug",
+  h(async (req, res) => {
+    await ready();
+    const slug = String(req.params.slug || "").trim();
+    const category = await env.DB.prepare("SELECT * FROM restaurant_categories WHERE slug = ? OR name = ? OR CAST(id AS TEXT) = ?").bind(slug, slug, slug).first();
+    if (!category) throw new ApiError(404, "ไม่พบหมวดหมู่อาหารนี้");
+    const rows = await env.DB.prepare(
+      REST_SELECT + " WHERE r.approved = 1 AND EXISTS (SELECT 1 FROM restaurant_category_links l WHERE l.restaurant_id = r.id AND l.category_id = ?) ORDER BY COALESCE(agg.avg_rating, 0) DESC, r.id DESC"
+    ).bind(category.id).all();
+    const restaurants = rows.results.map(mapRestaurant);
+    let menus = [];
+    if (restaurants.length) {
+      const ids = restaurants.map((r) => r.id);
+      const mRows = await env.DB.prepare(
+        "SELECT m.*, fc.name AS category_name, r.name AS restaurant_name, r.province, r.district FROM menus m JOIN restaurants r ON r.id = m.restaurant_id LEFT JOIN food_categories fc ON fc.id = m.category_id WHERE m.restaurant_id IN (" + ids.map(() => "?").join(",") + ") ORDER BY m.id DESC"
+      ).bind(...ids).all();
+      menus = mRows.results.map((m) => ({ ...mapMenu(m), restaurant_name: m.restaurant_name, province: m.province || "", district: m.district || "" }));
+    }
+    res.json({ category: category, restaurants: restaurants, menus: menus });
+  })
+);
+
+app.get(
+  "/api/provinces/:name",
+  h(async (req, res) => {
+    await ready();
+    const name = decodeURIComponent(String(req.params.name || "")).trim();
+    const province = await env.DB.prepare("SELECT * FROM provinces WHERE name_th = ?").bind(name).first();
+    if (!province) throw new ApiError(404, "ไม่พบจังหวัดนี้");
+    const rows = await env.DB.prepare(REST_SELECT + " WHERE r.approved = 1 AND r.province = ? ORDER BY COALESCE(agg.avg_rating, 0) DESC, r.id DESC").bind(name).all();
+    const restaurants = rows.results.map(mapRestaurant);
+    const districtRows = await env.DB.prepare("SELECT district, COUNT(*) AS count FROM restaurants WHERE approved = 1 AND province = ? GROUP BY district ORDER BY district").bind(name).all();
+    res.json({
+      province: { id: province.id, name_th: province.name_th },
+      restaurants: restaurants,
+      districts: districtRows.results.map((d) => ({ name: d.district || "", count: d.count })),
+    });
+  })
+);
+
+app.get(
+  "/api/restaurants/:id",
+  h(async (req, res) => {
+    await ready();
+    const id = Number(req.params.id);
+    const row = await env.DB.prepare(REST_SELECT + " WHERE r.id = ? AND r.approved = 1").bind(id).first();
+    if (!row) throw new ApiError(404, "ไม่พบร้านอาหารนี้");
+    const restaurant = mapRestaurant(row);
+    const user = await authUser(req);
+    if (user) {
+      const fav = await env.DB.prepare("SELECT 1 AS ok FROM favorites WHERE user_id = ? AND restaurant_id = ?").bind(user.id, id).first();
+      restaurant.favorite = !!fav;
+      restaurant.is_owner = !!user && restaurant.owner_id === user.id;
+    }
+    const menusRows = await env.DB.prepare("SELECT m.*, fc.name AS category_name FROM menus m LEFT JOIN food_categories fc ON fc.id = m.category_id WHERE m.restaurant_id = ? ORDER BY fc.sort_order, m.id").bind(id).all();
+    const menus = menusRows.results.map(mapMenu);
+    const images = await env.DB.prepare("SELECT id, image, caption, created_at FROM restaurant_images WHERE restaurant_id = ? ORDER BY id").bind(id).all();
+    const revRows = await env.DB.prepare("SELECT r.id, r.restaurant_id, r.user_id, r.display_name, r.rating, r.comment, r.created_at FROM reviews r WHERE r.restaurant_id = ? ORDER BY r.created_at DESC, r.id DESC").bind(id).all();
+    const reviews = revRows.results;
+    if (reviews.length) {
+      const reviewIds = reviews.map((r) => r.id);
+      const imgRows = await env.DB.prepare("SELECT review_id, image FROM review_images WHERE review_id IN (" + reviewIds.map(() => "?").join(",") + ") ORDER BY id").bind(...reviewIds).all();
+      const grouped = {};
+      imgRows.results.forEach((im) => {
+        if (!grouped[im.review_id]) grouped[im.review_id] = [];
+        grouped[im.review_id].push(im.image);
+      });
+      reviews.forEach((r) => {
+        r.images = grouped[r.id] || [];
+      });
+    }
+    let myReview = null;
+    if (user) {
+      const my = await env.DB.prepare("SELECT id FROM reviews WHERE restaurant_id = ? AND user_id = ? ORDER BY id DESC LIMIT 1").bind(id, user.id).first();
+      myReview = my ? my.id : null;
+    }
+    if (user && hasUserCoordsQuery(req)) {
+      const la = Number(req.query.lat);
+      const ln = Number(req.query.lng);
+      if (restaurant.lat !== null && restaurant.lng !== null) restaurant.distance = haversineKm(la, ln, restaurant.lat, restaurant.lng);
+    }
+    res.json({ restaurant: restaurant, menus: menus, images: images.results, reviews: reviews, my_review_id: myReview });
+  })
+);
+
+function hasUserCoordsQuery(req) {
+  if (req.query.lat === undefined || req.query.lng === undefined || req.query.lat === "" || req.query.lng === "") return false;
+  const lat = Number(req.query.lat);
+  const lng = Number(req.query.lng);
+  return !Number.isNaN(lat) && !Number.isNaN(lng) && lat >= -90 && lat <= 90 && lng >= -180 && lng <= 180;
+}
 
 app.post(
   "/api/auth/register",
   h(async (req, res) => {
     await ready();
-    const username = String(req.body.username || "").trim();
-    const displayName = String(req.body.display_name || "").trim();
+    const email = cleanEmail(req.body.email);
+    const displayName = cleanText(req.body.display_name, 80, true, "ชื่อที่แสดง");
     const password = String(req.body.password || "");
-    if (username.length < 3 || username.length > 30) return bad(res, 400, "ชื่อผู้ใช้ต้องมีความยาว 3-30 ตัวอักษร");
-    if (!/^[A-Za-z0-9_.-]+$/.test(username)) return bad(res, 400, "ชื่อผู้ใช้ใช้ได้เฉพาะภาษาอังกฤษ ตัวเลข และ _ . - เท่านั้น");
-    if (password.length < 6) return bad(res, 400, "รหัสผ่านต้องมีอย่างน้อย 6 ตัวอักษร");
-    if (!displayName) return bad(res, 400, "กรุณากรอกชื่อที่แสดง");
-    const exists = await env.DB.prepare("SELECT id FROM users WHERE username = ?").bind(username).first();
-    if (exists) return bad(res, 409, "ชื่อผู้ใช้นี้มีคนใช้แล้ว กรุณาเลือกชื่อใหม่");
-    const salt = randomHex(16);
-    const hash = await hashPassword(password, salt);
-    const info = await env.DB.prepare("INSERT INTO users (username, display_name, password_hash, salt, role) VALUES (?,?,?,?,?)").bind(username, displayName, hash, salt, "user").run();
-    const token = randomHex(32);
-    await env.DB.prepare("INSERT INTO sessions (token, user_id) VALUES (?,?)").bind(token, info.meta.last_row_id).run();
-    const user = await env.DB.prepare("SELECT * FROM users WHERE id = ?").bind(info.meta.last_row_id).first();
-    res.status(201).json({ token, user: mapUser(user) });
+    if (password.length < 8) throw new ApiError(400, "รหัสผ่านต้องมีอย่างน้อย 8 ตัวอักษร");
+    const exists = await env.DB.prepare("SELECT id FROM users WHERE lower(email) = ? OR lower(username) = ?").bind(email, email).first();
+    if (exists) throw new ApiError(409, "อีเมลนี้มีบัญชีอยู่แล้ว");
+    const base = email.split("@")[0].replace(/[^A-Za-z0-9_.-]/g, "").slice(0, 20) || "user";
+    let username = base;
+    for (let i = 0; i < 5; i++) {
+      const taken = await env.DB.prepare("SELECT id FROM users WHERE lower(username) = ?").bind(username.toLowerCase()).first();
+      if (!taken) break;
+      username = base + randomHex(2);
+    }
+    const pass = await makePassword(password);
+    const row = await env.DB.prepare("INSERT INTO users (username, display_name, email, password_hash, salt, role) VALUES (?,?,?,?,?,'user') RETURNING *")
+      .bind(username, displayName, email, pass.hash, pass.salt)
+      .first();
+    const token = await createSession(row.id);
+    res.status(201).json({ token: token, user: mapUser(row) });
   })
 );
 
@@ -649,15 +833,15 @@ app.post(
   "/api/auth/login",
   h(async (req, res) => {
     await ready();
-    const username = String(req.body.username || "").trim();
+    const identifier = String(req.body.email || req.body.username || req.body.identifier || "").trim().toLowerCase();
     const password = String(req.body.password || "");
-    const user = await env.DB.prepare("SELECT * FROM users WHERE username = ?").bind(username).first();
-    if (!user) return bad(res, 401, "ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง");
-    const hash = await hashPassword(password, user.salt);
-    if (hash !== user.password_hash) return bad(res, 401, "ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง");
-    const token = randomHex(32);
-    await env.DB.prepare("INSERT INTO sessions (token, user_id) VALUES (?,?)").bind(token, user.id).run();
-    res.json({ token, user: mapUser(user) });
+    if (!identifier || !password) throw new ApiError(400, "กรุณากรอกอีเมลและรหัสผ่าน");
+    const user = await env.DB.prepare("SELECT * FROM users WHERE lower(email) = ? OR lower(username) = ?").bind(identifier, identifier).first();
+    if (!user) throw new ApiError(401, "อีเมลหรือรหัสผ่านไม่ถูกต้อง");
+    const ok = await verifyPassword(password, user.password_hash, user.salt);
+    if (!ok) throw new ApiError(401, "อีเมลหรือรหัสผ่านไม่ถูกต้อง");
+    const token = await createSession(user.id);
+    res.json({ token: token, user: mapUser(user) });
   })
 );
 
@@ -676,9 +860,22 @@ app.get(
   "/api/auth/me",
   h(async (req, res) => {
     await ready();
-    const user = await authUser(req);
-    if (!user) return bad(res, 401, "กรุณาเข้าสู่ระบบก่อนใช้งาน");
+    const user = await requireUser(req);
     res.json({ user: mapUser(user) });
+  })
+);
+
+app.post(
+  "/api/auth/forgot",
+  h(async (req, res) => {
+    await ready();
+    const email = cleanEmail(req.body.email);
+    const user = await env.DB.prepare("SELECT id, email FROM users WHERE lower(email) = ?").bind(email).first();
+    if (user) {
+      const existing = await env.DB.prepare("SELECT id FROM password_reset_requests WHERE user_id = ? AND status = 'pending'").bind(user.id).first();
+      if (!existing) await env.DB.prepare("INSERT INTO password_reset_requests (user_id, email) VALUES (?,?)").bind(user.id, email).run();
+    }
+    res.json({ ok: true, message: "ส่งคำขอลืมรหัสผ่านแล้ว ผู้ดูแลระบบจะตรวจสอบและติดต่อกลับ" });
   })
 );
 
@@ -686,288 +883,163 @@ app.put(
   "/api/profile",
   h(async (req, res) => {
     await ready();
-    const user = await authUser(req);
-    if (!user) return bad(res, 401, "กรุณาเข้าสู่ระบบก่อนใช้งาน");
-    const displayName = String(req.body.display_name || user.display_name).trim();
-    const email = String(req.body.email || "").trim();
-    const phone = String(req.body.phone || "").trim();
-    if (!displayName) return bad(res, 400, "กรุณากรอกชื่อที่แสดง");
-    await env.DB.prepare("UPDATE users SET display_name = ?, email = ?, phone = ? WHERE id = ?").bind(displayName, email, phone, user.id).run();
-    const fresh = await env.DB.prepare("SELECT * FROM users WHERE id = ?").bind(user.id).first();
-    res.json({ user: mapUser(fresh) });
-  })
-);
-
-app.get(
-  "/api/foods",
-  h(async (req, res) => {
-    await ready();
-    const search = String(req.query.search || "").trim();
-    const category = String(req.query.category || "").trim();
-    const sort = String(req.query.sort || "").trim();
-    const maxCal = String(req.query.max_cal || "").trim();
-    const minCost = String(req.query.min_cost || "").trim();
-    const maxCost = String(req.query.max_cost || "").trim();
-    const healthy = String(req.query.healthy || "").trim();
-    const veg = String(req.query.veg || "").trim();
-    const excludeAllergens = String(req.query.exclude_allergens || "");
-    let sql = "SELECT * FROM foods WHERE 1=1";
-    const params = [];
-    if (search) {
-      const w = "%" + search + "%";
-      sql += " AND (name LIKE ? OR name_en LIKE ? OR ingredients LIKE ?)";
-      params.push(w, w, w);
-    }
-    if (category) {
-      sql += " AND category = ?";
-      params.push(category);
-    }
-    if (maxCal) {
-      sql += " AND cal <= ?";
-      params.push(Number(maxCal));
-    }
-    if (minCost) {
-      sql += " AND cost >= ?";
-      params.push(Number(minCost));
-    }
-    if (maxCost) {
-      sql += " AND cost <= ?";
-      params.push(Number(maxCost));
-    }
-    if (healthy === "1") sql += " AND healthy = 1";
-    if (veg === "1") sql += " AND veg = 1";
-    excludeAllergens.split(",").map((s) => s.trim()).filter(Boolean).forEach((tag) => {
-      sql += " AND (allergens IS NULL OR allergens NOT LIKE ?)";
-      params.push("%" + tag + "%");
-    });
-    const order = { cal: "cal ASC", sugar: "sugar ASC", cost: "cost ASC", cal_desc: "cal DESC" }[sort];
-    sql += order ? " ORDER BY " + order : " ORDER BY id";
-    const rows = await env.DB.prepare(sql).bind(...params).all();
-    res.json(rows.results.map(mapFood));
-  })
-);
-
-const FOOD_CATEGORIES = ["main", "rice-noodle", "salad", "soup", "snack", "drink"];
-
-app.get(
-  "/api/items",
-  h(async (req, res) => {
-    await ready();
-    const rows = await env.DB.prepare("SELECT * FROM foods ORDER BY id").all();
-    res.json(rows.results.map(mapFood));
-  })
-);
-
-app.post(
-  "/api/items",
-  h(async (req, res) => {
-    await ready();
-    const body = req.body || {};
-    const name = String(body.title !== undefined ? body.title : body.name || "").trim().slice(0, 120);
-    if (!name) return bad(res, 400, "กรุณากรอกชื่อเมนูอาหาร");
-    const category = FOOD_CATEGORIES.includes(body.category) ? body.category : "main";
-    const nameEn = String(body.name_en || "").trim().slice(0, 120);
-    const cal = Math.max(0, Math.round(Number(body.cal) || 0));
-    const sugar = Math.max(0, Math.round(Number(body.sugar) || 0));
-    const fat = Math.max(0, Math.round(Number(body.fat) || 0));
-    const protein = Math.max(0, Math.round(Number(body.protein) || 0));
-    const cost = Math.max(0, Math.round(Number(body.cost) || 0));
-    const ingredients = Array.isArray(body.ingredients) ? body.ingredients.map((x) => String(x).trim()).filter(Boolean).slice(0, 50) : [];
-    const allergens = Array.isArray(body.allergens) ? body.allergens.map((x) => String(x).trim()).filter(Boolean).slice(0, 20) : [];
-    const healthy = body.healthy ? 1 : 0;
-    const veg = body.veg ? 1 : 0;
-    const slug = "custom-" + Date.now().toString(36) + "-" + randomHex(3);
-    const img = "/api/food-image/" + slug;
-    const row = await env.DB.prepare("INSERT INTO foods (slug,name,name_en,category,img,cal,sugar,fat,protein,cost,ingredients,allergens,healthy,veg,is_demo) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,0) RETURNING *")
-      .bind(slug, name, nameEn, category, img, cal, sugar, fat, protein, cost, JSON.stringify(ingredients), JSON.stringify(allergens), healthy, veg)
+    const user = await requireUser(req);
+    const displayName = cleanText(req.body.display_name, 80, true, "ชื่อที่แสดง");
+    const phone = cleanText(req.body.phone, 40, false, "เบอร์โทร");
+    const bio = cleanText(req.body.bio, 500, false, "แนะนำตัว");
+    const avatar = cleanImage(req.body.avatar, 350000, "รูปโปรไฟล์");
+    const row = await env.DB.prepare("UPDATE users SET display_name = ?, phone = ?, bio = ?, avatar = ?, updated_at = datetime('now') WHERE id = ? RETURNING *")
+      .bind(displayName, phone, bio, avatar, user.id)
       .first();
-    res.status(201).json(mapFood(row));
+    res.json({ user: mapUser(row) });
   })
 );
 
 app.put(
-  "/api/items/:id",
+  "/api/profile/password",
   h(async (req, res) => {
     await ready();
+    const user = await requireUser(req);
+    const current = String(req.body.current_password || "");
+    const next = String(req.body.new_password || "");
+    if (next.length < 8) throw new ApiError(400, "รหัสผ่านใหม่ต้องมีอย่างน้อย 8 ตัวอักษร");
+    const ok = await verifyPassword(current, user.password_hash, user.salt);
+    if (!ok) throw new ApiError(400, "รหัสผ่านปัจจุบันไม่ถูกต้อง");
+    const pass = await makePassword(next);
+    await env.DB.prepare("UPDATE users SET password_hash = ?, salt = ?, updated_at = datetime('now') WHERE id = ?").bind(pass.hash, pass.salt, user.id).run();
+    res.json({ ok: true });
+  })
+);
+
+app.get(
+  "/api/favorites",
+  h(async (req, res) => {
+    await ready();
+    const user = await requireUser(req);
+    const rows = await env.DB.prepare(REST_SELECT + " JOIN favorites fav ON fav.restaurant_id = r.id AND fav.user_id = ? WHERE r.approved = 1 ORDER BY fav.created_at DESC").bind(user.id).all();
+    const items = rows.results.map((r) => {
+      const m = mapRestaurant(r);
+      m.favorite = true;
+      return m;
+    });
+    res.json(items);
+  })
+);
+
+app.post(
+  "/api/favorites/:id",
+  h(async (req, res) => {
+    await ready();
+    const user = await requireUser(req);
     const id = Number(req.params.id);
-    const cur = await env.DB.prepare("SELECT * FROM foods WHERE id = ?").bind(id).first();
-    if (!cur) return bad(res, 404, "ไม่พบเมนูอาหารนี้");
-    const body = req.body || {};
-    const rawName = body.title !== undefined ? body.title : body.name;
-    const name = rawName !== undefined ? String(rawName || "").trim().slice(0, 120) : cur.name;
-    if (!name) return bad(res, 400, "กรุณากรอกชื่อเมนูอาหาร");
-    const category = body.category !== undefined ? (FOOD_CATEGORIES.includes(body.category) ? body.category : cur.category) : cur.category;
-    const nameEn = body.name_en !== undefined ? String(body.name_en || "").trim().slice(0, 120) : cur.name_en || "";
-    const numField = (key, fallback) => (body[key] !== undefined ? Math.max(0, Math.round(Number(body[key]) || 0)) : fallback);
-    const cal = numField("cal", cur.cal);
-    const sugar = numField("sugar", cur.sugar);
-    const fat = numField("fat", cur.fat);
-    const protein = numField("protein", cur.protein);
-    const cost = numField("cost", cur.cost);
-    const ingredients = Array.isArray(body.ingredients) ? body.ingredients.map((x) => String(x).trim()).filter(Boolean).slice(0, 50) : parseJson(cur.ingredients, []);
-    const allergens = Array.isArray(body.allergens) ? body.allergens.map((x) => String(x).trim()).filter(Boolean).slice(0, 20) : parseJson(cur.allergens, []);
-    const healthy = body.healthy !== undefined ? (body.healthy ? 1 : 0) : cur.healthy;
-    const veg = body.veg !== undefined ? (body.veg ? 1 : 0) : cur.veg;
-    const row = await env.DB.prepare("UPDATE foods SET name = ?, name_en = ?, category = ?, cal = ?, sugar = ?, fat = ?, protein = ?, cost = ?, ingredients = ?, allergens = ?, healthy = ?, veg = ? WHERE id = ? RETURNING *")
-      .bind(name, nameEn, category, cal, sugar, fat, protein, cost, JSON.stringify(ingredients), JSON.stringify(allergens), healthy, veg, id)
-      .first();
-    res.json(mapFood(row));
+    const row = await env.DB.prepare("SELECT id, province FROM restaurants WHERE id = ? AND approved = 1").bind(id).first();
+    if (!row) throw new ApiError(404, "ไม่พบร้านอาหารนี้");
+    await env.DB.prepare("INSERT OR IGNORE INTO favorites (user_id, restaurant_id) VALUES (?,?)").bind(user.id, id).run();
+    await addPassportStamp(user.id, row.province, id);
+    const missionResult = await evaluateMissions(user.id);
+    res.status(201).json({ ok: true, unlocked_badges: missionResult.newly_earned });
   })
 );
 
 app.delete(
-  "/api/items/:id",
+  "/api/favorites/:id",
   h(async (req, res) => {
     await ready();
-    const id = Number(req.params.id);
-    const info = await env.DB.prepare("DELETE FROM foods WHERE id = ?").bind(id).run();
-    if (!info.meta.changes) return bad(res, 404, "ไม่พบเมนูอาหารนี้");
-    await env.DB.prepare("DELETE FROM favorites WHERE food_id = ?").bind(id).run();
+    const user = await requireUser(req);
+    await env.DB.prepare("DELETE FROM favorites WHERE user_id = ? AND restaurant_id = ?").bind(user.id, Number(req.params.id)).run();
     res.status(204).end();
   })
 );
 
-app.get(
-  "/api/food-image/:slug",
-  h(async (req, res) => {
-    await ready();
-    const row = await env.DB.prepare("SELECT name, slug, category FROM foods WHERE slug = ?").bind(String(req.params.slug || "")).first();
-    if (!row) return bad(res, 404, "ไม่พบภาพเมนูนี้");
-    res.setHeader("Content-Type", "image/svg+xml; charset=utf-8");
-    res.setHeader("Cache-Control", "public, max-age=86400");
-    res.send(foodImageSvg(row));
-  })
-);
+async function saveRestaurantBasics(restaurantId, body, existing) {
+  const name = body.name !== undefined ? cleanText(body.name, 150, true, "ชื่อร้าน") : existing.name;
+  const province = body.province !== undefined ? cleanText(body.province, 80, true, "จังหวัด") : existing.province;
+  if (!PROVINCES.includes(province)) throw new ApiError(400, "กรุณาเลือกจังหวัดจากรายการ 77 จังหวัด");
+  const district = body.district !== undefined ? cleanText(body.district, 100, false, "อำเภอ/เขต") : existing.district || "";
+  const subdistrict = body.subdistrict !== undefined ? cleanText(body.subdistrict, 100, false, "ตำบล/แขวง") : existing.subdistrict || "";
+  const address = body.address !== undefined ? cleanText(body.address, 400, false, "ที่อยู่") : existing.address || "";
+  const hours = body.hours !== undefined ? cleanText(body.hours, 100, false, "เวลาเปิด-ปิด") : existing.hours || "";
+  const phone = body.phone !== undefined ? cleanText(body.phone, 40, false, "เบอร์โทร") : existing.phone || "";
+  const about = body.about !== undefined ? cleanText(body.about, 1500, false, "รายละเอียดร้าน") : existing.about || "";
+  const openStatus = body.open_status !== undefined ? String(body.open_status || "") : existing.open_status || "";
+  if (!["", "open", "closed"].includes(openStatus)) throw new ApiError(400, "สถานะเปิดให้บริการไม่ถูกต้อง");
+  const cover = body.cover_image !== undefined ? cleanImage(body.cover_image, 700000, "ภาพร้าน") : existing.cover_image || "";
+  const coords = body.lat !== undefined || body.lng !== undefined ? cleanCoords(body.lat, body.lng) : { lat: existing.lat === null || existing.lat === undefined ? null : Number(existing.lat), lng: existing.lng === null || existing.lng === undefined ? null : Number(existing.lng) };
+  const price = body.price_min !== undefined || body.price_max !== undefined ? cleanPriceRange(body.price_min, body.price_max) : { min: Number(existing.price_min || 0), max: Number(existing.price_max || 0) };
+  return { name: name, province: province, district: district, subdistrict: subdistrict, address: address, hours: hours, phone: phone, about: about, open_status: openStatus, cover_image: cover, lat: coords.lat, lng: coords.lng, price_min: price.min, price_max: price.max };
+}
 
-app.get(
-  "/api/foods/:id",
-  h(async (req, res) => {
-    await ready();
-    const row = await env.DB.prepare("SELECT * FROM foods WHERE id = ?").bind(Number(req.params.id)).first();
-    if (!row) return bad(res, 404, "ไม่พบเมนูอาหารนี้");
-    res.json(mapFood(row));
-  })
-);
+async function saveRestaurantImages(restaurantId, images, maxCount) {
+  if (!Array.isArray(images) || !images.length) return;
+  const existingCount = await env.DB.prepare("SELECT COUNT(*) AS c FROM restaurant_images WHERE restaurant_id = ?").bind(restaurantId).first();
+  const canAdd = Math.max(0, maxCount - (existingCount ? existingCount.c : 0));
+  const list = images.slice(0, canAdd);
+  const statements = [];
+  for (const raw of list) {
+    const img = typeof raw === "string" ? raw : raw && raw.image;
+    const caption = typeof raw === "object" && raw ? String(raw.caption || "").slice(0, 200) : "";
+    if (!img) continue;
+    const clean = cleanImage(img, 500000, "ภาพร้าน");
+    statements.push(env.DB.prepare("INSERT INTO restaurant_images (restaurant_id, image, caption) VALUES (?,?,?)").bind(restaurantId, clean, caption));
+  }
+  if (statements.length) await runStatements(env.DB, statements);
+}
 
-app.get(
-  "/api/restaurants",
-  h(async (req, res) => {
-    await ready();
-    const search = String(req.query.search || "").trim();
-    const province = String(req.query.province || "").trim();
-    const district = String(req.query.district || "").trim();
-    const subdistrict = String(req.query.subdistrict || "").trim();
-    const type = String(req.query.type || "").trim();
-    const halal = String(req.query.halal || "").trim();
-    const includeAll = String(req.query.all || "") === "1";
-    let sql =
-      "SELECT r.*, h.status AS halal_status, (SELECT ROUND(AVG(rv.rating),1) FROM reviews rv WHERE rv.restaurant_id = r.id) AS avg_rating, (SELECT COUNT(*) FROM reviews rv WHERE rv.restaurant_id = r.id) AS review_count FROM restaurants r LEFT JOIN halal_certs h ON h.target_type = 'restaurant' AND h.target_id = r.id WHERE 1=1";
-    const params = [];
-    if (!includeAll) sql += " AND r.approved = 1";
-    if (search) {
-      const w = "%" + search + "%";
-      sql += " AND (r.name LIKE ? OR r.province LIKE ? OR r.district LIKE ? OR r.subdistrict LIKE ? OR r.about LIKE ?)";
-      params.push(w, w, w, w, w);
-    }
-    if (province) {
-      sql += " AND r.province = ?";
-      params.push(province);
-    }
-    if (district) {
-      sql += " AND r.district = ?";
-      params.push(district);
-    }
-    if (subdistrict) {
-      sql += " AND r.subdistrict = ?";
-      params.push(subdistrict);
-    }
-    if (type) {
-      sql += " AND r.types LIKE ?";
-      params.push('%"' + type + '"%');
-    }
-    if (halal) {
-      sql += " AND h.status = ?";
-      params.push(halal);
-    }
-    sql += " ORDER BY r.approved DESC, r.id";
-    const rows = await env.DB.prepare(sql).bind(...params).all();
-    const lat = req.query.lat ? Number(req.query.lat) : null;
-    const lng = req.query.lng ? Number(req.query.lng) : null;
-    const list = rows.results.map(mapRestaurant);
-    if (lat !== null && lng !== null && !Number.isNaN(lat) && !Number.isNaN(lng)) {
-      list.forEach((r) => {
-        if (r.lat === null || r.lng === null) {
-          r.distance = null;
-          return;
-        }
-        const dLat = ((r.lat - lat) * Math.PI) / 180;
-        const dLng = ((r.lng - lng) * Math.PI) / 180;
-        const a = Math.sin(dLat / 2) ** 2 + Math.cos((lat * Math.PI) / 180) * Math.cos((r.lat * Math.PI) / 180) * Math.sin(dLng / 2) ** 2;
-        r.distance = Math.round(6371 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a)) * 10) / 10;
-      });
-      list.sort((a, b) => (a.distance ?? 9999) - (b.distance ?? 9999));
-    }
-    res.json(list);
-  })
-);
+async function saveCategoriesForBody(restaurantId, body) {
+  if (body.category_ids !== undefined) {
+    await ensureRestaurantCategories(env.DB, restaurantId, body.category_ids);
+    return;
+  }
+  if (body.categories !== undefined) {
+    await ensureRestaurantCategories(env.DB, restaurantId, body.categories);
+    return;
+  }
+  if (body.category_id !== undefined) {
+    await ensureRestaurantCategories(env.DB, restaurantId, [body.category_id]);
+  }
+}
+
+function parseCategoryIds(body) {
+  if (Array.isArray(body.category_ids)) return body.category_ids;
+  if (Array.isArray(body.categories)) return body.categories;
+  if (body.category_id !== undefined && body.category_id !== "") return [body.category_id];
+  return [];
+}
 
 app.post(
   "/api/restaurants",
   h(async (req, res) => {
     await ready();
-    const user = await authUser(req);
-    if (!user) return bad(res, 401, "กรุณาเข้าสู่ระบบก่อนลงทะเบียนร้านอาหาร");
-    const name = String(req.body.name || "").trim();
-    const province = String(req.body.province || "").trim();
-    const district = String(req.body.district || "").trim();
-    const subdistrict = String(req.body.subdistrict || "").trim();
-    const hours = String(req.body.hours || "").trim();
-    const phone = String(req.body.phone || "").trim();
-    const about = String(req.body.about || "").trim();
-    const types = Array.isArray(req.body.types) ? req.body.types.filter((t) => ["halal", "healthy", "veg", "cafe"].includes(t)) : [];
-    if (!name) return bad(res, 400, "กรุณากรอกชื่อร้าน");
-    if (!province) return bad(res, 400, "กรุณาเลือกจังหวัดของร้าน");
-    const info = await env.DB
-      .prepare("INSERT INTO restaurants (name,province,district,subdistrict,types,hours,phone,about,owner_id,approved) VALUES (?,?,?,?,?,?,?,?,?,0)")
-      .bind(name, province, district, subdistrict, JSON.stringify(types), hours, phone, about, user.id)
-      .run();
-    const rid = info.meta.last_row_id;
-    await env.DB.prepare("INSERT INTO halal_certs (target_type,target_id,status) VALUES ('restaurant',?,'unverified')").bind(rid).run();
-    const row = await env.DB.prepare("SELECT * FROM restaurants WHERE id = ?").bind(rid).first();
-    res.status(201).json(mapRestaurant({ ...row, halal_status: "unverified" }));
-  })
-);
-
-app.get(
-  "/api/restaurants/locations",
-  h(async (req, res) => {
-    await ready();
-    const rows = await env.DB.prepare("SELECT DISTINCT province, district, subdistrict FROM restaurants WHERE approved = 1 ORDER BY province, district, subdistrict").all();
-    res.json(rows.results.map((r) => ({ province: r.province, district: r.district || "", subdistrict: r.subdistrict || "" })));
-  })
-);
-
-app.get(
-  "/api/restaurants/:id",
-  h(async (req, res) => {
-    await ready();
-    const id = Number(req.params.id);
-    const row = await env.DB
-      .prepare(
-        "SELECT r.*, h.status AS halal_status, (SELECT ROUND(AVG(rv.rating),1) FROM reviews rv WHERE rv.restaurant_id = r.id) AS avg_rating, (SELECT COUNT(*) FROM reviews rv WHERE rv.restaurant_id = r.id) AS review_count FROM restaurants r LEFT JOIN halal_certs h ON h.target_type = 'restaurant' AND h.target_id = r.id WHERE r.id = ?"
-      )
-      .bind(id)
+    const user = await requireUser(req);
+    const body = req.body || {};
+    const base = await saveRestaurantBasics(0, body, { name: "", province: "", district: "", subdistrict: "", address: "", hours: "", phone: "", about: "", open_status: "", cover_image: "", lat: null, lng: null, price_min: 0, price_max: 0 });
+    const catIds = parseCategoryIds(body);
+    if (!catIds.length) throw new ApiError(400, "กรุณาเลือกประเภทอาหารอย่างน้อย 1 ประเภท");
+    const dup = await env.DB.prepare("SELECT id FROM restaurants WHERE lower(name) = lower(?) AND province = ? AND (address = ? OR (? IS NOT NULL AND lat IS NOT NULL AND ABS(lat - ?) < 0.0005 AND ABS(lng - ?) < 0.0005))")
+      .bind(base.name, base.province, base.address, base.lat, base.lat, base.lng)
       .first();
-    if (!row) return bad(res, 404, "ไม่พบร้านอาหารนี้");
-    const cert = await env.DB.prepare("SELECT * FROM halal_certs WHERE target_type = 'restaurant' AND target_id = ?").bind(id).first();
-    const reviews = await env.DB.prepare("SELECT * FROM reviews WHERE restaurant_id = ? ORDER BY id DESC LIMIT 50").bind(id).all();
-    const menu = await env.DB.prepare("SELECT id, name, price, note FROM restaurant_menu_items WHERE restaurant_id = ? ORDER BY id").bind(id).all();
-    res.json({
-      restaurant: mapRestaurant(row),
-      halal: mapCert({ ...cert, name: row.name, province: row.province }),
-      menu: menu.results.map((m) => ({ id: m.id, name: m.name, price: m.price, note: m.note || "" })),
-      reviews: reviews.results.map((rv) => ({ id: rv.id, rating: rv.rating, comment: rv.comment, display_name: rv.display_name, created_at: rv.created_at })),
-    });
+    if (dup) throw new ApiError(409, "พบร้านอาหารชื่อและพื้นที่นี้ในระบบแล้ว กรุณาตรวจสอบข้อมูลซ้ำ");
+    const row = await env.DB.prepare("INSERT INTO restaurants (name, province, district, subdistrict, address, lat, lng, hours, phone, about, cover_image, price_min, price_max, open_status, source, moderation_status, approved, owner_id) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,'user','pending',0,?) RETURNING *")
+      .bind(base.name, base.province, base.district, base.subdistrict, base.address, base.lat, base.lng, base.hours, base.phone, base.about, base.cover_image, base.price_min, base.price_max, base.open_status, user.id)
+      .first();
+    await ensureRestaurantCategories(env.DB, row.id, catIds);
+    await ensureArea(env.DB, base.province, base.district, base.subdistrict);
+    await saveRestaurantImages(row.id, body.images || [], 8);
+    await ensureHalalRow(env.DB, row.id);
+    const wantsCert = body.cert_issuer || body.cert_no || body.cert_document || body.cert_valid_from || body.cert_valid_until;
+    if (wantsCert) {
+      const issuer = cleanText(body.cert_issuer, 200, true, "หน่วยงานผู้ออกใบรับรอง");
+      const certNo = cleanText(body.cert_no, 120, true, "เลขที่ใบรับรอง");
+      const validFrom = cleanText(body.cert_valid_from, 20, false, "วันที่ออกใบรับรอง");
+      const validUntil = cleanText(body.cert_valid_until, 20, false, "วันหมดอายุ");
+      const doc = cleanDocument(body.cert_document, 1500000, "เอกสารรับรอง");
+      await env.DB.prepare("UPDATE halal_certifications SET status = 'pending', issuer = ?, cert_no = ?, valid_from = ?, valid_until = ?, document_image = ?, reject_reason = '', updated_at = datetime('now') WHERE restaurant_id = ?")
+        .bind(issuer, certNo, validFrom, validUntil, doc, row.id)
+        .run();
+    }
+    await env.DB.prepare("INSERT INTO owner_claims (user_id, restaurant_id, message) VALUES (?,?,?)").bind(user.id, row.id, "ผู้ใช้เป็นผู้เสนอเพิ่มร้าน").run();
+    const full = mapRestaurant(await fetchRestaurantRow(row.id));
+    res.status(201).json({ restaurant: full });
   })
 );
 
@@ -975,352 +1047,57 @@ app.post(
   "/api/restaurants/:id/reviews",
   h(async (req, res) => {
     await ready();
-    const user = await authUser(req);
-    if (!user) return bad(res, 401, "กรุณาเข้าสู่ระบบก่อนเขียนรีวิว");
+    const user = await requireUser(req);
     const id = Number(req.params.id);
-    const rest = await env.DB.prepare("SELECT id FROM restaurants WHERE id = ? AND approved = 1").bind(id).first();
-    if (!rest) return bad(res, 404, "ไม่พบร้านอาหารนี้");
-    const rating = Math.round(Number(req.body.rating));
-    if (!rating || rating < 1 || rating > 5) return bad(res, 400, "กรุณาให้คะแนน 1-5 ดาว");
-    const comment = String(req.body.comment || "").trim().slice(0, 500);
-    const info = await env.DB.prepare("INSERT INTO reviews (restaurant_id, user_id, display_name, rating, comment) VALUES (?,?,?,?,?)").bind(id, user.id, user.display_name, rating, comment).run();
-    res.status(201).json({ id: info.meta.last_row_id, rating, comment, display_name: user.display_name, created_at: new Date().toISOString().slice(0, 19).replace("T", " ") });
-  })
-);
-
-app.get(
-  "/api/halal",
-  h(async (req, res) => {
-    await ready();
-    const search = String(req.query.search || "").trim();
-    const status = String(req.query.status || "").trim();
-    let sql =
-      "SELECT h.*, r.name AS name, r.province AS province, r.approved AS approved FROM halal_certs h LEFT JOIN restaurants r ON h.target_type = 'restaurant' AND h.target_id = r.id WHERE COALESCE(r.is_demo, 0) = 0";
-    const params = [];
-    if (search) {
-      const w = "%" + search + "%";
-      sql += " AND (h.cert_no LIKE ? OR r.name LIKE ? OR r.province LIKE ?)";
-      params.push(w, w, w);
-    }
-    if (status) {
-      sql += " AND h.status = ?";
-      params.push(status);
-    }
-    sql += " ORDER BY h.status = 'verified' DESC, h.id";
-    const rows = await env.DB.prepare(sql).bind(...params).all();
-    res.json(rows.results.map((r) => mapCert({ ...r, name: r.name || "ร้านอาหาร (รอข้อมูล)" })));
-  })
-);
-app.get(
-  "/api/favorites",
-  h(async (req, res) => {
-    await ready();
-    const user = await authUser(req);
-    if (!user) return bad(res, 401, "กรุณาเข้าสู่ระบบก่อนใช้งาน");
-    const rows = await env.DB
-      .prepare("SELECT f.* FROM favorites fv JOIN foods f ON f.id = fv.food_id WHERE fv.user_id = ? ORDER BY f.id")
-      .bind(user.id)
-      .all();
-    res.json(rows.results.map(mapFood));
-  })
-);
-
-app.post(
-  "/api/favorites",
-  h(async (req, res) => {
-    await ready();
-    const user = await authUser(req);
-    if (!user) return bad(res, 401, "กรุณาเข้าสู่ระบบก่อนใช้งาน");
-    const foodId = Number(req.body.food_id);
-    const food = await env.DB.prepare("SELECT id FROM foods WHERE id = ?").bind(foodId).first();
-    if (!food) return bad(res, 404, "ไม่พบเมนูอาหารนี้");
-    await env.DB.prepare("INSERT OR IGNORE INTO favorites (user_id, food_id) VALUES (?,?)").bind(user.id, foodId).run();
-    res.status(201).json({ ok: true });
+    const rest = await env.DB.prepare("SELECT id, owner_id, name FROM restaurants WHERE id = ? AND approved = 1").bind(id).first();
+    if (!rest) throw new ApiError(404, "ไม่พบร้านอาหารนี้");
+    if (rest.owner_id === user.id) throw new ApiError(403, "เจ้าของร้านไม่สามารถรีวิวร้านของตนเองได้");
+    const rating = Number(req.body.rating);
+    if (!Number.isInteger(rating) || rating < 1 || rating > 5) throw new ApiError(400, "กรุณาให้คะแนน 1-5 ดาว");
+    const comment = cleanText(req.body.comment, 1000, false, "ความคิดเห็น");
+    const images = Array.isArray(req.body.images) ? req.body.images.slice(0, 3).map((x) => cleanImage(x, 400000, "ภาพประกอบรีวิว")) : [];
+    const recent = await env.DB.prepare("SELECT id FROM reviews WHERE user_id = ? AND restaurant_id = ? AND created_at > datetime('now', '-1 day')").bind(user.id, id).first();
+    if (recent) throw new ApiError(429, "คุณเพิ่งรีวิวร้านนี้ไปแล้ว กรุณารออย่างน้อย 24 ชั่วโมงก่อนรีวิวซ้ำ");
+    const daily = await env.DB.prepare("SELECT COUNT(*) AS c FROM reviews WHERE user_id = ? AND created_at > datetime('now', '-1 day')").bind(user.id).first();
+    if (daily && daily.c >= 10) throw new ApiError(429, "คุณรีวิวหลายรายการในหนึ่งวันเกินกำหนด กรุณาลองใหม่ภายหลัง");
+    const row = await env.DB.prepare("INSERT INTO reviews (restaurant_id, user_id, display_name, rating, comment) VALUES (?,?,?,?,?) RETURNING *")
+      .bind(id, user.id, user.display_name || user.username, rating, comment)
+      .first();
+    if (images.length) await runStatements(env.DB, images.map((img) => env.DB.prepare("INSERT INTO review_images (review_id, image) VALUES (?,?)").bind(row.id, img)));
+    res.status(201).json({ review: row, images: images });
   })
 );
 
 app.delete(
-  "/api/favorites/:foodId",
+  "/api/reviews/:id",
   h(async (req, res) => {
     await ready();
-    const user = await authUser(req);
-    if (!user) return bad(res, 401, "กรุณาเข้าสู่ระบบก่อนใช้งาน");
-    await env.DB.prepare("DELETE FROM favorites WHERE user_id = ? AND food_id = ?").bind(user.id, Number(req.params.foodId)).run();
-    res.json({ ok: true });
-  })
-);
-
-app.get(
-  "/api/plan",
-  h(async (req, res) => {
-    await ready();
-    const user = await authUser(req);
-    if (!user) return bad(res, 401, "กรุณาเข้าสู่ระบบก่อนใช้งาน");
-    const start = String(req.query.start || "").trim();
-    const days = Math.min(Math.max(Number(req.query.days) || 7, 1), 31);
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(start)) return bad(res, 400, "รูปแบบวันที่ไม่ถูกต้อง");
-    const end = new Date(start + "T00:00:00");
-    end.setDate(end.getDate() + days - 1);
-    const endDate = end.toISOString().slice(0, 10);
-    const rows = await env.DB
-      .prepare("SELECT p.id AS pid, p.plan_date, p.meal_type, p.food_id, p.custom_name, f.* FROM meal_plans p LEFT JOIN foods f ON f.id = p.food_id WHERE p.user_id = ? AND p.plan_date >= ? AND p.plan_date <= ? ORDER BY p.plan_date, p.id")
-      .bind(user.id, start, endDate)
-      .all();
-    res.json(
-      rows.results.map((r) => ({
-        id: r.pid,
-        plan_date: r.plan_date,
-        meal_type: r.meal_type,
-        food_id: r.food_id,
-        custom_name: r.custom_name,
-        food: mapFood(r),
-      }))
-    );
+    const user = await requireUser(req);
+    const id = Number(req.params.id);
+    const row = await env.DB.prepare("SELECT * FROM reviews WHERE id = ?").bind(id).first();
+    if (!row) throw new ApiError(404, "ไม่พบรีวิวนี้");
+    if (row.user_id !== user.id && user.role !== "admin") throw new ApiError(403, "คุณไม่มีสิทธิ์ลบรีวิวนี้");
+    await runStatements(env.DB, [
+      env.DB.prepare("DELETE FROM review_images WHERE review_id = ?").bind(id),
+      env.DB.prepare("DELETE FROM review_reports WHERE review_id = ?").bind(id),
+      env.DB.prepare("DELETE FROM reviews WHERE id = ?").bind(id),
+    ]);
+    if (user.role === "admin" && row.user_id !== user.id) await writeAdminLog(user.id, "delete_review", "review", id, "ลบรีวิวของ " + (row.display_name || row.user_id));
+    res.status(204).end();
   })
 );
 
 app.post(
-  "/api/plan",
+  "/api/reviews/:id/report",
   h(async (req, res) => {
     await ready();
-    const user = await authUser(req);
-    if (!user) return bad(res, 401, "กรุณาเข้าสู่ระบบก่อนใช้งาน");
-    const planDate = String(req.body.plan_date || "").trim();
-    const mealType = String(req.body.meal_type || "").trim();
-    const foodId = req.body.food_id ? Number(req.body.food_id) : null;
-    const customName = String(req.body.custom_name || "").trim().slice(0, 60);
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(planDate)) return bad(res, 400, "รูปแบบวันที่ไม่ถูกต้อง");
-    if (!["breakfast", "lunch", "dinner", "snack"].includes(mealType)) return bad(res, 400, "ประเภทมื้ออาหารไม่ถูกต้อง");
-    if (!foodId && !customName) return bad(res, 400, "กรุณาเลือกเมนู หรือพิมพ์ชื่อเมนูเอง");
-    let food = null;
-    if (foodId) {
-      const row = await env.DB.prepare("SELECT * FROM foods WHERE id = ?").bind(foodId).first();
-      if (!row) return bad(res, 404, "ไม่พบเมนูอาหารนี้");
-      food = mapFood(row);
-    }
-    const info = await env.DB.prepare("INSERT INTO meal_plans (user_id, plan_date, meal_type, food_id, custom_name) VALUES (?,?,?,?,?)").bind(user.id, planDate, mealType, foodId, foodId ? "" : customName).run();
-    res.status(201).json({ id: info.meta.last_row_id, plan_date: planDate, meal_type: mealType, food_id: foodId, custom_name: foodId ? "" : customName, food });
-  })
-);
-
-app.put(
-  "/api/plan/:id",
-  h(async (req, res) => {
-    await ready();
-    const user = await authUser(req);
-    if (!user) return bad(res, 401, "กรุณาเข้าสู่ระบบก่อนใช้งาน");
+    const user = await requireUser(req);
     const id = Number(req.params.id);
-    const entry = await env.DB.prepare("SELECT * FROM meal_plans WHERE id = ? AND user_id = ?").bind(id, user.id).first();
-    if (!entry) return bad(res, 404, "ไม่พบรายการนี้ในแผนของคุณ");
-    const foodId = req.body.food_id !== undefined ? Number(req.body.food_id) || null : entry.food_id;
-    const customName = req.body.custom_name !== undefined ? String(req.body.custom_name || "").trim().slice(0, 60) : entry.custom_name;
-    if (!foodId && !customName) return bad(res, 400, "กรุณาเลือกเมนู หรือพิมพ์ชื่อเมนูเอง");
-    let food = null;
-    if (foodId) {
-      const row = await env.DB.prepare("SELECT * FROM foods WHERE id = ?").bind(foodId).first();
-      if (!row) return bad(res, 404, "ไม่พบเมนูอาหารนี้");
-      food = mapFood(row);
-    }
-    await env.DB.prepare("UPDATE meal_plans SET food_id = ?, custom_name = ? WHERE id = ?").bind(foodId, foodId ? "" : customName, id).run();
-    res.json({ id, plan_date: entry.plan_date, meal_type: entry.meal_type, food_id: foodId, custom_name: foodId ? "" : customName, food });
-  })
-);
-
-app.delete(
-  "/api/plan/:id",
-  h(async (req, res) => {
-    await ready();
-    const user = await authUser(req);
-    if (!user) return bad(res, 401, "กรุณาเข้าสู่ระบบก่อนใช้งาน");
-    const info = await env.DB.prepare("DELETE FROM meal_plans WHERE id = ? AND user_id = ?").bind(Number(req.params.id), user.id).run();
-    if (!info.meta.changes) return bad(res, 404, "ไม่พบรายการนี้ในแผนของคุณ");
-    res.json({ ok: true });
-  })
-);
-
-app.get(
-  "/api/health-profile",
-  h(async (req, res) => {
-    await ready();
-    const user = await authUser(req);
-    if (!user) return bad(res, 401, "กรุณาเข้าสู่ระบบก่อนใช้งาน");
-    const row = await env.DB.prepare("SELECT * FROM health_profiles WHERE user_id = ?").bind(user.id).first();
-    if (!row) return res.json(null);
-    res.json({
-      user_id: row.user_id,
-      sex: row.sex || "",
-      age: row.age,
-      weight: row.weight,
-      height: row.height,
-      activity: row.activity,
-      goal: row.goal,
-      allergies: parseJson(row.allergies, []),
-      diseases: parseJson(row.diseases, []),
-      avoid: parseJson(row.avoid, []),
-      updated_at: row.updated_at,
-    });
-  })
-);
-
-app.put(
-  "/api/health-profile",
-  h(async (req, res) => {
-    await ready();
-    const user = await authUser(req);
-    if (!user) return bad(res, 401, "กรุณาเข้าสู่ระบบก่อนใช้งาน");
-    const sex = ["male", "female"].includes(req.body.sex) ? req.body.sex : "";
-    const age = Number(req.body.age) || null;
-    const weight = Number(req.body.weight) || null;
-    const height = Number(req.body.height) || null;
-    const activity = Number(req.body.activity) || 1.375;
-    const goal = ["lose", "sugar", "clean"].includes(req.body.goal) ? req.body.goal : "clean";
-    const allergies = Array.isArray(req.body.allergies) ? req.body.allergies.filter((x) => typeof x === "string").slice(0, 20) : [];
-    const diseases = Array.isArray(req.body.diseases) ? req.body.diseases.filter((x) => typeof x === "string").slice(0, 20) : [];
-    const avoid = Array.isArray(req.body.avoid) ? req.body.avoid.filter((x) => typeof x === "string").slice(0, 20) : [];
-    if (age !== null && (age < 1 || age > 120)) return bad(res, 400, "อายุไม่ถูกต้อง");
-    if (weight !== null && (weight < 20 || weight > 250)) return bad(res, 400, "น้ำหนักไม่ถูกต้อง");
-    if (height !== null && (height < 100 || height > 250)) return bad(res, 400, "ส่วนสูงไม่ถูกต้อง");
-    await env.DB
-      .prepare(
-        "INSERT INTO health_profiles (user_id, sex, age, weight, height, activity, goal, allergies, diseases, avoid, updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,datetime('now')) ON CONFLICT(user_id) DO UPDATE SET sex = excluded.sex, age = excluded.age, weight = excluded.weight, height = excluded.height, activity = excluded.activity, goal = excluded.goal, allergies = excluded.allergies, diseases = excluded.diseases, avoid = excluded.avoid, updated_at = datetime('now')"
-      )
-      .bind(user.id, sex, age, weight, height, activity, goal, JSON.stringify(allergies), JSON.stringify(diseases), JSON.stringify(avoid))
-      .run();
-    res.json({ ok: true });
-  })
-);
-
-app.get(
-  "/api/medicine",
-  h(async (req, res) => {
-    await ready();
-    const user = await authUser(req);
-    if (!user) return bad(res, 401, "กรุณาเข้าสู่ระบบก่อนใช้งาน");
-    const rows = await env.DB.prepare("SELECT * FROM medicine_reminders WHERE user_id = ? ORDER BY remind_time, id").bind(user.id).all();
-    res.json(rows.results.map(mapMedicine));
-  })
-);
-
-function mapMedicine(r) {
-  return { id: r.id, name: r.name, instruction: r.instruction || "", relation: r.relation || "none", remind_time: r.remind_time, days: parseJson(r.days, [0, 1, 2, 3, 4, 5, 6]).filter((d) => d >= 0 && d <= 6), active: !!r.active };
-}
-
-app.post(
-  "/api/medicine",
-  h(async (req, res) => {
-    await ready();
-    const user = await authUser(req);
-    if (!user) return bad(res, 401, "กรุณาเข้าสู่ระบบก่อนใช้งาน");
-    const name = String(req.body.name || "").trim().slice(0, 80);
-    const instruction = String(req.body.instruction || "").trim().slice(0, 200);
-    const relation = ["before", "after", "none"].includes(req.body.relation) ? req.body.relation : "none";
-    const remindTime = String(req.body.remind_time || "").trim();
-    const days = Array.isArray(req.body.days) ? req.body.days.map(Number).filter((d) => d >= 0 && d <= 6) : [0, 1, 2, 3, 4, 5, 6];
-    if (!name) return bad(res, 400, "กรุณากรอกชื่อยา");
-    if (!/^\d{2}:\d{2}$/.test(remindTime)) return bad(res, 400, "กรุณาตั้งเวลาแจ้งเตือน");
-    if (!days.length) days.push(0, 1, 2, 3, 4, 5, 6);
-    const info = await env.DB.prepare("INSERT INTO medicine_reminders (user_id, name, instruction, relation, remind_time, days, active) VALUES (?,?,?,?,?,?,1)").bind(user.id, name, instruction, relation, remindTime, JSON.stringify(days)).run();
-    const row = await env.DB.prepare("SELECT * FROM medicine_reminders WHERE id = ?").bind(info.meta.last_row_id).first();
-    res.status(201).json(mapMedicine(row));
-  })
-);
-
-app.put(
-  "/api/medicine/:id",
-  h(async (req, res) => {
-    await ready();
-    const user = await authUser(req);
-    if (!user) return bad(res, 401, "กรุณาเข้าสู่ระบบก่อนใช้งาน");
-    const id = Number(req.params.id);
-    const entry = await env.DB.prepare("SELECT * FROM medicine_reminders WHERE id = ? AND user_id = ?").bind(id, user.id).first();
-    if (!entry) return bad(res, 404, "ไม่พบรายการแจ้งเตือนนี้");
-    const name = req.body.name !== undefined ? String(req.body.name || "").trim().slice(0, 80) : entry.name;
-    const instruction = req.body.instruction !== undefined ? String(req.body.instruction || "").trim().slice(0, 200) : entry.instruction;
-    const relation = ["before", "after", "none"].includes(req.body.relation) ? req.body.relation : entry.relation;
-    const remindTime = req.body.remind_time !== undefined && /^\d{2}:\d{2}$/.test(String(req.body.remind_time)) ? String(req.body.remind_time) : entry.remind_time;
-    const days = Array.isArray(req.body.days) ? req.body.days.map(Number).filter((d) => d >= 0 && d <= 6) : parseJson(entry.days, [0, 1, 2, 3, 4, 5, 6]);
-    const active = req.body.active !== undefined ? (req.body.active ? 1 : 0) : entry.active;
-    await env.DB.prepare("UPDATE medicine_reminders SET name = ?, instruction = ?, relation = ?, remind_time = ?, days = ?, active = ? WHERE id = ?").bind(name, instruction, relation, remindTime, JSON.stringify(days.length ? days : [0, 1, 2, 3, 4, 5, 6]), active, id).run();
-    const row = await env.DB.prepare("SELECT * FROM medicine_reminders WHERE id = ?").bind(id).first();
-    res.json(mapMedicine(row));
-  })
-);
-
-app.delete(
-  "/api/medicine/:id",
-  h(async (req, res) => {
-    await ready();
-    const user = await authUser(req);
-    if (!user) return bad(res, 401, "กรุณาเข้าสู่ระบบก่อนใช้งาน");
-    const info = await env.DB.prepare("DELETE FROM medicine_reminders WHERE id = ? AND user_id = ?").bind(Number(req.params.id), user.id).run();
-    if (!info.meta.changes) return bad(res, 404, "ไม่พบรายการแจ้งเตือนนี้");
-    res.json({ ok: true });
-  })
-);
-
-app.get(
-  "/api/meal-reminders",
-  h(async (req, res) => {
-    await ready();
-    const user = await authUser(req);
-    if (!user) return bad(res, 401, "กรุณาเข้าสู่ระบบก่อนใช้งาน");
-    let rows = await env.DB.prepare("SELECT * FROM meal_reminders WHERE user_id = ? ORDER BY remind_time, id").bind(user.id).all();
-    if (!rows.results.length) {
-      const defaults = [
-        ["breakfast", "07:00"],
-        ["lunch", "12:00"],
-        ["snack", "15:00"],
-        ["dinner", "18:00"],
-      ];
-      for (const [meal, time] of defaults) {
-        await env.DB.prepare("INSERT INTO meal_reminders (user_id, meal_type, remind_time, active) VALUES (?,?,?,1)").bind(user.id, meal, time).run();
-      }
-      rows = await env.DB.prepare("SELECT * FROM meal_reminders WHERE user_id = ? ORDER BY remind_time, id").bind(user.id).all();
-    }
-    res.json(rows.results.map((r) => ({ id: r.id, meal_type: r.meal_type, remind_time: r.remind_time, active: !!r.active })));
-  })
-);
-
-app.post(
-  "/api/meal-reminders",
-  h(async (req, res) => {
-    await ready();
-    const user = await authUser(req);
-    if (!user) return bad(res, 401, "กรุณาเข้าสู่ระบบก่อนใช้งาน");
-    const mealType = String(req.body.meal_type || "").trim().slice(0, 20);
-    const remindTime = String(req.body.remind_time || "").trim();
-    if (!mealType) return bad(res, 400, "กรุณาระบุชื่อมื้ออาหาร");
-    if (!/^\d{2}:\d{2}$/.test(remindTime)) return bad(res, 400, "กรุณาตั้งเวลาแจ้งเตือน");
-    const info = await env.DB.prepare("INSERT INTO meal_reminders (user_id, meal_type, remind_time, active) VALUES (?,?,?,1)").bind(user.id, mealType, remindTime).run();
-    res.status(201).json({ id: info.meta.last_row_id, meal_type: mealType, remind_time: remindTime, active: true });
-  })
-);
-
-app.put(
-  "/api/meal-reminders/:id",
-  h(async (req, res) => {
-    await ready();
-    const user = await authUser(req);
-    if (!user) return bad(res, 401, "กรุณาเข้าสู่ระบบก่อนใช้งาน");
-    const id = Number(req.params.id);
-    const entry = await env.DB.prepare("SELECT * FROM meal_reminders WHERE id = ? AND user_id = ?").bind(id, user.id).first();
-    if (!entry) return bad(res, 404, "ไม่พบรายการแจ้งเตือนนี้");
-    const remindTime = req.body.remind_time !== undefined && /^\d{2}:\d{2}$/.test(String(req.body.remind_time)) ? String(req.body.remind_time) : entry.remind_time;
-    const active = req.body.active !== undefined ? (req.body.active ? 1 : 0) : entry.active;
-    await env.DB.prepare("UPDATE meal_reminders SET remind_time = ?, active = ? WHERE id = ?").bind(remindTime, active, id).run();
-    res.json({ id, meal_type: entry.meal_type, remind_time: remindTime, active: !!active });
-  })
-);
-
-app.delete(
-  "/api/meal-reminders/:id",
-  h(async (req, res) => {
-    await ready();
-    const user = await authUser(req);
-    if (!user) return bad(res, 401, "กรุณาเข้าสู่ระบบก่อนใช้งาน");
-    const info = await env.DB.prepare("DELETE FROM meal_reminders WHERE id = ? AND user_id = ?").bind(Number(req.params.id), user.id).run();
-    if (!info.meta.changes) return bad(res, 404, "ไม่พบรายการแจ้งเตือนนี้");
-    res.json({ ok: true });
+    const row = await env.DB.prepare("SELECT id FROM reviews WHERE id = ?").bind(id).first();
+    if (!row) throw new ApiError(404, "ไม่พบรีวิวนี้");
+    const reason = cleanText(req.body.reason || req.body.message, 500, true, "เหตุผลที่รายงาน");
+    const info = await env.DB.prepare("INSERT INTO review_reports (review_id, reporter_id, reason) VALUES (?,?,?)").bind(id, user.id, reason).run();
+    res.status(201).json({ id: info.meta.last_row_id });
   })
 );
 
@@ -1329,33 +1106,406 @@ app.post(
   h(async (req, res) => {
     await ready();
     const user = await authUser(req);
-    if (!user) return bad(res, 401, "กรุณาเข้าสู่ระบบก่อนแจ้งปัญหา");
-    const targetType = String(req.body.target_type || "").trim().slice(0, 20);
-    const targetId = Number(req.body.target_id) || null;
-    const message = String(req.body.message || "").trim().slice(0, 500);
-    if (!message) return bad(res, 400, "กรุณาอธิบายปัญหาที่พบ");
-    const info = await env.DB.prepare("INSERT INTO reports (user_id, target_type, target_id, message, status) VALUES (?,?,?,?,'open')").bind(user.id, targetType, targetId, message).run();
-    res.status(201).json({ id: info.meta.last_row_id, ok: true });
+    const message = cleanText(req.body.message, 1500, true, "รายละเอียดปัญหา");
+    if (message.length < 5) throw new ApiError(400, "กรุณาอธิบายปัญหาให้ชัดเจนขึ้น");
+    const contact = cleanText(req.body.contact, 120, false, "ช่องทางติดต่อ");
+    let restaurantId = req.body.restaurant_id ? Number(req.body.restaurant_id) : null;
+    if (restaurantId) {
+      const rest = await env.DB.prepare("SELECT id FROM restaurants WHERE id = ?").bind(restaurantId).first();
+      if (!rest) throw new ApiError(404, "ไม่พบร้านอาหารที่ต้องการแจ้ง");
+    }
+    const type = restaurantId ? "restaurant" : "app";
+    const row = await env.DB.prepare("INSERT INTO restaurant_reports (restaurant_id, user_id, report_type, message, contact) VALUES (?,?,?,?,?) RETURNING *")
+      .bind(restaurantId, user ? user.id : null, type, message, contact)
+      .first();
+    res.status(201).json({ report: row });
   })
 );
 
 app.get(
-  "/api/admin/stats",
+  "/api/owner/restaurants",
   h(async (req, res) => {
     await ready();
-    const user = await authUser(req);
-    if (!hasAdminRole(user)) return bad(res, 403, "สำหรับผู้ดูแลระบบเท่านั้น");
-    const users = await env.DB.prepare("SELECT COUNT(*) AS c FROM users").first();
-    const foods = await env.DB.prepare("SELECT COUNT(*) AS c FROM foods").first();
-    const restaurants = await env.DB.prepare("SELECT COUNT(*) AS c FROM restaurants").first();
-    const pendingRest = await env.DB.prepare("SELECT COUNT(*) AS c FROM restaurants WHERE approved = 0").first();
-    const verified = await env.DB.prepare("SELECT COUNT(*) AS c FROM halal_certs WHERE status = 'verified'").first();
-    const unverified = await env.DB.prepare("SELECT COUNT(*) AS c FROM halal_certs WHERE status != 'verified'").first();
-    const openReports = await env.DB.prepare("SELECT COUNT(*) AS c FROM reports WHERE status = 'open'").first();
-    const plans = await env.DB.prepare("SELECT COUNT(*) AS c FROM meal_plans").first();
-    const reviews = await env.DB.prepare("SELECT COUNT(*) AS c FROM reviews").first();
-    const byProvince = await env.DB.prepare("SELECT province, COUNT(*) AS c FROM restaurants GROUP BY province ORDER BY c DESC LIMIT 10").all();
-    res.json({ users: users.c, foods: foods.c, restaurants: restaurants.c, pending_restaurants: pendingRest.c, verified: verified.c, unverified: unverified.c, open_reports: openReports.c, plans: plans.c, reviews: reviews.c, by_province: byProvince.results });
+    const user = await requireUser(req);
+    const rows = await env.DB.prepare(REST_SELECT + " WHERE r.owner_id = ? ORDER BY r.id DESC").bind(user.id).all();
+    const list = [];
+    for (const row of rows.results) {
+      const rest = mapRestaurant(row);
+      const menus = await env.DB.prepare("SELECT m.*, fc.name AS category_name FROM menus m LEFT JOIN food_categories fc ON fc.id = m.category_id WHERE m.restaurant_id = ? ORDER BY m.id DESC").bind(rest.id).all();
+      const images = await env.DB.prepare("SELECT id, image, caption, created_at FROM restaurant_images WHERE restaurant_id = ? ORDER BY id").bind(rest.id).all();
+      const reviews = await env.DB.prepare("SELECT id, display_name, rating, comment, created_at FROM reviews WHERE restaurant_id = ? ORDER BY id DESC LIMIT 50").bind(rest.id).all();
+      rest.menus = menus.results.map(mapMenu);
+      rest.images = images.results;
+      rest.reviews = reviews.results;
+      list.push(rest);
+    }
+    res.json(list);
+  })
+);
+
+app.put(
+  "/api/owner/restaurants/:id",
+  h(async (req, res) => {
+    await ready();
+    const user = await requireUser(req);
+    const id = Number(req.params.id);
+    await ownerOfRestaurant(user, id);
+    const existing = await env.DB.prepare("SELECT * FROM restaurants WHERE id = ?").bind(id).first();
+    const body = req.body || {};
+    const base = await saveRestaurantBasics(id, body, existing);
+    const majorChanged = base.name !== existing.name || base.province !== existing.province || base.district !== (existing.district || "") || base.subdistrict !== (existing.subdistrict || "") || base.address !== (existing.address || "") || base.lat !== (existing.lat === null || existing.lat === undefined ? null : Number(existing.lat)) || base.lng !== (existing.lng === null || existing.lng === undefined ? null : Number(existing.lng));
+    const nextModeration = user.role === "admin" ? existing.moderation_status : (majorChanged ? "pending" : existing.moderation_status);
+    const nextApproved = user.role === "admin" ? existing.approved : (majorChanged ? 0 : existing.approved);
+    const updated = await env.DB.prepare("UPDATE restaurants SET name = ?, province = ?, district = ?, subdistrict = ?, address = ?, lat = ?, lng = ?, hours = ?, phone = ?, about = ?, cover_image = ?, price_min = ?, price_max = ?, open_status = ?, moderation_status = ?, approved = ?, updated_at = datetime('now') WHERE id = ? RETURNING *")
+      .bind(base.name, base.province, base.district, base.subdistrict, base.address, base.lat, base.lng, base.hours, base.phone, base.about, base.cover_image, base.price_min, base.price_max, base.open_status, nextModeration, nextApproved, id)
+      .first();
+    await saveCategoriesForBody(id, body);
+    if (body.images !== undefined) await saveRestaurantImages(id, body.images, 8);
+    await ensureArea(env.DB, base.province, base.district, base.subdistrict);
+    res.json({ restaurant: mapRestaurant(await fetchRestaurantRow(id)), major_changed: majorChanged && user.role !== "admin" });
+  })
+);
+
+app.post(
+  "/api/owner/restaurants/:id/menus",
+  h(async (req, res) => {
+    await ready();
+    const user = await requireUser(req);
+    const id = Number(req.params.id);
+    await ownerOfRestaurant(user, id);
+    const name = cleanText(req.body.name, 150, true, "ชื่อเมนู");
+    const description = cleanText(req.body.description, 1000, false, "คำอธิบายเมนู");
+    const price = Number(req.body.price || 0);
+    if (Number.isNaN(price) || price < 0) throw new ApiError(400, "ราคาไม่ถูกต้อง");
+    let categoryId = req.body.category_id ? Number(req.body.category_id) : null;
+    if (categoryId) {
+      const fc = await env.DB.prepare("SELECT id FROM food_categories WHERE id = ?").bind(categoryId).first();
+      if (!fc) categoryId = null;
+    }
+    const image = cleanImage(req.body.image, 400000, "ภาพเมนู");
+    const available = req.body.available === undefined ? 1 : (req.body.available ? 1 : 0);
+    const row = await env.DB.prepare("INSERT INTO menus (restaurant_id, name, description, price, image, category_id, available) VALUES (?,?,?,?,?,?,?) RETURNING *")
+      .bind(id, name, description, Math.round(price * 100) / 100, image, categoryId, available)
+      .first();
+    res.status(201).json({ menu: mapMenu(row) });
+  })
+);
+
+app.put(
+  "/api/owner/menus/:id",
+  h(async (req, res) => {
+    await ready();
+    const user = await requireUser(req);
+    const id = Number(req.params.id);
+    const menu = await env.DB.prepare("SELECT * FROM menus WHERE id = ?").bind(id).first();
+    if (!menu) throw new ApiError(404, "ไม่พบเมนูนี้");
+    await ownerOfRestaurant(user, menu.restaurant_id);
+    const body = req.body || {};
+    const name = body.name !== undefined ? cleanText(body.name, 150, true, "ชื่อเมนู") : menu.name;
+    const description = body.description !== undefined ? cleanText(body.description, 1000, false, "คำอธิบายเมนู") : menu.description || "";
+    let price = body.price !== undefined ? Number(body.price) : Number(menu.price || 0);
+    if (Number.isNaN(price) || price < 0) throw new ApiError(400, "ราคาไม่ถูกต้อง");
+    let categoryId = body.category_id !== undefined ? (body.category_id ? Number(body.category_id) : null) : menu.category_id;
+    if (categoryId) {
+      const fc = await env.DB.prepare("SELECT id FROM food_categories WHERE id = ?").bind(categoryId).first();
+      if (!fc) categoryId = null;
+    }
+    const image = body.image !== undefined ? cleanImage(body.image, 400000, "ภาพเมนู") : menu.image || "";
+    const available = body.available !== undefined ? (body.available ? 1 : 0) : menu.available;
+    const row = await env.DB.prepare("UPDATE menus SET name = ?, description = ?, price = ?, image = ?, category_id = ?, available = ?, updated_at = datetime('now') WHERE id = ? RETURNING *")
+      .bind(name, description, Math.round(price * 100) / 100, image, categoryId, available, id)
+      .first();
+    res.json({ menu: mapMenu(row) });
+  })
+);
+
+app.delete(
+  "/api/owner/menus/:id",
+  h(async (req, res) => {
+    await ready();
+    const user = await requireUser(req);
+    const id = Number(req.params.id);
+    const menu = await env.DB.prepare("SELECT id, restaurant_id FROM menus WHERE id = ?").bind(id).first();
+    if (!menu) throw new ApiError(404, "ไม่พบเมนูนี้");
+    await ownerOfRestaurant(user, menu.restaurant_id);
+    await env.DB.prepare("DELETE FROM menus WHERE id = ?").bind(id).run();
+    res.status(204).end();
+  })
+);
+
+app.post(
+  "/api/owner/restaurants/:id/images",
+  h(async (req, res) => {
+    await ready();
+    const user = await requireUser(req);
+    const id = Number(req.params.id);
+    await ownerOfRestaurant(user, id);
+    const count = await env.DB.prepare("SELECT COUNT(*) AS c FROM restaurant_images WHERE restaurant_id = ?").bind(id).first();
+    if (count && count.c >= 8) throw new ApiError(400, "เพิ่มรูปภาพร้านได้สูงสุด 8 รูป");
+    const image = cleanImage(req.body.image, 500000, "ภาพร้าน");
+    if (!image) throw new ApiError(400, "กรุณาเลือกรูปภาพ");
+    const caption = cleanText(req.body.caption, 200, false, "คำบรรยายภาพ");
+    const row = await env.DB.prepare("INSERT INTO restaurant_images (restaurant_id, image, caption) VALUES (?,?,?) RETURNING *").bind(id, image, caption).first();
+    res.status(201).json({ image: row });
+  })
+);
+
+app.delete(
+  "/api/owner/restaurants/:id/images/:imageId",
+  h(async (req, res) => {
+    await ready();
+    const user = await requireUser(req);
+    const id = Number(req.params.id);
+    await ownerOfRestaurant(user, id);
+    await env.DB.prepare("DELETE FROM restaurant_images WHERE id = ? AND restaurant_id = ?").bind(Number(req.params.imageId), id).run();
+    res.status(204).end();
+  })
+);
+
+app.post(
+  "/api/owner/restaurants/:id/cert",
+  h(async (req, res) => {
+    await ready();
+    const user = await requireUser(req);
+    const id = Number(req.params.id);
+    await ownerOfRestaurant(user, id);
+    const issuer = cleanText(req.body.issuer, 200, true, "หน่วยงานผู้ออกใบรับรอง");
+    const certNo = cleanText(req.body.cert_no, 120, true, "เลขที่ใบรับรอง");
+    const validFrom = cleanText(req.body.valid_from, 20, false, "วันที่ออกใบรับรอง");
+    const validUntil = cleanText(req.body.valid_until, 20, false, "วันหมดอายุ");
+    const cur = await env.DB.prepare("SELECT document_image FROM halal_certifications WHERE restaurant_id = ?").bind(id).first();
+    const doc = req.body.document_image !== undefined ? cleanDocument(req.body.document_image, 1500000, "เอกสารรับรอง") : (cur ? cur.document_image || "" : "");
+    await ensureHalalRow(env.DB, id);
+    const row = await env.DB.prepare("UPDATE halal_certifications SET status = 'pending', issuer = ?, cert_no = ?, valid_from = ?, valid_until = ?, document_image = ?, verified_at = '', verified_by = '', reject_reason = '', updated_at = datetime('now') WHERE restaurant_id = ? RETURNING *")
+      .bind(issuer, certNo, validFrom, validUntil, doc, id)
+      .first();
+    res.json({ halal: row });
+  })
+);
+
+app.get(
+  "/api/notifications",
+  h(async (req, res) => {
+    await ready();
+    const user = await requireUser(req);
+    const rows = await env.DB.prepare("SELECT * FROM notifications WHERE user_id = ? ORDER BY id DESC LIMIT 50").bind(user.id).all();
+    const unread = await env.DB.prepare("SELECT COUNT(*) AS c FROM notifications WHERE user_id = ? AND is_read = 0").bind(user.id).first();
+    res.json({ items: rows.results, unread: unread ? unread.c : 0 });
+  })
+);
+
+app.put(
+  "/api/notifications/:id/read",
+  h(async (req, res) => {
+    await ready();
+    const user = await requireUser(req);
+    await env.DB.prepare("UPDATE notifications SET is_read = 1 WHERE id = ? AND user_id = ?").bind(Number(req.params.id), user.id).run();
+    res.json({ ok: true });
+  })
+);
+
+app.put(
+  "/api/notifications/read-all",
+  h(async (req, res) => {
+    await ready();
+    const user = await requireUser(req);
+    await env.DB.prepare("UPDATE notifications SET is_read = 1 WHERE user_id = ?").bind(user.id).run();
+    res.json({ ok: true });
+  })
+);
+
+app.post(
+  "/api/journeys",
+  h(async (req, res) => {
+    await ready();
+    const user = await requireUser(req);
+    const body = req.body || {};
+    const restaurantId = Number(body.restaurant_id);
+    const rest = await env.DB.prepare("SELECT id, name, province, district FROM restaurants WHERE id = ? AND approved = 1").bind(restaurantId).first();
+    if (!rest) throw new ApiError(404, "ไม่พบร้านอาหารนี้");
+    let menuId = body.menu_id ? Number(body.menu_id) : null;
+    let menuName = "";
+    if (menuId) {
+      const menu = await env.DB.prepare("SELECT id, name FROM menus WHERE id = ? AND restaurant_id = ?").bind(menuId, restaurantId).first();
+      if (!menu) throw new ApiError(400, "เมนูอาหารไม่ตรงกับร้านที่เลือก");
+      menuName = menu.name;
+    } else {
+      menuName = cleanText(body.menu_name, 150, false, "ชื่อเมนูอาหาร");
+    }
+    if (!menuName) throw new ApiError(400, "กรุณาเลือกหรือกรอกเมนูอาหารที่รับประทาน");
+    const feeling = String(body.feeling || "").trim();
+    if (!JOURNEY_FEELINGS.includes(feeling)) throw new ApiError(400, "กรุณาเลือกความรู้สึกหลังรับประทาน");
+    const note = cleanText(body.note, 500, false, "บันทึกเพิ่มเติม");
+    const image = cleanImage(body.image, 600000, "ภาพอาหาร");
+    const row = await env.DB.prepare("INSERT INTO food_journeys (user_id, restaurant_id, menu_id, menu_name, province, feeling, note, image) VALUES (?,?,?,?,?,?,?,?) RETURNING *")
+      .bind(user.id, restaurantId, menuId, menuName, rest.province, feeling, note, image)
+      .first();
+    await addPassportStamp(user.id, rest.province, restaurantId);
+    const missionResult = await evaluateMissions(user.id);
+    res.status(201).json({
+      journey: { ...row, restaurant_name: rest.name, district: rest.district || "" },
+      stamp_province: rest.province,
+      unlocked_badges: missionResult.newly_earned,
+    });
+  })
+);
+
+app.get(
+  "/api/journeys",
+  h(async (req, res) => {
+    await ready();
+    const user = await requireUser(req);
+    const rows = await env.DB.prepare(
+      "SELECT j.*, r.name AS restaurant_name, r.province AS restaurant_province, r.district, r.cover_image, m.price AS menu_price FROM food_journeys j LEFT JOIN restaurants r ON r.id = j.restaurant_id LEFT JOIN menus m ON m.id = j.menu_id WHERE j.user_id = ? ORDER BY j.id DESC LIMIT 200"
+    ).bind(user.id).all();
+    res.json(rows.results.map((j) => ({
+      id: j.id,
+      restaurant_id: j.restaurant_id,
+      restaurant_name: j.restaurant_name || "",
+      restaurant_image: j.cover_image || "",
+      province: j.province || j.restaurant_province || "",
+      district: j.district || "",
+      menu_id: j.menu_id || null,
+      menu_name: j.menu_name || "",
+      menu_price: j.menu_price === null || j.menu_price === undefined ? null : Number(j.menu_price),
+      feeling: j.feeling || "",
+      note: j.note || "",
+      image: j.image || "",
+      created_at: j.created_at || "",
+    })));
+  })
+);
+
+app.delete(
+  "/api/journeys/:id",
+  h(async (req, res) => {
+    await ready();
+    const user = await requireUser(req);
+    const row = await env.DB.prepare("SELECT id, user_id FROM food_journeys WHERE id = ?").bind(Number(req.params.id)).first();
+    if (!row) throw new ApiError(404, "ไม่พบประสบการณ์นี้");
+    if (row.user_id !== user.id) throw new ApiError(403, "คุณไม่มีสิทธิ์ลบประสบการณ์นี้");
+    await env.DB.prepare("DELETE FROM food_journeys WHERE id = ?").bind(row.id).run();
+    res.status(204).end();
+  })
+);
+
+app.get(
+  "/api/passport",
+  h(async (req, res) => {
+    await ready();
+    const user = await requireUser(req);
+    const stamps = await env.DB.prepare(
+      "SELECT ps.province, ps.restaurant_id, ps.created_at, r.name AS restaurant_name, r.lat, r.lng FROM passport_stamps ps LEFT JOIN restaurants r ON r.id = ps.restaurant_id WHERE ps.user_id = ? ORDER BY ps.created_at DESC"
+    ).bind(user.id).all();
+    const visitedRows = await env.DB.prepare(
+      REST_SELECT + " WHERE r.approved = 1 AND r.id IN (SELECT restaurant_id FROM food_journeys WHERE user_id = ? UNION SELECT restaurant_id FROM favorites WHERE user_id = ?) ORDER BY r.name"
+    ).bind(user.id, user.id).all();
+    const journeyCount = await env.DB.prepare("SELECT COUNT(*) AS c FROM food_journeys WHERE user_id = ?").bind(user.id).first();
+    res.json({
+      stamps: stamps.results,
+      province_count: new Set(stamps.results.map((s) => s.province)).size,
+      total_provinces: 77,
+      journey_count: journeyCount ? journeyCount.c : 0,
+      visited_restaurants: visitedRows.results.map(mapRestaurant),
+    });
+  })
+);
+
+app.post(
+  "/api/quiz/results",
+  h(async (req, res) => {
+    await ready();
+    const user = await requireUser(req);
+    const personality = String(req.body.personality || "").trim();
+    if (!QUIZ_PERSONALITIES.includes(personality)) throw new ApiError(400, "ผลแบบทดสอบไม่ถูกต้อง");
+    const answers = Array.isArray(req.body.answers) ? req.body.answers.slice(0, 20) : [];
+    const row = await env.DB.prepare("INSERT INTO quiz_results (user_id, answers, personality) VALUES (?,?,?) RETURNING *")
+      .bind(user.id, JSON.stringify(answers), personality)
+      .first();
+    res.status(201).json({ result: { ...row, answers: answers } });
+  })
+);
+
+app.get(
+  "/api/quiz/results",
+  h(async (req, res) => {
+    await ready();
+    const user = await requireUser(req);
+    const rows = await env.DB.prepare("SELECT * FROM quiz_results WHERE user_id = ? ORDER BY id DESC LIMIT 50").bind(user.id).all();
+    res.json(rows.results.map((r) => ({ id: r.id, personality: r.personality, answers: parseJson(r.answers, []), created_at: r.created_at })));
+  })
+);
+
+app.get(
+  "/api/surprise",
+  h(async (req, res) => {
+    await ready();
+    const province = String(req.query.province || "").trim();
+    const district = String(req.query.district || "").trim();
+    const category = String(req.query.category || "").trim();
+    const excludeId = req.query.exclude_id ? Number(req.query.exclude_id) : null;
+    let sql = "SELECT r.id FROM restaurants r WHERE r.approved = 1";
+    const params = [];
+    if (province) {
+      sql += " AND r.province = ?";
+      params.push(province);
+    }
+    if (district) {
+      sql += " AND r.district = ?";
+      params.push(district);
+    }
+    if (category) {
+      sql += " AND EXISTS (SELECT 1 FROM restaurant_category_links l JOIN restaurant_categories rc ON rc.id = l.category_id WHERE l.restaurant_id = r.id AND (rc.slug = ? OR rc.name = ? OR CAST(rc.id AS TEXT) = ?))";
+      params.push(category, category, category);
+    }
+    if (excludeId) {
+      sql += " AND r.id != ?";
+      params.push(excludeId);
+    }
+    sql += " ORDER BY RANDOM() LIMIT 1";
+    const pick = await env.DB.prepare(sql).bind(...params).first();
+    if (!pick) throw new ApiError(404, "ยังไม่พบร้านอาหารที่ตรงกับเงื่อนไข ลองเปลี่ยนจังหวัดหรือประเภทอาหาร");
+    const row = await fetchRestaurantRow(pick.id);
+    const menusRows = await env.DB.prepare("SELECT m.*, fc.name AS category_name FROM menus m LEFT JOIN food_categories fc ON fc.id = m.category_id WHERE m.restaurant_id = ? ORDER BY fc.sort_order, m.id").bind(pick.id).all();
+    res.json({ restaurant: mapRestaurant(row), menus: menusRows.results.map(mapMenu) });
+  })
+);
+
+app.get(
+  "/api/missions",
+  h(async (req, res) => {
+    await ready();
+    const user = await requireUser(req);
+    const data = await evaluateMissions(user.id);
+    res.json(data);
+  })
+);
+
+app.get(
+  "/api/admin/overview",
+  h(async (req, res) => {
+    await ready();
+    const admin = await requireAdmin(req);
+    const count = async (sql, ...params) => {
+      const row = await env.DB.prepare(sql).bind(...params).first();
+      return row ? row.c : 0;
+    };
+    const data = {
+      restaurants: await count("SELECT COUNT(*) AS c FROM restaurants"),
+      approved: await count("SELECT COUNT(*) AS c FROM restaurants WHERE approved = 1"),
+      pending_restaurants: await count("SELECT COUNT(*) AS c FROM restaurants WHERE moderation_status = 'pending'"),
+      certified: await count("SELECT COUNT(*) AS c FROM halal_certifications WHERE status = 'verified' AND (valid_until = '' OR valid_until >= ?)", todayStr()),
+      expired_certs: await count("SELECT COUNT(*) AS c FROM halal_certifications WHERE status = 'expired' OR (status = 'verified' AND valid_until != '' AND valid_until < ?)", todayStr()),
+      pending_certs: await count("SELECT COUNT(*) AS c FROM halal_certifications WHERE status = 'pending'"),
+      users: await count("SELECT COUNT(*) AS c FROM users"),
+      reviews: await count("SELECT COUNT(*) AS c FROM reviews"),
+      new_restaurants: await count("SELECT COUNT(*) AS c FROM restaurants WHERE created_at >= datetime('now', '-30 day')"),
+      open_reports: await count("SELECT COUNT(*) AS c FROM restaurant_reports WHERE status = 'open'"),
+      open_review_reports: await count("SELECT COUNT(*) AS c FROM review_reports WHERE status = 'open'"),
+      password_requests: await count("SELECT COUNT(*) AS c FROM password_reset_requests WHERE status = 'pending'"),
+      recall_certs: await count("SELECT COUNT(*) AS c FROM halal_certifications WHERE status = 'verified' AND valid_until != '' AND valid_until <= date('now', '+30 day')"),
+    };
+    res.json({ stats: data, admin: mapUser(admin) });
   })
 );
 
@@ -1363,87 +1513,210 @@ app.get(
   "/api/admin/restaurants",
   h(async (req, res) => {
     await ready();
-    const user = await authUser(req);
-    if (!hasAdminRole(user)) return bad(res, 403, "สำหรับผู้ดูแลระบบเท่านั้น");
-    const rows = await env.DB
-      .prepare(
-        "SELECT r.*, h.status AS halal_status, (SELECT ROUND(AVG(rv.rating),1) FROM reviews rv WHERE rv.restaurant_id = r.id) AS avg_rating, (SELECT COUNT(*) FROM reviews rv WHERE rv.restaurant_id = r.id) AS review_count FROM restaurants r LEFT JOIN halal_certs h ON h.target_type = 'restaurant' AND h.target_id = r.id ORDER BY r.approved ASC, r.id DESC"
-      )
-      .all();
-    res.json(rows.results.map(mapRestaurant));
+    await requireAdmin(req);
+    const search = String(req.query.search || "").trim();
+    const status = String(req.query.status || "").trim();
+    let sql = REST_SELECT + " WHERE 1=1";
+    const params = [];
+    if (search) {
+      const w = "%" + search + "%";
+      sql += " AND (r.name LIKE ? OR r.province LIKE ? OR r.district LIKE ?)";
+      params.push(w, w, w);
+    }
+    if (status && ["pending", "approved", "rejected", "suspended"].includes(status)) {
+      sql += " AND r.moderation_status = ?";
+      params.push(status);
+    }
+    sql += " ORDER BY r.id DESC LIMIT 500";
+    const rows = await env.DB.prepare(sql).bind(...params).all();
+    const list = rows.results.map((row) => {
+      const m = mapRestaurant(row);
+      m.owner_username = null;
+      return m;
+    });
+    const owners = await env.DB.prepare("SELECT id, username, display_name, email FROM users").all();
+    const umap = new Map(owners.results.map((u) => [u.id, u]));
+    list.forEach((r) => {
+      const u = r.owner_id ? umap.get(r.owner_id) : null;
+      r.owner = u ? { id: u.id, username: u.username, display_name: u.display_name, email: u.email } : null;
+    });
+    res.json(list);
+  })
+);
+
+app.post(
+  "/api/admin/restaurants",
+  h(async (req, res) => {
+    await ready();
+    const admin = await requireAdmin(req);
+    const body = req.body || {};
+    const base = await saveRestaurantBasics(0, body, { name: "", province: "", district: "", subdistrict: "", address: "", hours: "", phone: "", about: "", open_status: "", cover_image: "", lat: null, lng: null, price_min: 0, price_max: 0 });
+    const catIds = parseCategoryIds(body);
+    if (!catIds.length) throw new ApiError(400, "กรุณาเลือกประเภทอาหารอย่างน้อย 1 ประเภท");
+    const dup = await env.DB.prepare("SELECT id FROM restaurants WHERE lower(name) = lower(?) AND province = ?").bind(base.name, base.province).first();
+    if (dup) throw new ApiError(409, "มีร้านอาหารชื่อนี้ในจังหวัดนี้อยู่แล้ว");
+    const ownerId = body.owner_id ? Number(body.owner_id) : null;
+    const row = await env.DB.prepare("INSERT INTO restaurants (name, province, district, subdistrict, address, lat, lng, hours, phone, about, cover_image, price_min, price_max, open_status, source, moderation_status, approved, owner_id) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,'admin','approved',1,?) RETURNING *")
+      .bind(base.name, base.province, base.district, base.subdistrict, base.address, base.lat, base.lng, base.hours, base.phone, base.about, base.cover_image, base.price_min, base.price_max, base.open_status, ownerId)
+      .first();
+    await ensureRestaurantCategories(env.DB, row.id, catIds);
+    await ensureArea(env.DB, base.province, base.district, base.subdistrict);
+    await saveRestaurantImages(row.id, body.images || [], 8);
+    await ensureHalalRow(env.DB, row.id);
+    await writeAdminLog(admin.id, "create_restaurant", "restaurant", row.id, "เพิ่มร้าน " + base.name);
+    res.status(201).json({ restaurant: mapRestaurant(await fetchRestaurantRow(row.id)) });
   })
 );
 
 app.put(
-  "/api/admin/restaurants/:id/approve",
+  "/api/admin/restaurants/:id",
   h(async (req, res) => {
     await ready();
-    const user = await authUser(req);
-    if (!user || !["admin", "food_admin"].includes(user.role)) return bad(res, 403, "สำหรับผู้ดูแลข้อมูลอาหารเท่านั้น");
-    const approved = req.body.approved ? 1 : 0;
-    const info = await env.DB.prepare("UPDATE restaurants SET approved = ? WHERE id = ?").bind(approved, Number(req.params.id)).run();
-    if (!info.meta.changes) return bad(res, 404, "ไม่พบร้านอาหารนี้");
-    res.json({ ok: true, approved: !!approved });
-  })
-);
-
-app.get(
-  "/api/admin/halal-queue",
-  h(async (req, res) => {
-    await ready();
-    const user = await authUser(req);
-    if (!user || !["admin", "halal_officer"].includes(user.role)) return bad(res, 403, "สำหรับเจ้าหน้าที่ตรวจสอบฮาลาลเท่านั้น");
-    const rows = await env.DB
-      .prepare("SELECT h.*, r.name AS name, r.province AS province FROM halal_certs h LEFT JOIN restaurants r ON h.target_type = 'restaurant' AND h.target_id = r.id WHERE h.status != 'verified' ORDER BY h.id")
-      .all();
-    res.json(rows.results.map((r) => mapCert({ ...r, name: r.name || "ร้านอาหาร (รอข้อมูล)" })));
-  })
-);
-
-app.put(
-  "/api/admin/halal/:id",
-  h(async (req, res) => {
-    await ready();
-    const user = await authUser(req);
-    if (!user || !["admin", "halal_officer"].includes(user.role)) return bad(res, 403, "สำหรับเจ้าหน้าที่ตรวจสอบฮาลาลเท่านั้น");
-    const status = ["verified", "pending", "expired", "unverified"].includes(req.body.status) ? req.body.status : "unverified";
-    const issuer = String(req.body.issuer || "").trim().slice(0, 120);
-    const certNo = String(req.body.cert_no || "").trim().slice(0, 40);
-    const validFrom = String(req.body.valid_from || "").trim().slice(0, 10);
-    const validUntil = String(req.body.valid_until || "").trim().slice(0, 10);
-    const evidence = String(req.body.evidence || "").trim().slice(0, 200);
-    if (status === "verified" && (!issuer || !certNo || !validUntil)) return bad(res, 400, "การรับรองต้องมีหน่วยงานผู้ออก หมายเลขใบรับรอง และวันหมดอายุ");
-    await env.DB
-      .prepare("UPDATE halal_certs SET status = ?, issuer = ?, cert_no = ?, valid_from = ?, valid_until = ?, evidence = ?, verified_at = datetime('now'), verified_by = ? WHERE id = ?")
-      .bind(status, issuer, certNo, validFrom, validUntil, evidence, user.display_name, Number(req.params.id))
+    const admin = await requireAdmin(req);
+    const id = Number(req.params.id);
+    const existing = await env.DB.prepare("SELECT * FROM restaurants WHERE id = ?").bind(id).first();
+    if (!existing) throw new ApiError(404, "ไม่พบร้านอาหารนี้");
+    const body = req.body || {};
+    const base = await saveRestaurantBasics(id, body, existing);
+    const nextStatus = body.moderation_status && ["pending", "approved", "rejected", "suspended"].includes(body.moderation_status) ? body.moderation_status : existing.moderation_status || "approved";
+    const approved = nextStatus === "approved" ? 1 : 0;
+    await env.DB.prepare("UPDATE restaurants SET name = ?, province = ?, district = ?, subdistrict = ?, address = ?, lat = ?, lng = ?, hours = ?, phone = ?, about = ?, cover_image = ?, price_min = ?, price_max = ?, open_status = ?, moderation_status = ?, approved = ?, updated_at = datetime('now') WHERE id = ?")
+      .bind(base.name, base.province, base.district, base.subdistrict, base.address, base.lat, base.lng, base.hours, base.phone, base.about, base.cover_image, base.price_min, base.price_max, base.open_status, nextStatus, approved, id)
       .run();
-    const row = await env.DB.prepare("SELECT h.*, r.name AS name, r.province AS province FROM halal_certs h LEFT JOIN restaurants r ON h.target_type = 'restaurant' AND h.target_id = r.id WHERE h.id = ?").bind(Number(req.params.id)).first();
-    if (!row) return bad(res, 404, "ไม่พบรายการนี้");
-    res.json(mapCert({ ...row, name: row.name || "ร้านอาหาร (รอข้อมูล)" }));
+    await saveCategoriesForBody(id, body);
+    await ensureArea(env.DB, base.province, base.district, base.subdistrict);
+    if (nextStatus === "approved" && existing.owner_id && existing.moderation_status !== "approved") {
+      await env.DB.prepare("UPDATE users SET role = 'owner' WHERE id = ? AND role = 'user'").bind(existing.owner_id).run();
+      await env.DB.prepare("UPDATE owner_claims SET status = 'approved', reviewed_by = ?, reviewed_at = datetime('now') WHERE restaurant_id = ? AND status = 'pending'").bind(admin.id, id).run();
+      await notifyUser(existing.owner_id, "ร้านอาหารได้รับการอนุมัติ", "ร้าน " + base.name + " เผยแพร่บนแพลตฟอร์มแล้ว");
+    }
+    await writeAdminLog(admin.id, "update_restaurant", "restaurant", id, "แก้ไขข้อมูลร้าน " + base.name);
+    res.json({ restaurant: mapRestaurant(await fetchRestaurantRow(id)) });
+  })
+);
+
+app.post(
+  "/api/admin/restaurants/:id/status",
+  h(async (req, res) => {
+    await ready();
+    const admin = await requireAdmin(req);
+    const id = Number(req.params.id);
+    const row = await env.DB.prepare("SELECT * FROM restaurants WHERE id = ?").bind(id).first();
+    if (!row) throw new ApiError(404, "ไม่พบร้านอาหารนี้");
+    const action = String(req.body.action || "");
+    const reason = cleanText(req.body.reason, 500, false, "เหตุผล");
+    let next = row.moderation_status || "pending";
+    if (action === "approve") next = "approved";
+    else if (action === "reject") {
+      next = "rejected";
+      if (!reason) throw new ApiError(400, "กรุณาระบุเหตุผลที่ปฏิเสธ");
+    } else if (action === "suspend") next = "suspended";
+    else if (action === "restore") next = "approved";
+    else throw new ApiError(400, "คำสั่งไม่ถูกต้อง");
+    const approved = next === "approved" ? 1 : 0;
+    await env.DB.prepare("UPDATE restaurants SET moderation_status = ?, approved = ?, rejected_reason = ?, updated_at = datetime('now') WHERE id = ?").bind(next, approved, next === "rejected" ? reason : "", id).run();
+    if (next === "approved" && row.owner_id) {
+      await env.DB.prepare("UPDATE users SET role = 'owner' WHERE id = ? AND role = 'user'").bind(row.owner_id).run();
+      await env.DB.prepare("UPDATE owner_claims SET status = 'approved', reviewed_by = ?, reviewed_at = datetime('now') WHERE restaurant_id = ? AND status = 'pending'").bind(admin.id, id).run();
+      await notifyUser(row.owner_id, "ร้านอาหารได้รับการอนุมัติ", "ร้าน " + row.name + " เผยแพร่บนแพลตฟอร์มแล้ว");
+    } else if (next === "rejected" && row.owner_id) {
+      await env.DB.prepare("UPDATE owner_claims SET status = 'rejected', reviewed_by = ?, reviewed_at = datetime('now') WHERE restaurant_id = ? AND status = 'pending'").bind(admin.id, id).run();
+      await notifyUser(row.owner_id, "ร้านอาหารไม่ผ่านการอนุมัติ", "ร้าน " + row.name + " ถูกปฏิเสธ: " + reason);
+    } else if (next === "suspended" && row.owner_id) {
+      await notifyUser(row.owner_id, "ร้านอาหารถูกระงับการแสดงผล", "ร้าน " + row.name + " ถูกระงับ: " + (reason || "ข้อมูลผิดพลาด"));
+    } else if (next === "approved" && row.owner_id) {
+      await notifyUser(row.owner_id, "ร้านอาหารกลับมาแสดงผลแล้ว", "ร้าน " + row.name + " เปิดให้ค้นหาได้อีกครั้ง");
+    }
+    await writeAdminLog(admin.id, "restaurant_status_" + action, "restaurant", id, action + (reason ? ": " + reason : ""));
+    res.json({ restaurant: mapRestaurant(await fetchRestaurantRow(id)) });
+  })
+);
+
+app.delete(
+  "/api/admin/restaurants/:id",
+  h(async (req, res) => {
+    await ready();
+    const admin = await requireAdmin(req);
+    const id = Number(req.params.id);
+    const row = await env.DB.prepare("SELECT name FROM restaurants WHERE id = ?").bind(id).first();
+    if (!row) throw new ApiError(404, "ไม่พบร้านอาหารนี้");
+    const tables = ["menus", "restaurant_images", "restaurant_category_links", "halal_certifications", "favorites", "owner_claims", "reviews", "restaurant_reports"];
+    const deletes = tables.map((t) => {
+      if (t === "reviews") return env.DB.prepare("DELETE FROM review_images WHERE review_id IN (SELECT id FROM reviews WHERE restaurant_id = ?)").bind(id);
+      return env.DB.prepare("DELETE FROM " + t + " WHERE restaurant_id = ?").bind(id);
+    });
+    deletes.push(env.DB.prepare("DELETE FROM reviews WHERE restaurant_id = ?").bind(id));
+    deletes.push(env.DB.prepare("DELETE FROM restaurants WHERE id = ?").bind(id));
+    await runStatements(env.DB, deletes);
+    await writeAdminLog(admin.id, "delete_restaurant", "restaurant", id, "ลบร้าน " + row.name);
+    res.status(204).end();
   })
 );
 
 app.get(
-  "/api/admin/reports",
+  "/api/admin/halal",
   h(async (req, res) => {
     await ready();
-    const user = await authUser(req);
-    if (!hasAdminRole(user)) return bad(res, 403, "สำหรับผู้ดูแลระบบเท่านั้น");
-    const rows = await env.DB.prepare("SELECT rp.*, u.display_name AS reporter FROM reports rp LEFT JOIN users u ON u.id = rp.user_id ORDER BY rp.id DESC LIMIT 100").all();
-    res.json(rows.results.map((r) => ({ id: r.id, target_type: r.target_type, target_id: r.target_id, message: r.message, status: r.status, reporter: r.reporter || "ไม่ทราบผู้แจ้ง", created_at: r.created_at })));
+    await requireAdmin(req);
+    const rows = await env.DB.prepare(
+      "SELECT h.*, r.name AS restaurant_name, r.province, r.district, r.subdistrict, r.owner_id, r.approved FROM halal_certifications h JOIN restaurants r ON r.id = h.restaurant_id ORDER BY CASE h.status WHEN 'pending' THEN 0 WHEN 'verified' THEN 1 WHEN 'expired' THEN 2 ELSE 3 END, h.updated_at DESC LIMIT 500"
+    ).all();
+    res.json(rows.results);
   })
 );
 
 app.put(
-  "/api/admin/reports/:id",
+  "/api/admin/halal/:restaurantId",
   h(async (req, res) => {
     await ready();
-    const user = await authUser(req);
-    if (!hasAdminRole(user)) return bad(res, 403, "สำหรับผู้ดูแลระบบเท่านั้น");
-    const status = ["open", "resolved", "dismissed"].includes(req.body.status) ? req.body.status : "open";
-    const info = await env.DB.prepare("UPDATE reports SET status = ? WHERE id = ?").bind(status, Number(req.params.id)).run();
-    if (!info.meta.changes) return bad(res, 404, "ไม่พบรายงานนี้");
-    res.json({ ok: true, status });
+    const admin = await requireAdmin(req);
+    const rid = Number(req.params.restaurantId);
+    const rest = await env.DB.prepare("SELECT * FROM restaurants WHERE id = ?").bind(rid).first();
+    if (!rest) throw new ApiError(404, "ไม่พบร้านอาหารนี้");
+    await ensureHalalRow(env.DB, rid);
+    const cur = await env.DB.prepare("SELECT * FROM halal_certifications WHERE restaurant_id = ?").bind(rid).first();
+    const body = req.body || {};
+    const action = String(body.action || "update");
+    const issuer = body.issuer !== undefined ? cleanText(body.issuer, 200, false, "หน่วยงานผู้ออกใบรับรอง") : cur.issuer || "";
+    const certNo = body.cert_no !== undefined ? cleanText(body.cert_no, 120, false, "เลขที่ใบรับรอง") : cur.cert_no || "";
+    const validFrom = body.valid_from !== undefined ? cleanText(body.valid_from, 20, false, "วันที่ออกใบรับรอง") : cur.valid_from || "";
+    const validUntil = body.valid_until !== undefined ? cleanText(body.valid_until, 20, false, "วันหมดอายุ") : cur.valid_until || "";
+    const doc = body.document_image !== undefined ? cleanDocument(body.document_image, 1500000, "เอกสารรับรอง") : cur.document_image || "";
+    const reason = cleanText(body.reason || body.reject_reason, 500, false, "เหตุผล");
+    let status = cur.status || "unverified";
+    let verifiedAt = cur.verified_at || "";
+    let verifiedBy = cur.verified_by || "";
+    if (action === "verify") {
+      if (!issuer || !certNo || !validFrom) throw new ApiError(400, "กรุณากรอกหน่วยงานผู้ออก เลขที่ใบรับรอง และวันที่ออกใบรับรองให้ครบ");
+      status = "verified";
+      verifiedAt = new Date().toISOString().slice(0, 19).replace("T", " ");
+      verifiedBy = admin.display_name || admin.username;
+    } else if (action === "reject") {
+      if (!reason) throw new ApiError(400, "กรุณาระบุเหตุผลที่ปฏิเสธเอกสาร");
+      status = "unverified";
+      verifiedAt = "";
+      verifiedBy = "";
+    } else if (action === "expire") {
+      status = "expired";
+    } else if (action === "pending") {
+      status = "pending";
+      verifiedAt = "";
+      verifiedBy = "";
+    } else if (action !== "update") {
+      throw new ApiError(400, "คำสั่งไม่ถูกต้อง");
+    }
+    const row = await env.DB.prepare("UPDATE halal_certifications SET status = ?, issuer = ?, cert_no = ?, valid_from = ?, valid_until = ?, document_image = ?, verified_at = ?, verified_by = ?, reject_reason = ?, updated_at = datetime('now') WHERE restaurant_id = ? RETURNING *")
+      .bind(status, issuer, certNo, validFrom, validUntil, doc, verifiedAt, verifiedBy, action === "reject" ? reason : "", rid)
+      .first();
+    if (action === "verify") {
+      await notifyUser(rest.owner_id, "ข้อมูลฮาลาลได้รับการยืนยัน", "ร้าน " + rest.name + " ได้รับการยืนยันสถานะ Certified จากผู้ดูแลระบบ");
+    } else if (action === "reject") {
+      await notifyUser(rest.owner_id, "เอกสารฮาลาลถูกปฏิเสธ", "ร้าน " + rest.name + ": " + reason);
+    } else if (action === "expire") {
+      await notifyUser(rest.owner_id, "ใบรับรองฮาลาลหมดอายุ", "ร้าน " + rest.name + " กรุณาส่งเอกสารต่ออายุ");
+    }
+    await writeAdminLog(admin.id, "halal_" + action, "restaurant", rid, action + (reason ? ": " + reason : ""));
+    res.json({ halal: row });
   })
 );
 
@@ -1451,10 +1724,19 @@ app.get(
   "/api/admin/users",
   h(async (req, res) => {
     await ready();
-    const user = await authUser(req);
-    if (!user || user.role !== "admin") return bad(res, 403, "สำหรับผู้ดูแลระบบหลักเท่านั้น");
-    const rows = await env.DB.prepare("SELECT * FROM users ORDER BY id").all();
-    res.json(rows.results.map(mapUser));
+    await requireAdmin(req);
+    const search = String(req.query.search || "").trim();
+    let sql = "SELECT * FROM users";
+    const params = [];
+    if (search) {
+      const w = "%" + search + "%";
+      sql += " WHERE username LIKE ? OR display_name LIKE ? OR email LIKE ?";
+      params.push(w, w, w);
+    }
+    sql += " ORDER BY id DESC LIMIT 300";
+    const rows = await env.DB.prepare(sql).bind(...params).all();
+    const requests = await env.DB.prepare("SELECT pr.*, u.username, u.display_name, u.email AS user_email FROM password_reset_requests pr JOIN users u ON u.id = pr.user_id WHERE pr.status = 'pending' ORDER BY pr.id DESC").all();
+    res.json({ users: rows.results.map(mapUser), password_requests: requests.results });
   })
 );
 
@@ -1462,17 +1744,141 @@ app.put(
   "/api/admin/users/:id/role",
   h(async (req, res) => {
     await ready();
-    const user = await authUser(req);
-    if (!user || user.role !== "admin") return bad(res, 403, "สำหรับผู้ดูแลระบบหลักเท่านั้น");
-    const role = ["user", "admin", "food_admin", "halal_officer"].includes(req.body.role) ? req.body.role : "user";
-    const info = await env.DB.prepare("UPDATE users SET role = ? WHERE id = ?").bind(role, Number(req.params.id)).run();
-    if (!info.meta.changes) return bad(res, 404, "ไม่พบผู้ใช้นี้");
-    res.json({ ok: true, role });
+    const admin = await requireAdmin(req);
+    const id = Number(req.params.id);
+    const role = String(req.body.role || "");
+    if (!["user", "owner", "admin"].includes(role)) throw new ApiError(400, "สิทธิ์ผู้ใช้ไม่ถูกต้อง");
+    const target = await env.DB.prepare("SELECT * FROM users WHERE id = ?").bind(id).first();
+    if (!target) throw new ApiError(404, "ไม่พบผู้ใช้งานนี้");
+    if (target.id === admin.id && role !== "admin") {
+      const admins = await env.DB.prepare("SELECT COUNT(*) AS c FROM users WHERE role = 'admin'").first();
+      if (admins && admins.c <= 1) throw new ApiError(400, "ต้องมีผู้ดูแลระบบอย่างน้อย 1 บัญชี");
+    }
+    const row = await env.DB.prepare("UPDATE users SET role = ?, updated_at = datetime('now') WHERE id = ? RETURNING *").bind(role, id).first();
+    await writeAdminLog(admin.id, "change_role", "user", id, target.username + " -> " + role);
+    res.json({ user: mapUser(row) });
   })
 );
 
-app.use("/api", (req, res) => {
+app.put(
+  "/api/admin/users/:id/password",
+  h(async (req, res) => {
+    await ready();
+    const admin = await requireAdmin(req);
+    const id = Number(req.params.id);
+    const password = String(req.body.password || "");
+    if (password.length < 8) throw new ApiError(400, "รหัสผ่านต้องมีอย่างน้อย 8 ตัวอักษร");
+    const target = await env.DB.prepare("SELECT * FROM users WHERE id = ?").bind(id).first();
+    if (!target) throw new ApiError(404, "ไม่พบผู้ใช้งานนี้");
+    const pass = await makePassword(password);
+    await env.DB.prepare("UPDATE users SET password_hash = ?, salt = ?, updated_at = datetime('now') WHERE id = ?").bind(pass.hash, pass.salt, id).run();
+    await env.DB.prepare("UPDATE password_reset_requests SET status = 'resolved', resolved_at = datetime('now') WHERE user_id = ? AND status = 'pending'").bind(id).run();
+    await env.DB.prepare("DELETE FROM sessions WHERE user_id = ?").bind(id).run();
+    await notifyUser(id, "รหัสผ่านของคุณถูกตั้งใหม่", "ผู้ดูแลระบบได้ตั้งรหัสผ่านใหม่ให้บัญชีของคุณ กรุณาเข้าสู่ระบบด้วยรหัสผ่านใหม่");
+    await writeAdminLog(admin.id, "reset_password", "user", id, "รีเซ็ตรหัสผ่าน " + target.username);
+    res.json({ ok: true });
+  })
+);
+
+app.put(
+  "/api/admin/password-requests/:id/resolve",
+  h(async (req, res) => {
+    await ready();
+    const admin = await requireAdmin(req);
+    const id = Number(req.params.id);
+    await env.DB.prepare("UPDATE password_reset_requests SET status = 'resolved', resolved_at = datetime('now') WHERE id = ?").bind(id).run();
+    await writeAdminLog(admin.id, "resolve_password_request", "password_reset_request", id, "ปิดคำขอลืมรหัสผ่าน");
+    res.json({ ok: true });
+  })
+);
+
+app.get(
+  "/api/admin/reviews",
+  h(async (req, res) => {
+    await ready();
+    await requireAdmin(req);
+    const rows = await env.DB.prepare(
+      "SELECT rv.*, r.name AS restaurant_name, (SELECT COUNT(*) FROM review_reports rr WHERE rr.review_id = rv.id AND rr.status = 'open') AS open_reports FROM reviews rv JOIN restaurants r ON r.id = rv.restaurant_id ORDER BY (open_reports > 0) DESC, rv.id DESC LIMIT 300"
+    ).all();
+    const reports = await env.DB.prepare("SELECT rr.*, u.display_name AS reporter_name, u.username AS reporter_username FROM review_reports rr LEFT JOIN users u ON u.id = rr.reporter_id ORDER BY rr.id DESC LIMIT 500").all();
+    const rpmap = {};
+    reports.results.forEach((rep) => {
+      if (!rpmap[rep.review_id]) rpmap[rep.review_id] = [];
+      rpmap[rep.review_id].push(rep);
+    });
+    const reviews = rows.results.map((rv) => ({ ...rv, reports: rpmap[rv.id] || [] }));
+    res.json({ reviews: reviews, reports: reports.results });
+  })
+);
+
+app.put(
+  "/api/admin/review-reports/:id",
+  h(async (req, res) => {
+    await ready();
+    const admin = await requireAdmin(req);
+    const id = Number(req.params.id);
+    const status = String(req.body.status || "");
+    if (!["resolved", "dismissed"].includes(status)) throw new ApiError(400, "สถานะไม่ถูกต้อง");
+    const row = await env.DB.prepare("UPDATE review_reports SET status = ?, resolved_at = datetime('now') WHERE id = ? RETURNING *").bind(status, id).first();
+    if (!row) throw new ApiError(404, "ไม่พบรายงานรีวิวนี้");
+    await writeAdminLog(admin.id, "review_report_" + status, "review_report", id, status);
+    res.json({ report: row });
+  })
+);
+
+app.get(
+  "/api/admin/reports",
+  h(async (req, res) => {
+    await ready();
+    await requireAdmin(req);
+    const rows = await env.DB.prepare(
+      "SELECT rr.*, u.username AS reporter_username, u.display_name AS reporter_name, r.name AS restaurant_name FROM restaurant_reports rr LEFT JOIN users u ON u.id = rr.user_id LEFT JOIN restaurants r ON r.id = rr.restaurant_id ORDER BY CASE rr.status WHEN 'open' THEN 0 ELSE 1 END, rr.id DESC LIMIT 300"
+    ).all();
+    res.json(rows.results);
+  })
+);
+
+app.put(
+  "/api/admin/reports/:id",
+  h(async (req, res) => {
+    await ready();
+    const admin = await requireAdmin(req);
+    const id = Number(req.params.id);
+    const row = await env.DB.prepare("SELECT * FROM restaurant_reports WHERE id = ?").bind(id).first();
+    if (!row) throw new ApiError(404, "ไม่พบรายงานนี้");
+    const status = ["open", "resolved", "dismissed"].includes(req.body.status) ? req.body.status : row.status;
+    const reply = req.body.admin_reply !== undefined ? cleanText(req.body.admin_reply, 1000, false, "คำตอบ") : row.admin_reply || "";
+    const updated = await env.DB.prepare("UPDATE restaurant_reports SET status = ?, admin_reply = ?, resolved_at = ? WHERE id = ? RETURNING *")
+      .bind(status, reply, status === "open" ? "" : new Date().toISOString().slice(0, 19).replace("T", " "), id)
+      .first();
+    if (row.user_id && status !== "open") {
+      await notifyUser(row.user_id, "ผู้ดูแลระบบตอบกลับรายงานของคุณ", reply || "รายงานหมายเลข #" + id + " ได้รับการตรวจสอบแล้ว");
+    }
+    await writeAdminLog(admin.id, "report_" + status, "report", id, reply || status);
+    res.json({ report: updated });
+  })
+);
+
+app.get(
+  "/api/admin/logs",
+  h(async (req, res) => {
+    await ready();
+    await requireAdmin(req);
+    const rows = await env.DB.prepare("SELECT l.*, u.username AS admin_username, u.display_name AS admin_name FROM admin_logs l LEFT JOIN users u ON u.id = l.admin_id ORDER BY l.id DESC LIMIT 200").all();
+    res.json(rows.results);
+  })
+);
+
+app.use((req, res) => {
   res.status(404).json({ error: "ไม่พบ API ที่ร้องขอ" });
+});
+
+app.use((err, req, res, next) => {
+  if (err && err.type === "entity.too.large") {
+    res.status(413).json({ error: "ข้อมูลหรือไฟล์มีขนาดใหญ่เกินกำหนด" });
+    return;
+  }
+  res.status(400).json({ error: "ข้อมูลที่ส่งมาไม่ถูกต้อง" });
 });
 
 createServer(app).listen(8080);

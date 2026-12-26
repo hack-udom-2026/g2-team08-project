@@ -3,621 +3,147 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>HALAL MEAL FOOD</title>
+  <meta name="theme-color" content="#14532D">
+  <title>HALAL MEAL FOOD – ค้นหาร้านอาหารฮาลาลทั่วไทย</title>
+  <meta name="description" content="แพลตฟอร์มค้นหาและรวบรวมข้อมูลร้านอาหารฮาลาลทั่วประเทศไทย">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-
-<nav class="navbar">
-  <div class="nav-left">
-    <button id="menu-toggle" class="icon-btn" type="button" aria-label="เปิดเมนู">
-      <svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>
+<header class="site-header">
+  <div class="header-inner">
+    <button id="menu-toggle" class="icon-btn mobile-only" type="button" aria-label="เปิดเมนู">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
     </button>
-    <a class="logo" href="#/">
-      <svg class="logo-icon" viewBox="0 0 44 44" aria-hidden="true">
-        <circle cx="22" cy="22" r="21" fill="#1B4332"></circle>
-        <path d="M22 9 C29.5 13.5 31 22 22 34 C13 22 14.5 13.5 22 9 Z" fill="#FAF7EF"></path>
+    <a class="brand" href="#/" aria-label="HALAL MEAL FOOD หน้าแรก">
+      <svg class="brand-logo" viewBox="0 0 64 64" aria-hidden="true">
+        <path d="M32 5C19.8 5 10 14.8 10 27c0 15.2 22 32 22 32s22-16.8 22-32C54 14.8 44.2 5 32 5z" fill="#14532D"/>
+        <circle cx="30" cy="27" r="11" fill="none" stroke="#E8F5E9" stroke-width="4"/>
+        <path d="M38 35l8.5 8.5" stroke="#16A36A" stroke-width="5" stroke-linecap="round"/>
+        <path d="M25 27h10M30 22v10" stroke="#FFFFFF" stroke-width="3.5" stroke-linecap="round"/>
       </svg>
-      <span class="logo-text">HALAL MEAL FOOD</span>
+      <span class="brand-text">
+        <strong>HALAL MEAL FOOD</strong>
+        <small>HALAL FIND • Discover Halal Food Across Thailand</small>
+      </span>
     </a>
+    <nav class="desktop-nav" aria-label="เมนูหลัก">
+      <a href="#/" data-nav="home">หน้าแรก</a>
+      <a href="#/explore" data-nav="explore">ค้นหาร้าน</a>
+      <a href="#/map" data-nav="map">แผนที่</a>
+      <a href="#/categories" data-nav="categories">หมวดหมู่</a>
+      <a href="#/fun" data-nav="fun">กิจกรรมพิเศษ</a>
+      <a href="#/favorites" data-nav="favorites">ร้านโปรด</a>
+      <a href="#/add" data-nav="add">เพิ่มร้านอาหาร</a>
+      <a href="#/owner" data-nav="owner" id="nav-owner" hidden>จัดการร้าน</a>
+      <a href="#/admin" data-nav="admin" id="nav-admin" hidden>ผู้ดูแลระบบ</a>
+    </nav>
+    <div class="header-actions">
+      <a class="btn btn-outline btn-sm" id="btn-login" href="#/login">เข้าสู่ระบบ</a>
+      <a class="btn btn-primary btn-sm" id="btn-register" href="#/register">สมัครสมาชิก</a>
+      <div class="user-menu" id="user-menu" hidden>
+        <a href="#/notifications" class="icon-btn notification-btn" id="notif-link" aria-label="การแจ้งเตือน">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16v-5a6 6 0 0 1 12 0v5l2 3H4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M10 21h4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          <span class="notif-dot" id="notif-dot" hidden></span>
+        </a>
+        <a href="#/profile" class="user-chip" id="user-chip">
+          <span class="avatar avatar-sm" id="user-avatar">?</span>
+          <span id="user-name">โปรไฟล์</span>
+        </a>
+      </div>
+    </div>
   </div>
-  <div class="nav-right">
-    <a class="icon-btn" href="#/search" aria-label="ค้นหา">
-      <svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.5"/><line x1="15.5" y1="15.5" x2="21" y2="21" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>
-    </a>
-    <a id="nav-user" class="nav-user-btn" href="#/login">เข้าสู่ระบบ</a>
-  </div>
-</nav>
+</header>
 
 <div class="drawer-overlay" id="drawer-overlay" hidden></div>
-<aside class="drawer" id="drawer" aria-label="เมนูหลัก">
+<aside class="drawer" id="drawer" aria-label="เมนูมือถือ">
   <div class="drawer-head">
-    <span class="drawer-title">เมนูหลัก</span>
+    <span>เมนูหลัก</span>
     <button id="drawer-close" class="icon-btn" type="button" aria-label="ปิดเมนู">
-      <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
     </button>
   </div>
-  <ul class="drawer-menu">
-    <li><a href="#/" data-nav="home"><svg viewBox="0 0 24 24"><path d="M3 11.5 12 3l9 8.5V21H3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>หน้าหลัก</a></li>
-    <li><a href="#/categories" data-nav="categories"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><rect x="13" y="3" width="8" height="8" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><rect x="3" y="13" width="8" height="8" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><rect x="13" y="13" width="8" height="8" rx="2" fill="none" stroke="currentColor" stroke-width="2"/></svg>หมวดหมู่อาหาร</a></li>
-    <li><a href="#/restaurants" data-nav="restaurants"><svg viewBox="0 0 24 24"><path d="M4 9l1.6-5h12.8L20 9M4 9v11h16V9M4 9h16M10 20v-6h4v6" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>ร้านอาหารฮาลาล</a></li>
-    <li><a href="#/healthy" data-nav="healthy"><svg viewBox="0 0 24 24"><path d="M20 4C9 4 4 10 4 20c10 0 16-5 16-16z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M4 20C8 14 12 10 17 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>อาหารเพื่อสุขภาพ</a></li>
-    <li><a href="#/search" data-nav="search"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.5"/><line x1="15.5" y1="15.5" x2="21" y2="21" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>ระบบค้นหาอาหาร</a></li>
-    <li><a href="#/planner" data-nav="planner"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 3v4M16 3v4M3 10h18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>ระบบวางแผนมื้ออาหาร</a></li>
-    <li><a href="#/medicine" data-nav="medicine"><svg viewBox="0 0 24 24"><rect x="3" y="9" width="18" height="12" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 9V6a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="15" r="2.5" fill="none" stroke="currentColor" stroke-width="2"/></svg>แจ้งเตือนการรับประทานยา</a></li>
-    <li><a href="#/meal-reminders" data-nav="mealreminders"><svg viewBox="0 0 24 24"><path d="M6 6h12l-1.5 14h-9z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M9 6c0-2 6-2 6 0" fill="none" stroke="currentColor" stroke-width="2"/></svg>แจ้งเตือนมื้ออาหาร</a></li>
-    <li><a href="#/halal" data-nav="halal"><svg viewBox="0 0 24 24"><path d="M12 3l2.5 5.5L20 9.5l-4 4 1 6-5-3-5 3 1-6-4-4 5.5-1z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>ระบบตรวจสอบฮาลาล</a></li>
-    <li><a href="#/scan" data-nav="scan"><svg viewBox="0 0 24 24"><path d="M4 8V5a1 1 0 0 1 1-1h3M20 8V5a1 1 0 0 0-1-1h-3M4 16v3a1 1 0 0 0 1 1h3M20 16v3a1 1 0 0 1-1 1h-3M3 12h18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>ระบบสแกนอาหาร</a></li>
-    <li><a href="#/nutrition" data-nav="nutrition"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="13" r="3.5" fill="none" stroke="currentColor" stroke-width="2"/></svg>ข้อมูลโภชนาการ</a></li>
-    <li><a href="#/health" data-nav="health"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.5-9-9c-1.5-3.5 1-7 4.5-7 2 0 3.5 1 4.5 2.5C13 5 14.5 4 16.5 4 20 4 22.5 7.5 21 11c-2 4.5-9 9-9 9z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>โปรไฟล์สุขภาพ</a></li>
-    <li><a href="#/favorites" data-nav="favorites"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.5-9-9c-1.5-3.5 1-7 4.5-7 2 0 3.5 1 4.5 2.5C13 5 14.5 4 16.5 4 20 4 22.5 7.5 21 11c-2 4.5-9 9-9 9z" fill="currentColor" stroke="none"/></svg>รายการโปรด</a></li>
-    <li><a href="#/notifications" data-nav="notifications"><svg viewBox="0 0 24 24"><path d="M6 16v-5a6 6 0 0 1 12 0v5l2 3H4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M10 22h4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>การแจ้งเตือน</a></li>
-    <li><a href="#/profile" data-nav="profile"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>โปรไฟล์ผู้ใช้งาน</a></li>
-    <li><a href="#/settings" data-nav="settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9L17 7M7 17l-2.1 2.1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>การตั้งค่า</a></li>
-  </ul>
+  <nav class="drawer-nav">
+    <a href="#/" data-nav="home">หน้าแรก</a>
+    <a href="#/explore" data-nav="explore">ค้นหาร้านอาหาร</a>
+    <a href="#/map" data-nav="map">แผนที่ร้านอาหาร</a>
+    <a href="#/categories" data-nav="categories">หมวดหมู่อาหาร</a>
+    <a href="#/fun" data-nav="fun">กิจกรรมพิเศษ</a>
+    <a href="#/journey" data-nav="journey">My Food Journey</a>
+    <a href="#/passport" data-nav="passport">Halal Food Passport</a>
+    <a href="#/quiz" data-nav="quiz">Food Personality Quiz</a>
+    <a href="#/surprise" data-nav="surprise">Surprise Me</a>
+    <a href="#/missions" data-nav="missions">Food Explorer Missions</a>
+    <a href="#/favorites" data-nav="favorites">ร้านโปรด</a>
+    <a href="#/add" data-nav="add">เพิ่มร้านอาหาร</a>
+    <a href="#/owner" data-nav="owner" id="drawer-nav-owner" hidden>จัดการร้านของฉัน</a>
+    <a href="#/admin" data-nav="admin" id="drawer-nav-admin" hidden>แดชบอร์ดผู้ดูแลระบบ</a>
+    <a href="#/notifications" data-nav="notifications" id="drawer-nav-notif" hidden>การแจ้งเตือน</a>
+    <a href="#/profile" data-nav="profile">โปรไฟล์ผู้ใช้งาน</a>
+    <div class="drawer-auth" id="drawer-auth">
+      <a class="btn btn-outline btn-block" href="#/login">เข้าสู่ระบบ</a>
+      <a class="btn btn-primary btn-block" href="#/register">สมัครสมาชิก</a>
+    </div>
+  </nav>
 </aside>
 
-<main id="main">
-
-  <section class="page" id="page-home">
-    <div class="hero">
-      <div class="hero-text">
-        <p class="hero-badge">อาหารฮาลาลเพื่อสุขภาพ</p>
-        <h1>HALAL MEAL FOOD</h1>
-        <p class="hero-desc">แพลตฟอร์มอาหารฮาลาลและผู้ช่วยด้านสุขภาพ ค้นหาเมนูและร้านอาหารที่ผ่านการตรวจสอบ วางแผนมื้ออาหาร ตั้งแจ้งเตือนยาและมื้ออาหาร และดูแลข้อจำกัดด้านอาหารของคุณ</p>
-        <form id="home-search-form" class="hero-search">
-          <input id="home-search-input" type="search" placeholder="ค้นหาเมนูอาหาร วัตถุดิบ หรือร้านอาหาร" autocomplete="off">
-          <button type="submit">ค้นหา</button>
-        </form>
-        <div class="hero-links">
-          <a href="#/planner" class="btn-primary">วางแผนมื้ออาหาร</a>
-          <a href="#/halal" class="btn-ghost">ตรวจสอบฮาลาล</a>
-        </div>
-      </div>
-      <div class="hero-img">
-        <img src="https://images.unsplash.com/photo-1512621776951-a57141f2eefd?q=80&w=1200&auto=format&fit=crop" alt="อาหารเพื่อสุขภาพ">
-      </div>
-    </div>
-
-    <h2 class="section-title">หมวดหมู่อาหาร</h2>
-    <p class="section-sub">กดหมวดหมู่เพื่อเปิดดูเมนูทั้งหมดของหมวดนั้นทันที</p>
-    <div class="page-body" id="home-cat-body"></div>
-
-    <h2 class="section-title">เมนูแนะนำ</h2>
-    <div class="chip-row center" id="home-dish-chips">
-      <button type="button" class="chip active" data-filter="popular">ยอดนิยม</button>
-      <button type="button" class="chip" data-filter="healthy">เพื่อสุขภาพ</button>
-      <button type="button" class="chip" data-filter="all">ทั้งหมด</button>
-    </div>
-    <div class="page-body" id="home-dish-body"></div>
-
-    <h2 class="section-title">ทางลัดไปยังระบบต่าง ๆ</h2>
-    <div class="quick-tiles">
-      <a class="quick-tile" href="#/search"><span class="qt-icon">🔍</span>ระบบค้นหาอาหาร</a>
-      <a class="quick-tile" href="#/medicine"><span class="qt-icon">💊</span>แจ้งเตือนการรับประทานยา</a>
-      <a class="quick-tile" href="#/scan"><span class="qt-icon">📷</span>สแกนอาหาร</a>
-      <a class="quick-tile" href="#/nutrition"><span class="qt-icon">🥗</span>ข้อมูลโภชนาการ</a>
-      <a class="quick-tile" href="#/health"><span class="qt-icon">❤️</span>โปรไฟล์สุขภาพ</a>
-      <a class="quick-tile" href="#/meal-reminders"><span class="qt-icon">⏰</span>แจ้งเตือนมื้ออาหาร</a>
-    </div>
-  </section>
-
-  <section class="page" id="page-categories" hidden>
-    <header class="page-head">
-      <button class="back-btn" type="button" aria-label="ย้อนกลับ"><svg viewBox="0 0 24 24"><path d="M15 5 L8 12 L15 19" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-      <h1>หมวดหมู่อาหาร</h1>
-    </header>
-    <p class="page-sub">เลือกหมวดหมู่เพื่อเปิดดูเมนูทั้งหมดของหมวดนั้น พร้อมข้อมูลโภชนาการและวัตถุดิบ</p>
-    <div class="page-tools">
-      <div class="search-box">
-        <input id="cat-search" type="search" placeholder="ค้นหาหมวดหมู่ เช่น สลัด ซุป เครื่องดื่ม" autocomplete="off">
-      </div>
-    </div>
-    <div class="page-body" id="cat-body"></div>
-  </section>
-
-  <section class="page" id="page-category" hidden>
-    <header class="page-head">
-      <button class="back-btn" type="button" aria-label="ย้อนกลับ"><svg viewBox="0 0 24 24"><path d="M15 5 L8 12 L15 19" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-      <h1 id="category-title">หมวดหมู่อาหาร</h1>
-    </header>
-    <p class="page-sub" id="category-sub"></p>
-    <div class="page-tools">
-      <div class="search-box">
-        <input id="dish-search" type="search" placeholder="ค้นหาเมนูหรือวัตถุดิบในหมวดนี้" autocomplete="off">
-      </div>
-      <div class="chip-row" id="dish-sort">
-        <button type="button" class="chip active" data-sort="default">ค่าเริ่มต้น</button>
-        <button type="button" class="chip" data-sort="cal">แคลอรี่ต่ำสุด</button>
-        <button type="button" class="chip" data-sort="sugar">น้ำตาลน้อยสุด</button>
-        <button type="button" class="chip" data-sort="cost">ราคาถูกสุด</button>
-      </div>
-    </div>
-    <div class="page-body" id="cat-dish-body"></div>
-  </section>
-
-  <section class="page" id="page-restaurants" hidden>
-    <header class="page-head">
-      <button class="back-btn" type="button" aria-label="ย้อนกลับ"><svg viewBox="0 0 24 24"><path d="M15 5 L8 12 L15 19" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-      <h1>ร้านอาหารฮาลาล</h1>
-    </header>
-    <p class="page-sub">ค้นหาร้านอาหารทั่วประเทศ กรองตามจังหวัด ประเภทร้าน และสถานะการรับรองฮาลาล</p>
-    <div class="page-tools">
-      <div class="search-box">
-        <input id="rest-search" type="search" placeholder="ค้นหาชื่อร้าน อำเภอ ตำบล" autocomplete="off">
-      </div>
-      <div class="tool-grid">
-        <label><span>จังหวัด</span><select id="rest-province"><option value="">ทุกจังหวัด (77)</option></select></label>
-        <label><span>อำเภอ</span><select id="rest-district"><option value="">ทุกอำเภอ</option></select></label>
-        <label><span>ตำบล</span><select id="rest-subdistrict"><option value="">ทุกตำบล</option></select></label>
-        <label><span>ประเภทร้าน</span><select id="rest-type"><option value="">ทุกประเภท</option><option value="halal">ฮาลาล</option><option value="healthy">เพื่อสุขภาพ</option><option value="veg">มังสวิรัติ</option><option value="cafe">คาเฟ่</option></select></label>
-        <label><span>สถานะฮาลาล</span><select id="rest-halal"><option value="">ทุกสถานะ</option><option value="verified">ผ่านการตรวจสอบ</option><option value="pending">อยู่ระหว่างตรวจสอบ</option><option value="expired">ใบรับรองหมดอายุ</option><option value="unverified">ยังไม่ได้รับการตรวจสอบ</option></select></label>
-      </div>
-      <div class="tool-row">
-        <button id="rest-near-btn" class="chip" type="button">📍 ค้นหาร้านใกล้ตำแหน่งของฉัน</button>
-      </div>
-    </div>
-    <p class="count-note" id="rest-count"></p>
-    <div class="page-body" id="rest-body"></div>
-
-    <details class="details-card">
-      <summary>เจ้าของร้านอาหาร: ลงทะเบียนร้านของคุณที่นี่</summary>
-      <form id="owner-form" class="form-grid">
-        <label><span>ชื่อร้าน *</span><input id="of-name" type="text" placeholder="เช่น ร้านอาหารฮาลาลบ้านคุณ"></label>
-        <label><span>จังหวัด *</span><select id="of-province"><option value="">— เลือกจังหวัด —</option></select></label>
-        <label><span>อำเภอ</span><input id="of-district" type="text" placeholder="เช่น เมือง"></label>
-        <label><span>ตำบล</span><input id="of-subdistrict" type="text" placeholder="เช่น ในเมือง"></label>
-        <label><span>เวลาเปิด-ปิด</span><input id="of-hours" type="text" placeholder="เช่น 09:00 - 20:00"></label>
-        <label><span>เบอร์โทร</span><input id="of-phone" type="tel" placeholder="เช่น 081-234-5678"></label>
-        <label class="full"><span>ประเภทร้าน (เลือกได้หลายประเภท)</span></label>
-        <div class="chip-row" id="of-types">
-          <button type="button" class="chip" data-type="halal">ฮาลาล</button>
-          <button type="button" class="chip" data-type="healthy">เพื่อสุขภาพ</button>
-          <button type="button" class="chip" data-type="veg">มังสวิรัติ</button>
-          <button type="button" class="chip" data-type="cafe">คาเฟ่</button>
-        </div>
-        <label class="full"><span>รายละเอียดร้าน</span><textarea id="of-about" rows="2" placeholder="แนะนำร้านของคุณสั้น ๆ"></textarea></label>
-        <p class="note" id="owner-msg"></p>
-        <button type="submit" class="save-btn">ส่งข้อมูลร้านเพื่อขอตรวจสอบ</button>
-      </form>
-      <p class="note">ร้านที่ลงทะเบียนจะแสดงผลหลังจากผู้ดูแลระบบอนุมัติ และสถานะฮาลาลจะเริ่มเป็น "ยังไม่ได้รับการตรวจสอบ" เสมอ</p>
-    </details>
-  </section>
-
-  <section class="page" id="page-restaurant" hidden>
-    <header class="page-head">
-      <button class="back-btn" type="button" aria-label="ย้อนกลับ"><svg viewBox="0 0 24 24"><path d="M15 5 L8 12 L15 19" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-      <h1 id="rd-title">ร้านอาหาร</h1>
-    </header>
-    <div class="page-body" id="rd-body"></div>
-  </section>
-
-  <section class="page" id="page-healthy" hidden>
-    <header class="page-head">
-      <button class="back-btn" type="button" aria-label="ย้อนกลับ"><svg viewBox="0 0 24 24"><path d="M15 5 L8 12 L15 19" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-      <h1>อาหารเพื่อสุขภาพ</h1>
-    </header>
-    <p class="page-sub">เมนูที่คัดสำหรับคนรักสุขภาพ กรองตามโภชนาการที่คุณต้องการ</p>
-    <div class="page-tools">
-      <div class="search-box">
-        <input id="healthy-search" type="search" placeholder="ค้นหาเมนูเพื่อสุขภาพ" autocomplete="off">
-      </div>
-      <div class="chip-row" id="healthy-chips">
-        <button type="button" class="chip active" data-filter="all">ทั้งหมด</button>
-        <button type="button" class="chip" data-filter="lowcal">แคลอรี่ต่ำ (ไม่เกิน 300)</button>
-        <button type="button" class="chip" data-filter="lowsugar">น้ำตาลน้อย (ไม่เกิน 8 ก.)</button>
-        <button type="button" class="chip" data-filter="veg">มังสวิรัติ</button>
-      </div>
-    </div>
-    <div class="page-body" id="healthy-body"></div>
-  </section>
-
-  <section class="page" id="page-search" hidden>
-    <header class="page-head">
-      <button class="back-btn" type="button" aria-label="ย้อนกลับ"><svg viewBox="0 0 24 24"><path d="M15 5 L8 12 L15 19" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-      <h1>ระบบค้นหาอาหาร</h1>
-    </header>
-    <p class="page-sub">ค้นหาแบบละเอียด กรองได้หลายเงื่อนไขพร้อมกัน และดูเหตุผลว่ารายการตรงกับเงื่อนไขอย่างไร</p>
-    <form id="search-form" class="search-hero">
-      <input id="search-q" type="search" placeholder="พิมพ์ชื่อเมนู วัตถุดิบ หรือชื่อร้าน เช่น ไก่ สลัด โยเกิร์ต" autocomplete="off">
-      <button type="submit">ค้นหา</button>
-    </form>
-    <div class="chip-row center" id="scope-chips">
-      <button type="button" class="chip active" data-scope="all">ทั้งหมด</button>
-      <button type="button" class="chip" data-scope="dish">อาหาร</button>
-      <button type="button" class="chip" data-scope="restaurant">ร้านอาหาร</button>
-    </div>
-    <div class="filter-cards">
-      <details class="details-card">
-        <summary>ตัวกรองอาหาร</summary>
-        <div class="form-grid">
-          <label><span>หมวดหมู่</span><select id="sf-category"><option value="">ทุกหมวด</option></select></label>
-          <label><span>ราคาต่ำสุด (บาท)</span><input id="sf-mincost" type="number" min="0" placeholder="0"></label>
-          <label><span>ราคาสูงสุด (บาท)</span><input id="sf-maxcost" type="number" min="0" placeholder="ไม่จำกัด"></label>
-          <label><span>แคลอรี่สูงสุด (kcal)</span><input id="sf-maxcal" type="number" min="0" placeholder="ไม่จำกัด"></label>
-        </div>
-        <p class="filter-label">ไม่รวมสารก่อภูมิแพ้ที่ฉันแพ้ (เลือกได้หลายอย่าง)</p>
-        <div class="chip-row" id="sf-allergens"></div>
-        <div class="chip-row" id="sf-flags">
-          <button type="button" class="chip" data-flag="healthy">เมนูเพื่อสุขภาพ</button>
-          <button type="button" class="chip" data-flag="veg">มังสวิรัติ</button>
-        </div>
-      </details>
-      <details class="details-card">
-        <summary>ตัวกรองร้านอาหาร</summary>
-        <div class="form-grid">
-          <label><span>จังหวัด</span><select id="sr-province"><option value="">ทุกจังหวัด</option></select></label>
-          <label><span>สถานะฮาลาล</span><select id="sr-halal"><option value="">ทุกสถานะ</option><option value="verified">ผ่านการตรวจสอบ</option><option value="pending">อยู่ระหว่างตรวจสอบ</option><option value="expired">หมดอายุ</option><option value="unverified">ยังไม่ตรวจสอบ</option></select></label>
-          <label><span>ประเภทร้าน</span><select id="sr-type"><option value="">ทุกประเภท</option><option value="halal">ฮาลาล</option><option value="healthy">เพื่อสุขภาพ</option><option value="veg">มังสวิรัติ</option><option value="cafe">คาเฟ่</option></select></label>
-        </div>
-      </details>
-    </div>
-    <div class="page-body" id="search-body"></div>
-  </section>
-
-  <section class="page" id="page-planner" hidden>
-    <header class="page-head">
-      <button class="back-btn" type="button" aria-label="ย้อนกลับ"><svg viewBox="0 0 24 24"><path d="M15 5 L8 12 L15 19" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-      <h1>ระบบวางแผนมื้ออาหาร</h1>
-    </header>
-    <p class="page-sub">วางแผนรายสัปดาห์ 7 วัน เพิ่ม เปลี่ยน ลบเมนูได้ พร้อมสรุปแคลอรีและค่าวัตถุดิบของแต่ละวัน</p>
-    <div class="week-nav">
-      <button id="week-prev" class="cal-nav" type="button" aria-label="สัปดาห์ก่อนหน้า"><svg viewBox="0 0 24 24"><path d="M15 5 L8 12 L15 19" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-      <span id="week-label" class="week-label"></span>
-      <button id="week-next" class="cal-nav" type="button" aria-label="สัปดาห์ถัดไป"><svg viewBox="0 0 24 24"><path d="M9 5 L16 12 L9 19" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-    </div>
-    <div class="page-body" id="planner-body"></div>
-    <div id="week-summary" class="summary"></div>
-  </section>
-
-  <section class="page" id="page-medicine" hidden>
-    <header class="page-head">
-      <button class="back-btn" type="button" aria-label="ย้อนกลับ"><svg viewBox="0 0 24 24"><path d="M15 5 L8 12 L15 19" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-      <h1>ระบบแจ้งเตือนการรับประทานยา</h1>
-    </header>
-    <p class="page-sub">บันทึกกำหนดการรับประทานยาของคุณเอง ระบบจะแจ้งเตือนตามเวลาที่ตั้งไว้ (เปิดหน้าเว็บค้างไว้และอนุญาตการแจ้งเตือน)</p>
-    <p class="note warn">คำเตือน: ระบบนี้เป็นเพียงตัวช่วยจำ ไม่ใช่คำแนะนำทางการแพทย์ กรุณารับประทานยาตามที่แพทย์หรือเภสัชกรสั่งเสมอ</p>
-    <div class="page-body" id="med-body"></div>
-    <form id="med-form" class="form-card">
-      <h3 id="med-form-title">เพิ่มคำแจ้งเตือนยา</h3>
-      <input type="hidden" id="md-editing" value="">
-      <div class="form-grid">
-        <label><span>ชื่อยา *</span><input id="md-name" type="text" placeholder="เช่น ยาลดความดัน"></label>
-        <label><span>คำแนะนำการใช้ยา (ตามที่แพทย์/ผู้ใช้ระบุ)</span><input id="md-instruction" type="text" placeholder="เช่น รับประทาน 1 เม็ด พร้อมน้ำเปล่า"></label>
-        <label><span>ช่วงเวลารับประทาน</span><select id="md-relation"><option value="none">ไม่ระบุ</option><option value="before">ก่อนอาหาร</option><option value="after">หลังอาหาร</option></select></label>
-        <label><span>เวลาแจ้งเตือน *</span><input id="md-time" type="time" value="08:00"></label>
-      </div>
-      <p class="filter-label">วันที่ต้องการแจ้งเตือน</p>
-      <div class="chip-row" id="md-days">
-        <button type="button" class="chip active" data-day="0">อาทิตย์</button>
-        <button type="button" class="chip active" data-day="1">จันทร์</button>
-        <button type="button" class="chip active" data-day="2">อังคาร</button>
-        <button type="button" class="chip active" data-day="3">พุธ</button>
-        <button type="button" class="chip active" data-day="4">พฤหัสบดี</button>
-        <button type="button" class="chip active" data-day="5">ศุกร์</button>
-        <button type="button" class="chip active" data-day="6">เสาร์</button>
-      </div>
-      <p class="note" id="med-msg"></p>
-      <div class="btn-row">
-        <button type="submit" class="save-btn" id="md-submit">บันทึกการแจ้งเตือน</button>
-        <button type="button" class="ghost-btn" id="med-cancel-edit" hidden>ยกเลิกการแก้ไข</button>
-      </div>
-    </form>
-  </section>
-
-  <section class="page" id="page-mealreminders" hidden>
-    <header class="page-head">
-      <button class="back-btn" type="button" aria-label="ย้อนกลับ"><svg viewBox="0 0 24 24"><path d="M15 5 L8 12 L15 19" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-      <h1>ระบบแจ้งเตือนมื้ออาหาร</h1>
-    </header>
-    <p class="page-sub">ตั้งเวลาแจ้งเตือนแต่ละมื้อ แก้ไข เปิด-ปิด และเพิ่มเวลาพิเศษได้ตามต้องการ</p>
-    <div class="page-body" id="mr-body"></div>
-    <form id="mr-form" class="form-card">
-      <h3>เพิ่มเวลาแจ้งเตือนพิเศษ</h3>
-      <div class="form-grid">
-        <label><span>ชื่อมื้อ/โอกาส</span><input id="mrf-meal" type="text" placeholder="เช่น มื้อกลางวันเสริม"></label>
-        <label><span>เวลา</span><input id="mrf-time" type="time" value="16:30"></label>
-      </div>
-      <p class="note" id="mr-msg"></p>
-      <button type="submit" class="save-btn">เพิ่มการแจ้งเตือน</button>
-    </form>
-  </section>
-
-  <section class="page" id="page-halal" hidden>
-    <header class="page-head">
-      <button class="back-btn" type="button" aria-label="ย้อนกลับ"><svg viewBox="0 0 24 24"><path d="M15 5 L8 12 L15 19" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-      <h1>ระบบตรวจสอบฮาลาล</h1>
-    </header>
-    <p class="page-sub">ค้นหาและดูข้อมูลร้านอาหารสำหรับการตรวจสอบฮาลาล</p>
-    <div class="page-tools">
-      <div class="search-box">
-        <input id="halal-search" type="search" placeholder="ค้นหาชื่อร้าน จังหวัด หรือหมายเลขใบรับรอง" autocomplete="off">
-      </div>
-    </div>
-    <div class="page-body" id="halal-body"></div>
-  </section>
-
-  <section class="page" id="page-scan" hidden>
-    <header class="page-head">
-      <button class="back-btn" type="button" aria-label="ย้อนกลับ"><svg viewBox="0 0 24 24"><path d="M15 5 L8 12 L15 19" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-      <h1>ระบบสแกนอาหาร</h1>
-    </header>
-    <p class="page-sub">อัปโหลดรูปฉลากผลิตภัณฑ์ แล้วพิมพ์รายการส่วนประกอบจากฉลาก ระบบจะวิเคราะห์สารก่อภูมิแพ้และส่วนประกอบที่ควรระวัง</p>
-    <form id="scan-form" class="form-card">
-      <label class="file-label"><span>รูปภาพฉลาก / อาหาร (ไม่บังคับ)</span><input id="scan-file" type="file" accept="image/*"></label>
-      <div id="scan-img-wrap" class="scan-img-wrap" hidden><img id="scan-img" alt="ตัวอย่างภาพที่อัปโหลด"></div>
-      <label><span>รายการส่วนประกอบ / ข้อความบนฉลาก *</span><textarea id="scan-text" rows="4" placeholder="เช่น แป้งข้าวสาลี นมผง ถั่วลิสง น้ำตาล สารแต่งกลิ่นรวม"></textarea></label>
-      <p class="note" id="scan-msg"></p>
-      <button type="submit" class="save-btn">วิเคราะห์ส่วนประกอบ</button>
-    </form>
-    <div class="page-body" id="scan-body"></div>
-  </section>
-
-  <section class="page" id="page-nutrition" hidden>
-    <header class="page-head">
-      <button class="back-btn" type="button" aria-label="ย้อนกลับ"><svg viewBox="0 0 24 24"><path d="M15 5 L8 12 L15 19" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-      <h1>ข้อมูลโภชนาการ</h1>
-    </header>
-    <p class="page-sub">ตารางโภชนาการของทุกเมนูในระบบ ค้นหาและเรียงลำดับได้ตามต้องการ กดที่แถวเพื่อดูวัตถุดิบและวิธีทำ</p>
-    <div class="page-tools">
-      <div class="search-box">
-        <input id="nut-search" type="search" placeholder="ค้นหาเมนู" autocomplete="off">
-      </div>
-      <div class="chip-row" id="nut-sort">
-        <button type="button" class="chip active" data-sort="default">ค่าเริ่มต้น</button>
-        <button type="button" class="chip" data-sort="cal">แคลอรี่น้อยไปมาก</button>
-        <button type="button" class="chip" data-sort="cal_desc">แคลอรี่มากไปน้อย</button>
-        <button type="button" class="chip" data-sort="protein">โปรตีนสูงสุด</button>
-        <button type="button" class="chip" data-sort="cost">ราคาถูกสุด</button>
-      </div>
-    </div>
-    <div class="page-body" id="nut-body"></div>
-  </section>
-
-  <section class="page" id="page-health" hidden>
-    <header class="page-head">
-      <button class="back-btn" type="button" aria-label="ย้อนกลับ"><svg viewBox="0 0 24 24"><path d="M15 5 L8 12 L15 19" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-      <h1>โปรไฟล์สุขภาพ</h1>
-    </header>
-    <p class="page-sub">ข้อมูลนี้ใช้คัดกรองเมนูที่เหมาะกับคุณ เช่น สารก่อภูมิแพ้ที่ต้องหลีกเลี่ยง และเป้าหมายโภชนาการ</p>
-    <p class="note warn">คำเตือน: ระบบนี้ไม่ได้วินิจฉัยโรค และไม่แนะนำให้หยุดหรือเปลี่ยนแปลงการใช้ยาที่แพทย์สั่ง กรุณาปรึกษาแพทย์หรือเภสัชกรสำหรับข้อสงสัยด้านสุขภาพเสมอ</p>
-    <div class="health-grid">
-      <form id="health-form" class="form-card">
-        <h3>ข้อมูลส่วนตัวด้านสุขภาพ</h3>
-        <div class="form-grid">
-          <label><span>เพศ</span><select id="hp-sex"><option value="female">หญิง</option><option value="male">ชาย</option></select></label>
-          <label><span>อายุ (ปี)</span><input id="hp-age" type="number" min="1" max="120" placeholder="เช่น 17"></label>
-          <label><span>น้ำหนัก (กก.)</span><input id="hp-weight" type="number" min="20" max="250" step="0.1" placeholder="เช่น 55"></label>
-          <label><span>ส่วนสูง (ซม.)</span><input id="hp-height" type="number" min="100" max="250" placeholder="เช่น 165"></label>
-          <label><span>ระดับกิจกรรม</span><select id="hp-activity">
-            <option value="1.2">ไม่ค่อยขยับ (นั่งทำงานทั้งวัน)</option>
-            <option value="1.375" selected>ออกกำลังเบา 1-3 วัน/สัปดาห์</option>
-            <option value="1.55">ออกกำลังปานกลาง 3-5 วัน/สัปดาห์</option>
-            <option value="1.725">ออกกำลังมาก 6-7 วัน/สัปดาห์</option>
-          </select></label>
-          <label><span>เป้าหมายโภชนาการ</span><select id="hp-goal">
-            <option value="clean">กินคลีนเพื่อสุขภาพ</option>
-            <option value="lose">ลดน้ำหนัก</option>
-            <option value="sugar">ควบคุมน้ำตาล</option>
-          </select></label>
-        </div>
-        <p class="filter-label">สารก่อภูมิแพ้ที่ฉันแพ้ (เลือกได้หลายอย่าง)</p>
-        <div class="chip-row" id="hp-allergies"></div>
-        <p class="filter-label">โรคประจำตัวที่เกี่ยวกับการเลือกอาหาร (เลือกได้หลายอย่าง)</p>
-        <div class="chip-row" id="hp-diseases"></div>
-        <label class="full"><span>อาหาร/ส่วนประกอบที่ต้องการหลีกเลี่ยงเพิ่มเติม (คั่นด้วยเครื่องหมาย ,)</span><input id="hp-avoid" type="text" placeholder="เช่น ของทอด, น้ำอัดลม"></label>
-        <p class="note" id="health-msg"></p>
-        <button type="submit" class="save-btn" id="hp-submit">บันทึกโปรไฟล์สุขภาพ</button>
-      </form>
-      <div class="result-side">
-        <div class="page-body" id="health-body"></div>
-      </div>
-    </div>
-  </section>
-
-  <section class="page" id="page-favorites" hidden>
-    <header class="page-head">
-      <button class="back-btn" type="button" aria-label="ย้อนกลับ"><svg viewBox="0 0 24 24"><path d="M15 5 L8 12 L15 19" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-      <h1>รายการโปรด</h1>
-    </header>
-    <p class="page-sub">เมนูที่คุณกดรูปหัวใจไว้ จะแสดงที่นี่และยังอยู่หลังปิด-เปิดแอปใหม่</p>
-    <div class="page-tools">
-      <div class="search-box">
-        <input id="fav-search" type="search" placeholder="ค้นหาในเมนูโปรด" autocomplete="off">
-      </div>
-    </div>
-    <div class="page-body" id="fav-body"></div>
-  </section>
-
-  <section class="page" id="page-notifications" hidden>
-    <header class="page-head">
-      <button class="back-btn" type="button" aria-label="ย้อนกลับ"><svg viewBox="0 0 24 24"><path d="M15 5 L8 12 L15 19" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-      <h1>การแจ้งเตือน</h1>
-    </header>
-    <p class="page-sub">สถานะการแจ้งเตือนของอุปกรณ์ แจ้งเตือนที่กำลังจะมาถึง และประวัติการแจ้งเตือนล่าสุด</p>
-    <div class="form-card">
-      <h3>สถานะการแจ้งเตือนบนอุปกรณ์นี้</h3>
-      <p class="note" id="perm-status"></p>
-      <div class="btn-row">
-        <button id="perm-btn" class="save-btn" type="button">ขออนุญาตการแจ้งเตือน</button>
-        <button id="test-notif-btn" class="ghost-btn" type="button">ทดสอบการแจ้งเตือน</button>
-      </div>
-      <p class="note">การแจ้งเตือนทำงานเมื่อเปิดหน้าเว็บไว้ บนเบราว์เซอร์ที่รองรับเท่านั้น</p>
-    </div>
-    <h3 class="section-title small">แจ้งเตือนที่กำลังจะมาถึงวันนี้</h3>
-    <div class="page-body" id="upcoming-body"></div>
-    <h3 class="section-title small">ประวัติการแจ้งเตือนล่าสุด</h3>
-    <div class="page-body" id="notif-log-body"></div>
-  </section>
-
-  <section class="page" id="page-profile" hidden>
-    <header class="page-head">
-      <button class="back-btn" type="button" aria-label="ย้อนกลับ"><svg viewBox="0 0 24 24"><path d="M15 5 L8 12 L15 19" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-      <h1>โปรไฟล์ผู้ใช้งาน</h1>
-    </header>
-    <p class="page-sub">ข้อมูลบัญชีของคุณ แก้ไขได้และบันทึกลงฐานข้อมูลจริง</p>
-    <div class="health-grid">
-      <form id="profile-form" class="form-card">
-        <div class="avatar" id="pf-avatar">?</div>
-        <div class="form-grid">
-          <label><span>ชื่อที่แสดง *</span><input id="pf-display" type="text" placeholder="เช่น อามีนา สุขสันต์"></label>
-          <label><span>อีเมล</span><input id="pf-email" type="email" placeholder="เช่น amina@email.com"></label>
-          <label><span>เบอร์โทร</span><input id="pf-phone" type="tel" placeholder="เช่น 081-234-5678"></label>
-        </div>
-        <p class="note" id="pf-msg"></p>
-        <div class="btn-row">
-          <button type="submit" class="save-btn">บันทึกโปรไฟล์</button>
-          <button type="button" class="ghost-btn" id="pf-logout">ออกจากระบบ</button>
-        </div>
-      </form>
-      <div class="result-side">
-        <div class="page-body" id="pf-info"></div>
-      </div>
-    </div>
-  </section>
-
-  <section class="page" id="page-settings" hidden>
-    <header class="page-head">
-      <button class="back-btn" type="button" aria-label="ย้อนกลับ"><svg viewBox="0 0 24 24"><path d="M15 5 L8 12 L15 19" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-      <h1>การตั้งค่า</h1>
-    </header>
-    <p class="page-sub">ตั้งค่าการใช้งานและดูข้อมูลของแอปพลิเคชัน</p>
-    <div class="page-tools">
-      <div class="search-box">
-        <input id="settings-search" type="search" placeholder="ค้นหาการตั้งค่า เช่น แจ้งเตือน จังหวัด ข้อมูล" autocomplete="off">
-      </div>
-    </div>
-    <div class="page-body" id="settings-body"></div>
-  </section>
-
-  <section class="page" id="page-admin" hidden>
-    <header class="page-head">
-      <button class="back-btn" type="button" aria-label="ย้อนกลับ"><svg viewBox="0 0 24 24"><path d="M15 5 L8 12 L15 19" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-      <h1>แดชบอร์ดผู้ดูแลระบบ</h1>
-    </header>
-    <p class="page-sub" id="admin-sub">สำหรับผู้ดูแลระบบ ตรวจสอบและอนุมัติข้อมูล จัดการรายงานปัญหาและผู้ใช้งาน</p>
-    <div class="chip-row" id="admin-chips">
-      <button type="button" class="chip active" data-tab="overview">ภาพรวม</button>
-      <button type="button" class="chip" data-tab="restaurants">ร้านอาหาร</button>
-      <button type="button" class="chip" data-tab="halal">ตรวจสอบฮาลาล</button>
-      <button type="button" class="chip" data-tab="reports">รายงานปัญหา</button>
-      <button type="button" class="chip" data-tab="users">ผู้ใช้งาน</button>
-    </div>
-    <div class="page-body" id="admin-body"></div>
-  </section>
-
-  <section class="page" id="page-login" hidden>
-    <header class="page-head">
-      <button class="back-btn" type="button" aria-label="ย้อนกลับ"><svg viewBox="0 0 24 24"><path d="M15 5 L8 12 L15 19" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-      <h1>เข้าสู่ระบบ / สมัครสมาชิก</h1>
-    </header>
-    <p class="page-sub">บัญชีของคุณใช้บันทึกแผนมื้ออาหาร การแจ้งเตือน รายการโปรด และโปรไฟล์สุขภาพลงฐานข้อมูลจริง</p>
-    <div class="login-grid">
-      <form id="login-form" class="form-card">
-        <h3>เข้าสู่ระบบ</h3>
-        <label><span>ชื่อผู้ใช้</span><input id="lf-username" type="text" autocomplete="username"></label>
-        <label><span>รหัสผ่าน</span><input id="lf-password" type="password" autocomplete="current-password"></label>
-        <p class="note" id="login-err"></p>
-        <button type="submit" class="save-btn">เข้าสู่ระบบ</button>
-        <p class="note">บัญชีผู้ดูแลสำหรับทดสอบ: admin / admin1234 (สาธิต)</p>
-      </form>
-      <form id="reg-form" class="form-card">
-        <h3>สมัครสมาชิกใหม่</h3>
-        <label><span>ชื่อผู้ใช้ (ภาษาอังกฤษ/ตัวเลข)</span><input id="rf-username" type="text" autocomplete="username"></label>
-        <label><span>ชื่อที่แสดง</span><input id="rf-display" type="text" placeholder="เช่น อามีนา สุขสันต์"></label>
-        <label><span>รหัสผ่าน (อย่างน้อย 6 ตัวอักษร)</span><input id="rf-password" type="password" autocomplete="new-password"></label>
-        <p class="note" id="reg-err"></p>
-        <button type="submit" class="save-btn">สมัครสมาชิก</button>
-      </form>
-    </div>
-  </section>
-
-  <section class="page" id="page-notfound" hidden>
-    <div class="state-box empty">
-      <h1>ไม่พบหน้าที่คุณต้องการ</h1>
-      <p>อาจพิมพ์ที่อยู่ไม่ถูกต้อง ลองกลับไปหน้าหลัก</p>
-      <a href="#/" class="btn-primary">กลับหน้าหลัก</a>
-    </div>
-  </section>
-
+<main id="main-content">
+  <section class="page" id="page-home" hidden></section>
+  <section class="page" id="page-explore" hidden></section>
+  <section class="page" id="page-map" hidden></section>
+  <section class="page" id="page-categories" hidden></section>
+  <section class="page" id="page-category" hidden></section>
+  <section class="page" id="page-province" hidden></section>
+  <section class="page" id="page-fun" hidden></section>
+  <section class="page" id="page-journey" hidden></section>
+  <section class="page" id="page-passport" hidden></section>
+  <section class="page" id="page-quiz" hidden></section>
+  <section class="page" id="page-surprise" hidden></section>
+  <section class="page" id="page-missions" hidden></section>
+  <section class="page" id="page-favorites" hidden></section>
+  <section class="page" id="page-add" hidden></section>
+  <section class="page" id="page-profile" hidden></section>
+  <section class="page" id="page-owner" hidden></section>
+  <section class="page" id="page-admin" hidden></section>
+  <section class="page" id="page-restaurant" hidden></section>
+  <section class="page" id="page-notifications" hidden></section>
+  <section class="page" id="page-report" hidden></section>
+  <section class="page" id="page-login" hidden></section>
+  <section class="page" id="page-register" hidden></section>
+  <section class="page" id="page-forgot" hidden></section>
+  <section class="page" id="page-static" hidden></section>
+  <section class="page" id="page-notfound" hidden></section>
 </main>
 
-<footer>
-  <p class="footer-name">HALAL MEAL FOOD</p>
-  <p>อาหารฮาลาลเพื่อสุขภาพ • วางแผนมื้ออาหาร • ดูแลสุขภาพครบในที่เดียว</p>
-  <p class="footer-note">ข้อมูลอาหารและร้านอาหารส่วนที่ระบุว่า "สาธิต" เป็นข้อมูลตัวอย่างเพื่อการพัฒนาเท่านั้น ระบบไม่ใช่คำแนะนำทางการแพทย์</p>
+<footer class="site-footer">
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <strong>HALAL MEAL FOOD</strong>
+      <p>Discover Halal Food Across Thailand</p>
+      <p class="footer-small">แพลตฟอร์มค้นหาและรวบรวมข้อมูลร้านอาหารฮาลาลทั่วประเทศไทย แพลตฟอร์มนี้ไม่ใช่หน่วยงานออกใบรับรองฮาลาล และไม่รับรองร้านอาหารโดยอัตโนมัติ</p>
+    </div>
+    <div class="footer-col">
+      <h4>เกี่ยวกับ</h4>
+      <a href="#/about">เกี่ยวกับ HALAL FIND</a>
+      <a href="#/contact">ติดต่อเรา</a>
+      <a href="#/privacy">นโยบายความเป็นส่วนตัว</a>
+      <a href="#/terms">เงื่อนไขการใช้งาน</a>
+    </div>
+    <div class="footer-col">
+      <h4>ช่วยเหลือ</h4>
+      <a href="#/report?type=restaurant">แจ้งข้อมูลร้านอาหาร</a>
+      <a href="#/report?type=app">แจ้งปัญหาการใช้งาน</a>
+      <a href="#/add">เพิ่มร้านอาหารเข้าสู่ระบบ</a>
+      <a href="#/login">เข้าสู่ระบบ</a>
+    </div>
+  </div>
+  <div class="footer-bottom">© <span id="footer-year"></span> HALAL MEAL FOOD • ข้อมูลร้านอาหารต้องผ่านการตรวจสอบก่อนเผยแพร่</div>
 </footer>
 
-<button id="assistant-fab" type="button" aria-label="เปิดผู้ช่วย AI">
-  <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 12.5a4.5 4.5 0 0 0 8 0M9 9h.01M15 9h.01" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>
-  <span>ผู้ช่วย AI</span>
-</button>
-
-<div class="assistant-panel" id="assistant-panel" hidden>
-  <div class="assistant-head">
-    <span>ผู้ช่วยอัจฉริยะ HALAL MEAL FOOD</span>
-    <button id="assistant-close" class="icon-btn" type="button" aria-label="ปิดผู้ช่วย">
-      <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>
-    </button>
-  </div>
-  <div class="chat-log" id="chat-log"></div>
-  <div class="chip-row" id="chat-suggest">
-    <button type="button" class="chip" data-ask="วันนี้ฉันควรรับประทานอะไรดี">วันนี้กินอะไรดี</button>
-    <button type="button" class="chip" data-ask="แนะนำเมนูในงบ 50 บาท">เมนูในงบ 50 บาท</button>
-    <button type="button" class="chip" data-ask="ช่วยวางแผนมื้ออาหาร 7 วัน">วางแผน 7 วัน</button>
-    <button type="button" class="chip" data-ask="ร้านฮาลาลใน สงขลา">ร้านในสงขลา</button>
-  </div>
-  <form id="chat-form" class="chat-form">
-    <input id="chat-input" type="text" placeholder="พิมพ์คำถามเกี่ยวกับอาหารฮาลาล..." autocomplete="off">
-    <button type="submit">ส่ง</button>
-  </form>
-  <p class="assistant-note">ผู้ช่วยอัตโนมัติตอบจากข้อมูลในระบบ ไม่ใช่คำแนะนำทางการแพทย์ หากไม่แน่ใจข้อมูล ผู้ช่วยจะบอกตรง ๆ</p>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="lightbox" id="lightbox" hidden>
+  <button type="button" class="lightbox-close" id="lightbox-close" aria-label="ปิดรูปภาพ">ปิด</button>
+  <img id="lightbox-img" src="" alt="ภาพขยาย">
 </div>
-
-<div class="modal-backdrop" id="recipe-modal" hidden>
-  <div class="modal-card" role="dialog" aria-modal="true">
-    <img id="modal-img" src="" alt="">
-    <div class="modal-body">
-      <h3 id="modal-name"></h3>
-      <p id="modal-en"></p>
-      <p id="modal-meta" class="card-meta"></p>
-      <div id="modal-warn" class="allergen-warn" hidden></div>
-      <h4>วัตถุดิบ</h4>
-      <ul id="modal-ingredients"></ul>
-      <h4>ข้อมูลโภชนาการ</h4>
-      <p id="modal-nutrition" class="card-meta"></p>
-    </div>
-    <button id="modal-close" class="modal-close-btn">ปิด</button>
-  </div>
-</div>
-
-<div class="modal-backdrop" id="picker-overlay" hidden>
-  <div class="modal-card picker-card" role="dialog" aria-modal="true">
-    <div class="modal-body">
-      <h3 id="picker-title">เลือกเมนู</h3>
-      <div class="search-box small">
-        <input id="picker-search" type="search" placeholder="ค้นหาเมนูหรือวัตถุดิบ" autocomplete="off">
-      </div>
-      <div class="chip-row" id="picker-chips">
-        <button type="button" class="chip active" data-cat="all">ทุกหมวด</button>
-        <button type="button" class="chip" data-cat="main">อาหารจานหลัก</button>
-        <button type="button" class="chip" data-cat="rice-noodle">ข้าวและก๋วยเตี๋ยว</button>
-        <button type="button" class="chip" data-cat="salad">สลัดและยำ</button>
-        <button type="button" class="chip" data-cat="soup">ซุปและต้ม</button>
-        <button type="button" class="chip" data-cat="snack">ของว่าง</button>
-        <button type="button" class="chip" data-cat="drink">เครื่องดื่ม</button>
-      </div>
-      <div class="picker-list" id="picker-body"></div>
-      <label class="full"><span>หรือพิมพ์ชื่อเมนูเอง (ไม่ทราบข้อมูลสารก่อภูมิแพ้ของเมนูกำหนดเอง)</span><input id="picker-custom" type="text" placeholder="เช่น ข้าวต้มปลาที่ทำเอง"></label>
-      <div class="btn-row">
-        <button id="picker-custom-btn" class="ghost-btn" type="button">ใช้เมนูที่พิมพ์เอง</button>
-        <button id="picker-cancel" class="modal-close-btn" type="button">ยกเลิก</button>
-      </div>
-    </div>
-  </div>
-</div>
-
-<div class="toast" id="toast"></div>
 
 <script src="script.js"></script>
 </body>
